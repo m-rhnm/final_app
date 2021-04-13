@@ -19,20 +19,32 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    double _screenHeight = MediaQuery.of(context).size.height;
+    double _screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: Color.fromARGB(1, 240, 240, 240),
-      body: Stack(
-        children: [
-          AqiIndicator(),
-          HealthRecommendation(),
-          BottomNavigation(
-            currentIndex: _currentIndex,
-            onTap: _bottomNavTapped,
-          ),
-          Container(
-            color: Color.fromARGB(1, 240, 240, 240),
-          )
-        ],
+      backgroundColor: Color(0xFFF2F2F2),
+      body: Container(
+        height: _screenHeight,
+        child: Stack(
+          children: [
+            AqiIndicator(),
+            Padding(
+              padding: EdgeInsets.only(
+                top: _screenHeight * 0.54,
+                left: _screenWidth * 0.1,
+                right: _screenWidth * 0.1,
+              ),
+              child: Container(
+                child: Text('data'),
+              ),
+            ),
+            if (_screenHeight > 850) HealthRecommendation(),
+            BottomNavigation(
+              currentIndex: _currentIndex,
+              onTap: _bottomNavTapped,
+            ),
+          ],
+        ),
       ),
     );
   }

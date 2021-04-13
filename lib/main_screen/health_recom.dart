@@ -97,7 +97,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                       'Sensitive Group\nshould reduce\noutdoor exercise.',
                       style: TextStyle(
                         fontFamily: 'WorkSans',
-                        fontSize: 17,
+                        fontSize: 14,
                       ),
                     ),
                   ),

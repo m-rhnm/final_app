@@ -11,7 +11,7 @@ class _AqiIndicatorState extends State<AqiIndicator> {
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
     return Container(
-      height: _screenHeight * 0.35,
+      height: _screenHeight * 0.4,
       child: Stack(
         children: [
           Container(
@@ -61,14 +61,14 @@ class _AqiIndicatorState extends State<AqiIndicator> {
                 'Tehran',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: height / 21,
+                  fontSize: height / 25,
                 ),
               ),
               Text(
                 'Tehran, Iran',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: height / 54,
+                  fontSize: height / 58,
                 ),
               ),
             ],

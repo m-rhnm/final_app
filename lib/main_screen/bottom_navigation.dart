@@ -21,7 +21,10 @@ class _BottomNavigationState extends State<BottomNavigation> {
       left: 0,
       child: Padding(
         padding: EdgeInsets.only(
-            bottom: 15, left: _screenWidth * 0.03, right: _screenWidth * 0.03),
+          bottom: 15,
+          left: _screenWidth * 0.03,
+          right: _screenWidth * 0.03,
+        ),
         child: Container(
           width: _screenWidth * 0.94,
           height: 55,
@@ -30,7 +33,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
             borderRadius: const BorderRadius.all(Radius.circular(30.0)),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withOpacity(0.16),
+                color: Colors.black.withOpacity(0.3),
                 blurRadius: 20,
               )
             ],
