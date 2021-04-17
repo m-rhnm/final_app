@@ -1,80 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 
-class AqiIndicator extends StatefulWidget {
-  @override
-  _AqiIndicatorState createState() => _AqiIndicatorState();
-}
+class AqiIndicator extends StatelessWidget {
+  final BoxConstraints _constraints;
+  final int _aqi;
+  final String _image;
+  final String _title;
+  AqiIndicator(
+      {BoxConstraints constraints, int aqi, String image, String title})
+      : _constraints = constraints,
+        _aqi = aqi,
+        _image = image,
+        _title = title;
 
-class _AqiIndicatorState extends State<AqiIndicator> {
   @override
   Widget build(BuildContext context) {
-    double _screenHeight = MediaQuery.of(context).size.height;
-    double _screenWidth = MediaQuery.of(context).size.width;
-    return Container(
-      height: _screenHeight * 0.4,
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                alignment: Alignment(0, 0.75),
-                image: const AssetImage('assets/images/city.png'),
-                fit: BoxFit.contain,
-                colorFilter: new ColorFilter.mode(
-                    Colors.black.withOpacity(0.15), BlendMode.dstIn),
+    double _height = _constraints.maxHeight;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        Image.asset(
+          _image,
+          height: _height * 0.65,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AutoSizeText(
+              _title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'WorkSans',
+                fontSize: _height / 10,
+                fontWeight: FontWeight.w400,
               ),
-              gradient: LinearGradient(
-                begin: Alignment(0.0, -1.0),
-                end: Alignment(0.0, 1.0),
-                colors: [
-                  const Color(0xffffffff),
-                  const Color(0xfffb7c27),
-                  const Color(0xfffb7c27)
-                ],
-                stops: [0.0, 0.4, 1.0],
+              minFontSize: 8,
+            ),
+            Text(
+              '$_aqi',
+              style: TextStyle(
+                fontFamily: 'WorkSans',
+                fontSize: _height / 3,
               ),
             ),
-          ),
-          location(_screenWidth, _screenHeight),
-        ],
-      ),
-    );
-  }
-
-  Widget location(double width, double height) {
-    return Container(
-      padding: EdgeInsets.only(
-        top: height * 0.08,
-        left: width * 0.05,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.location_on,
-            size: height / 15,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tehran',
-                style: TextStyle(
-                  fontFamily: 'WorkSans',
-                  fontSize: height / 25,
-                ),
+            Text(
+              'US AQI',
+              style: TextStyle(
+                fontFamily: 'WorkSans',
+                fontSize: _height / 9.5,
+                fontWeight: FontWeight.w400,
               ),
-              Text(
-                'Tehran, Iran',
-                style: TextStyle(
-                  fontFamily: 'WorkSans',
-                  fontSize: height / 58,
-                ),
-              ),
-            ],
-          )
-        ],
-      ),
+            )
+          ],
+        )
+      ],
     );
   }
 }

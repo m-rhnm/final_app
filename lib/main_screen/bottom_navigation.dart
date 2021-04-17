@@ -15,19 +15,20 @@ class BottomNavigation extends StatefulWidget {
 class _BottomNavigationState extends State<BottomNavigation> {
   @override
   Widget build(BuildContext context) {
+    double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
     return Positioned(
       bottom: 0,
       left: 0,
       child: Padding(
         padding: EdgeInsets.only(
-          bottom: 15,
+          bottom: 10,
           left: _screenWidth * 0.03,
           right: _screenWidth * 0.03,
         ),
         child: Container(
           width: _screenWidth * 0.94,
-          height: 55,
+          height: _screenHeight * 0.07,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: const BorderRadius.all(Radius.circular(30.0)),
@@ -45,19 +46,23 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 bottomNavogationButton(
                     title: 'My Air',
                     iconPath: 'assets/images/home_icon.svg',
-                    index: 0),
+                    index: 0,
+                    showTitle: (_screenHeight > 600)),
                 bottomNavogationButton(
                     title: 'Sensor',
                     iconPath: 'assets/images/sensor_icon.svg',
-                    index: 1),
+                    index: 1,
+                    showTitle: (_screenHeight > 600)),
                 bottomNavogationButton(
                     title: 'Unit',
                     iconPath: 'assets/images/unit_icon.svg',
-                    index: 2),
+                    index: 2,
+                    showTitle: (_screenHeight > 600)),
                 bottomNavogationButton(
                     title: 'Profile',
                     iconPath: 'assets/images/profile_icon.svg',
-                    index: 3),
+                    index: 3,
+                    showTitle: (_screenHeight > 600)),
               ],
             ),
           ),
@@ -66,7 +71,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
     );
   }
 
-  Widget bottomNavogationButton({String title, String iconPath, int index}) {
+  Widget bottomNavogationButton(
+      {String title, String iconPath, int index, bool showTitle}) {
     return IconButton(
       icon: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -74,11 +80,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
           SvgPicture.asset(
             iconPath,
             color: widget.currentIndex == index ? Colors.black : Colors.grey,
+            fit: BoxFit.fitHeight,
           ),
-          Container(
-            height: 2,
-          ),
-          if (widget.currentIndex == index)
+          if (showTitle)
+            Container(
+              height: 2,
+            ),
+          if (widget.currentIndex == index && showTitle)
             Text(
               title,
               style: TextStyle(

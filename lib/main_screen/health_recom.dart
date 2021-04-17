@@ -14,7 +14,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
     double _containerHeight = _screenHeight * 0.17;
     double _containerWidth = _screenWidth;
     return Container(
-      padding: EdgeInsets.only(top: _screenHeight * 0.35),
+      padding: EdgeInsets.only(top: _screenHeight * 0.38),
       child: Container(
         height: _containerHeight,
         width: _containerWidth,
@@ -26,7 +26,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
             BoxShadow(
               color: Colors.black.withOpacity(0.5),
               blurRadius: 10,
-            )
+            ),
           ],
         ),
         child: Padding(
@@ -35,10 +35,10 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Text(
-                'Health Recommendation',
+                'Health Recommendations',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: _containerHeight * 0.18,
+                  fontSize: _containerHeight * 0.15,
                 ),
               ),
               SingleChildScrollView(
@@ -91,13 +91,13 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 10.0),
+                  padding: EdgeInsets.only(left: totalHeight * 0.05),
                   child: FittedBox(
                     child: Text(
                       'Sensitive Group\nshould reduce\noutdoor exercise.',
                       style: TextStyle(
                         fontFamily: 'WorkSans',
-                        fontSize: 14,
+                        fontSize: totalHeight / 2.75 / 3.6,
                       ),
                     ),
                   ),
