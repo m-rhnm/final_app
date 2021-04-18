@@ -24,7 +24,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
               topLeft: Radius.circular(30.0), topRight: Radius.circular(30.0)),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withOpacity(0.3),
               blurRadius: 10,
             ),
           ],

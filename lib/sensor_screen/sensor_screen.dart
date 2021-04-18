@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'sensor_selector.dart';
+import '../theme.dart';
+import 'chart_scale_key.dart';
+import 'chart.dart';
+
+class SensorScreen extends StatefulWidget {
+  @override
+  _SensorScreenState createState() => _SensorScreenState();
+}
+
+class _SensorScreenState extends State<SensorScreen> {
+  int _chartScale;
+
+  @override
+  void initState() {
+    _chartScale = 0;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double _notificationHeight = MediaQuery.of(context).padding.top;
+    double _screenHeight = MediaQuery.of(context).size.height;
+    return Scaffold(
+      backgroundColor: AppTheme.darkenBackground,
+      body: Padding(
+        padding: EdgeInsets.only(top: _notificationHeight + 5),
+        child: Stack(
+          children: [
+            SvgPicture.string(
+              _bgShape,
+              allowDrawingOutsideViewBox: true,
+              fit: BoxFit.fill,
+            ),
+            Column(
+              children: [
+                SensorSelector(),
+                chartScaleSelector(_screenHeight),
+                Chart(),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget chartScaleSelector(double height) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          ChartScaleKey(
+            title: 'Weekly',
+            value: (_chartScale == 0),
+            onTap: () {
+              setState(() {
+                _chartScale = 0;
+              });
+            },
+          ),
+          ChartScaleKey(
+            title: 'Daily',
+            value: (_chartScale == 1),
+            onTap: () {
+              setState(() {
+                _chartScale = 1;
+              });
+            },
+          ),
+          ChartScaleKey(
+            title: 'Hourly',
+            value: (_chartScale == 2),
+            onTap: () {
+              setState(() {
+                _chartScale = 2;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const String _bgShape =
+    '<svg viewBox="0.0 29.0 360.0 726.0" ><defs><linearGradient id="gradient" x1="0.5" y1="0.0" x2="0.5" y2="1.0"><stop offset="0.0" stop-color="#ffffffff"  /><stop offset="0.294534" stop-color="#ffffffff"  /><stop offset="0.579027" stop-color="#fff6f6f6"  /><stop offset="1.0" stop-color="#fff2f2f2"  /></linearGradient></defs><path transform="translate(711.0, -31.0)" d="M -711 785.9996948242188 L -711 179.0001068115234 C -711 166.85009765625 -701.150390625 156.9996032714844 -689.0004272460938 156.9996032714844 L -626.0346069335938 156.9996032714844 C -604.1558837890625 156.9996032714844 -604.0009765625 135.1983489990234 -603.9999389648438 134.9428558349609 L -603.9999389648438 81.99990081787109 C -603.9999389648438 69.84989929199219 -594.1503295898438 60.00030136108398 -582.0003051757813 60.00030136108398 L -478.9998168945313 60.00030136108398 C -466.8498229980469 60.00030136108398 -457.0002136230469 69.84989929199219 -457.0002136230469 81.99990081787109 L -457.0002136230469 135.8039855957031 C -456.7480773925781 139.6334075927734 -454.6377868652344 155.8858795166016 -436.9514770507813 156.9996032714844 L -372.9996032714844 156.9996032714844 C -360.849609375 156.9996032714844 -351 166.85009765625 -351 179.0001068115234 L -351 785.9996948242188 L -711 785.9996948242188 Z" fill="url(#gradient)" stroke="none" stroke-width="1" stroke-miterlimit="4" stroke-linecap="butt" /></svg>';

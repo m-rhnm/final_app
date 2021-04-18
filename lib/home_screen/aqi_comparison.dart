@@ -1,4 +1,4 @@
-import 'package:final_app/main_screen/aqi_indicator.dart';
+import 'aqi_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:weather_icons/weather_icons.dart';
