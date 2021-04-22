@@ -4,6 +4,8 @@ import 'package:flutter_swiper/flutter_swiper.dart';
 import '../theme.dart';
 
 class SensorSelector extends StatefulWidget {
+  final Function indexChanged;
+  SensorSelector({this.indexChanged});
   @override
   _SensorSelectorState createState() => _SensorSelectorState();
 }
@@ -77,7 +79,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                               '59',
                               style: TextStyle(
                                 fontFamily: 'WorkSans',
-                                fontSize: _screenHeight * 0.04,
+                                fontSize: _screenHeight * 0.038,
                               ),
                             ),
                           ],
@@ -98,6 +100,7 @@ class _SensorSelectorState extends State<SensorSelector> {
         },
         onIndexChanged: (int index) {
           _swiperIndex = index;
+          widget.indexChanged(index);
         },
       ),
     );

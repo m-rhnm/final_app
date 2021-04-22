@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+
+import '../theme.dart';
+
+class SensorsData extends StatefulWidget {
+  @override
+  _SensorsDataState createState() => _SensorsDataState();
+}
+
+class _SensorsDataState extends State<SensorsData> {
+  int _selectedSensor;
+  @override
+  void initState() {
+    _selectedSensor = 0;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double _screenHeight = MediaQuery.of(context).size.height;
+    double _screenWidth = MediaQuery.of(context).size.width;
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+            horizontal: _screenWidth * 0.04, vertical: 0.0),
+        child: GridView.count(
+          padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.03),
+          crossAxisCount: 2,
+          childAspectRatio: 2.4,
+          crossAxisSpacing: _screenWidth * 0.03,
+          children: List.generate(
+            8,
+            (index) => Padding(
+              padding: EdgeInsets.only(
+                bottom: _screenWidth * 0.01,
+                top: _screenWidth * 0.015,
+              ),
+              child: InkWell(
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15.0),
+                    border: Border.all(
+                      color: (_selectedSensor == index)
+                          ? AppTheme.mainColor
+                          : Colors.white,
+                      width: 1,
+                    ),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: (_selectedSensor == index)
+                            ? AppTheme.mainColor
+                            : Colors.black.withOpacity(0.1),
+                        blurRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: sensorNameValue(index, _screenHeight),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedSensor = index;
+                  });
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget sensorNameValue(int idx, double height) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        (idx == 0)
+            ? Text(
+                'US AQI',
+                style: TextStyle(
+                  fontSize: height * 0.018,
+                  fontFamily: 'WorkSans',
+                ),
+              )
+            : (idx == 1)
+                ? Text(
+                    'PM2.5',
+                    style: TextStyle(
+                      fontSize: height * 0.018,
+                      fontFamily: 'WorkSans',
+                    ),
+                  )
+                : (idx == 2)
+                    ? Text(
+                        'PM10',
+                        style: TextStyle(
+                          fontSize: height * 0.018,
+                          fontFamily: 'WorkSans',
+                        ),
+                      )
+                    : (idx == 3)
+                        ? Text(
+                            'PM1',
+                            style: TextStyle(
+                              fontSize: height * 0.018,
+                              fontFamily: 'WorkSans',
+                            ),
+                          )
+                        : (idx == 4)
+                            ? Text(
+                                'Temperature',
+                                style: TextStyle(
+                                  fontSize: height * 0.018,
+                                  fontFamily: 'WorkSans',
+                                ),
+                              )
+                            : (idx == 5)
+                                ? Text(
+                                    'Humidity',
+                                    style: TextStyle(
+                                      fontSize: height * 0.018,
+                                      fontFamily: 'WorkSans',
+                                    ),
+                                  )
+                                : (idx == 6)
+                                    ? Text(
+                                        'CO\u2082',
+                                        style: TextStyle(
+                                          fontSize: height * 0.018,
+                                          fontFamily: 'WorkSans',
+                                        ),
+                                      )
+                                    : Text(
+                                        'Air Quality',
+                                        style: TextStyle(
+                                          fontSize: height * 0.018,
+                                          fontFamily: 'WorkSans',
+                                        ),
+                                      ),
+        Row(
+          children: [
+            Text(
+              '105',
+              style: TextStyle(
+                fontSize: height * 0.025,
+                fontFamily: 'WorkSans',
+              ),
+            ),
+            (idx == 0)
+                ? Text(
+                    ' ',
+                    style: TextStyle(
+                      fontSize: height * 0.012,
+                      fontFamily: 'WorkSans',
+                    ),
+                  )
+                : (idx == 1)
+                    ? Text(
+                        ' \u00b5g/m\u00b3',
+                        style: TextStyle(
+                          fontSize: height * 0.012,
+                          fontFamily: 'WorkSans',
+                        ),
+                      )
+                    : (idx == 2)
+                        ? Text(
+                            ' \u00b5g/m\u00b3',
+                            style: TextStyle(
+                              fontSize: height * 0.012,
+                              fontFamily: 'WorkSans',
+                            ),
+                          )
+                        : (idx == 3)
+                            ? Text(
+                                ' \u00b5g/m\u00b3',
+                                style: TextStyle(
+                                  fontSize: height * 0.012,
+                                  fontFamily: 'WorkSans',
+                                ),
+                              )
+                            : (idx == 4)
+                                ? Text(
+                                    ' \u00b0C',
+                                    style: TextStyle(
+                                      fontSize: height * 0.012,
+                                      fontFamily: 'WorkSans',
+                                    ),
+                                  )
+                                : (idx == 5)
+                                    ? Text(
+                                        ' %',
+                                        style: TextStyle(
+                                          fontSize: height * 0.012,
+                                          fontFamily: 'WorkSans',
+                                        ),
+                                      )
+                                    : (idx == 6)
+                                        ? Text(
+                                            ' ppm',
+                                            style: TextStyle(
+                                              fontSize: height * 0.012,
+                                              fontFamily: 'WorkSans',
+                                            ),
+                                          )
+                                        : Text(
+                                            ' ',
+                                            style: TextStyle(
+                                              fontSize: height * 0.012,
+                                              fontFamily: 'WorkSans',
+                                            ),
+                                          ),
+          ],
+        )
+      ],
+    );
+  }
+}

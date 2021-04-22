@@ -3,47 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:weather_icons/weather_icons.dart';
 
+import '../defines.dart';
+
 class AqiComparison extends StatefulWidget {
   @override
   _AqiComparisonState createState() => _AqiComparisonState();
 }
 
 class _AqiComparisonState extends State<AqiComparison> {
-  Map _aqiRefrence = {
-    'levels': {
-      'good': 50,
-      'moderate': 100,
-      'sensitive': 150,
-      'unhealthy': 200,
-      'veryUnhealthy': 300,
-      'hazardous': 500,
-    },
-    'color': {
-      'good': 0xFF76D250,
-      'moderate': 0xFFFFDF2F,
-      'sensitive': 0xFFFB7C27,
-      'unhealthy': 0xFFEA1B1B,
-      'veryUnhealthy': 0xFFB14691,
-      'hazardous': 0xFF994444,
-    },
-    'text': {
-      'good': 'Good',
-      'moderate': 'Moderate',
-      'sensitive': 'Unhealthy for\nsensitive group',
-      'unhealthy': 'Unhealthy',
-      'veryUnhealthy': 'Very unhealthy',
-      'hazardous': 'Hazardous',
-    },
-    'image': {
-      'good': 'assets/images/good.png',
-      'moderate': 'assets/images/modarate.png',
-      'sensitive': 'assets/images/sensitive.png',
-      'unhealthy': 'assets/images/unhealthy.png',
-      'veryUnhealthy': 'assets/images/very_unhealthy.png',
-      'hazardous': 'assets/images/hazardous.png',
-    },
-  };
-
+  Defines _defines = Defines();
   @override
   Widget build(BuildContext context) {
     double _containerWidth = MediaQuery.of(context).size.width;
@@ -104,17 +72,18 @@ class _AqiComparisonState extends State<AqiComparison> {
 
   Widget outdoorSituation(double width, double height, int aqi) {
     String _aqilevel;
-    if (aqi < _aqiRefrence['levels']['good'])
+    if (aqi < _defines.aqiRefrence['levels']['good'])
       _aqilevel = 'good';
-    else if (aqi < _aqiRefrence['levels']['moderate'])
+    else if (aqi < _defines.aqiRefrence['levels']['moderate'])
       _aqilevel = 'moderate';
-    else if (aqi < _aqiRefrence['levels']['sensitive'])
+    else if (aqi < _defines.aqiRefrence['levels']['sensitive'])
       _aqilevel = 'sensitive';
-    else if (aqi < _aqiRefrence['levels']['unhealthy'])
+    else if (aqi < _defines.aqiRefrence['levels']['unhealthy'])
       _aqilevel = 'unhealthy';
-    else if (aqi < _aqiRefrence['levels']['veryUnhealthy'])
+    else if (aqi < _defines.aqiRefrence['levels']['veryUnhealthy'])
       _aqilevel = 'veryUnhealthy';
-    else if (aqi < _aqiRefrence['levels']['hazardous']) _aqilevel = 'hazardous';
+    else if (aqi < _defines.aqiRefrence['levels']['hazardous'])
+      _aqilevel = 'hazardous';
 
     return Stack(
       children: [
@@ -126,8 +95,8 @@ class _AqiComparisonState extends State<AqiComparison> {
               end: Alignment(0.0, 1.0),
               colors: [
                 Color(0xffffffff),
-                Color(_aqiRefrence['color'][_aqilevel]),
-                Color(_aqiRefrence['color'][_aqilevel])
+                Color(_defines.aqiRefrence['color'][_aqilevel]),
+                Color(_defines.aqiRefrence['color'][_aqilevel])
               ],
               stops: [0.0, 0.4, 1.0],
             ),
@@ -154,8 +123,8 @@ class _AqiComparisonState extends State<AqiComparison> {
                 return AqiIndicator(
                   constraints: constraints,
                   aqi: 105,
-                  image: _aqiRefrence['image'][_aqilevel],
-                  title: _aqiRefrence['text'][_aqilevel],
+                  image: _defines.aqiRefrence['image'][_aqilevel],
+                  title: _defines.aqiRefrence['text'][_aqilevel],
                 );
               },
             ),
@@ -168,17 +137,18 @@ class _AqiComparisonState extends State<AqiComparison> {
   Widget indoorSituation(
       double width, double height, int aqi, int temp, int hum) {
     String _aqilevel;
-    if (aqi < _aqiRefrence['levels']['good'])
+    if (aqi < _defines.aqiRefrence['levels']['good'])
       _aqilevel = 'good';
-    else if (aqi < _aqiRefrence['levels']['moderate'])
+    else if (aqi < _defines.aqiRefrence['levels']['moderate'])
       _aqilevel = 'moderate';
-    else if (aqi < _aqiRefrence['levels']['sensitive'])
+    else if (aqi < _defines.aqiRefrence['levels']['sensitive'])
       _aqilevel = 'sensitive';
-    else if (aqi < _aqiRefrence['levels']['unhealthy'])
+    else if (aqi < _defines.aqiRefrence['levels']['unhealthy'])
       _aqilevel = 'unhealthy';
-    else if (aqi < _aqiRefrence['levels']['veryUnhealthy'])
+    else if (aqi < _defines.aqiRefrence['levels']['veryUnhealthy'])
       _aqilevel = 'veryUnhealthy';
-    else if (aqi < _aqiRefrence['levels']['hazardous']) _aqilevel = 'hazardous';
+    else if (aqi < _defines.aqiRefrence['levels']['hazardous'])
+      _aqilevel = 'hazardous';
 
     return Padding(
       padding: EdgeInsets.only(left: width * 0.5, top: height * 0.3),
@@ -204,7 +174,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                 borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(20.0),
                     topRight: Radius.circular(20.0)),
-                color: Color(_aqiRefrence['color'][_aqilevel]),
+                color: Color(_defines.aqiRefrence['color'][_aqilevel]),
               ),
             ),
             Container(
@@ -215,8 +185,8 @@ class _AqiComparisonState extends State<AqiComparison> {
                   return AqiIndicator(
                     constraints: constraints,
                     aqi: 40,
-                    image: _aqiRefrence['image'][_aqilevel],
-                    title: _aqiRefrence['text'][_aqilevel],
+                    image: _defines.aqiRefrence['image'][_aqilevel],
+                    title: _defines.aqiRefrence['text'][_aqilevel],
                   );
                 },
               ),

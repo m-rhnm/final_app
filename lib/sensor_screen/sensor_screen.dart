@@ -5,6 +5,7 @@ import 'sensor_selector.dart';
 import '../theme.dart';
 import 'chart_scale_key.dart';
 import 'chart.dart';
+import 'sensors_data.dart';
 
 class SensorScreen extends StatefulWidget {
   @override
@@ -12,11 +13,11 @@ class SensorScreen extends StatefulWidget {
 }
 
 class _SensorScreenState extends State<SensorScreen> {
-  int _chartScale;
+  ChartScale _chartScale;
 
   @override
   void initState() {
-    _chartScale = 0;
+    _chartScale = ChartScale.daily;
     super.initState();
   }
 
@@ -24,22 +25,29 @@ class _SensorScreenState extends State<SensorScreen> {
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenHeight = MediaQuery.of(context).size.height;
+    double _screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: AppTheme.darkenBackground,
       body: Padding(
         padding: EdgeInsets.only(top: _notificationHeight + 5),
         child: Stack(
           children: [
-            SvgPicture.string(
-              _bgShape,
-              allowDrawingOutsideViewBox: true,
-              fit: BoxFit.fill,
+            Container(
+              width: _screenWidth,
+              child: SvgPicture.string(
+                _bgShape,
+                allowDrawingOutsideViewBox: true,
+                fit: BoxFit.fill,
+              ),
             ),
             Column(
               children: [
-                SensorSelector(),
+                SensorSelector(
+                  indexChanged: sensorSelectorChanged,
+                ),
                 chartScaleSelector(_screenHeight),
-                Chart(),
+                Chart(_chartScale),
+                SensorsData(),
               ],
             ),
           ],
@@ -56,34 +64,38 @@ class _SensorScreenState extends State<SensorScreen> {
         children: [
           ChartScaleKey(
             title: 'Weekly',
-            value: (_chartScale == 0),
+            value: (_chartScale == ChartScale.weekly),
             onTap: () {
               setState(() {
-                _chartScale = 0;
+                _chartScale = ChartScale.weekly;
               });
             },
           ),
           ChartScaleKey(
             title: 'Daily',
-            value: (_chartScale == 1),
+            value: (_chartScale == ChartScale.daily),
             onTap: () {
               setState(() {
-                _chartScale = 1;
+                _chartScale = ChartScale.daily;
               });
             },
           ),
           ChartScaleKey(
             title: 'Hourly',
-            value: (_chartScale == 2),
+            value: (_chartScale == ChartScale.hourly),
             onTap: () {
               setState(() {
-                _chartScale = 2;
+                _chartScale = ChartScale.hourly;
               });
             },
           ),
         ],
       ),
     );
+  }
+
+  void sensorSelectorChanged(int idx) {
+    print(idx);
   }
 }
 

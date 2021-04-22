@@ -31,8 +31,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
           borderRadius: const BorderRadius.all(Radius.circular(30.0)),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 20,
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 10,
             )
           ],
         ),

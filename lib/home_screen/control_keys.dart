@@ -42,47 +42,48 @@ class _ControlKeysState extends State<ControlKeys> {
       ),
       child: Stack(
         children: [
-          Padding(
-            padding: EdgeInsets.only(
-              top: _screenHeight * 0.005,
-              left: _screenWidth * 0.07,
-              right: _screenWidth * 0.07,
-            ),
-            child: Container(
-              height: 20,
-              width: 140, //150
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10.0),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                  ),
-                ],
+          if (_screenHeight / _screenWidth > 1.8)
+            Padding(
+              padding: EdgeInsets.only(
+                top: _screenHeight * 0.005,
+                left: _screenWidth * 0.07,
+                right: _screenWidth * 0.07,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: Color(0xFF54D2C3),
-                      borderRadius: BorderRadius.circular(10),
+              child: Container(
+                height: 20,
+                width: 140, //150
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.0),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
                     ),
-                  ),
-                  Text(
-                    'Local Connection',
-                    style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: 13,
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: Color(0xFF54D2C3),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                  )
-                ],
+                    Text(
+                      'Local Connection',
+                      style: TextStyle(
+                        fontFamily: 'WorkSans',
+                        fontSize: 13,
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
-          ),
           GridView.count(
             physics: NeverScrollableScrollPhysics(),
             padding: EdgeInsets.only(
