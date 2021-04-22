@@ -115,7 +115,7 @@ class _ControlKeysState extends State<ControlKeys> {
                   : _screenHeight * 0.265,
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
-              bottom: _screenHeight * 0.02,
+              bottom: _screenHeight * 0.11,
             ),
             child: OnOffButton(),
           ),
