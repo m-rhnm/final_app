@@ -26,7 +26,6 @@ class _UnitStatusState extends State<UnitStatus> {
 
   @override
   Widget build(BuildContext context) {
-    double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.03),

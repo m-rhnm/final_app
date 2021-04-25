@@ -16,97 +16,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
     double _screenHeight = MediaQuery.of(context).size.height;
     return Padding(
       padding: EdgeInsets.only(
-          top: _notificationHeight + 20,
-          left: _screenWidth * 0.05,
-          right: _screenWidth * 0.05,
-          bottom: _screenHeight * 0.11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: _screenWidth * 0.33,
-            height: _screenWidth * 0.33,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                ),
-              ],
+        top: _notificationHeight,
+      ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+            top: 20,
+            left: _screenWidth * 0.05,
+            right: _screenWidth * 0.05,
+            bottom: _screenHeight * 0.1),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: _screenWidth * 0.33,
+              height: _screenWidth * 0.33,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+              child: Icon(
+                CupertinoIcons.person_alt,
+                color: AppTheme.deactive,
+                size: _screenWidth * 0.25,
+              ),
             ),
-            child: Icon(
-              CupertinoIcons.person_alt,
-              color: AppTheme.deactive,
-              size: _screenWidth * 0.25,
+            Text(
+              'Nojaan',
+              style: TextStyle(
+                fontFamily: 'WorkSans',
+                fontSize: _screenWidth * 0.08,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-          Text(
-            'Nojaan',
-            style: TextStyle(
-              fontFamily: 'WorkSans',
-              fontSize: _screenWidth * 0.08,
-              fontWeight: FontWeight.w500,
+            Text(
+              'Admin',
+              style: TextStyle(
+                fontFamily: 'WorkSans',
+                fontSize: _screenWidth * 0.05,
+                color: Colors.grey,
+                fontWeight: FontWeight.w100,
+              ),
             ),
-          ),
-          Text(
-            'Admin',
-            style: TextStyle(
-              fontFamily: 'WorkSans',
-              fontSize: _screenWidth * 0.05,
-              color: Colors.grey,
-              fontWeight: FontWeight.w100,
-            ),
-          ),
-          Expanded(
-            child: Divider(
+            Divider(
+              height: _screenHeight * 0.01,
               color: AppTheme.mainBackgroud,
             ),
-          ),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'Network ID',
-              onPressed: null,
-              icon: CupertinoIcons.antenna_radiowaves_left_right),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'Registered User',
-              onPressed: null,
-              icon: CupertinoIcons.person_alt),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'About us',
-              onPressed: null,
-              icon: CupertinoIcons.info),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'Contact us',
-              onPressed: null,
-              icon: CupertinoIcons.phone_fill),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'Log out',
-              onPressed: null,
-              icon: Icons.logout),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'Registered device',
-              onPressed: null,
-              icon: CupertinoIcons.add_circled_solid),
-          profileItem(
-              height: _screenHeight,
-              width: _screenWidth,
-              title: 'System configuration',
-              onPressed: null,
-              icon: CupertinoIcons.settings),
-        ],
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'Network ID',
+                onPressed: null,
+                icon: CupertinoIcons.antenna_radiowaves_left_right),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'Registered User',
+                onPressed: null,
+                icon: CupertinoIcons.person_alt),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'About us',
+                onPressed: null,
+                icon: CupertinoIcons.info),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'Contact us',
+                onPressed: null,
+                icon: CupertinoIcons.phone_fill),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'Log out',
+                onPressed: null,
+                icon: Icons.logout),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'Registered device',
+                onPressed: null,
+                icon: CupertinoIcons.add_circled_solid),
+            profileItem(
+                height: _screenHeight,
+                width: _screenWidth,
+                title: 'System configuration',
+                onPressed: null,
+                icon: CupertinoIcons.settings),
+          ],
+        ),
       ),
     );
   }

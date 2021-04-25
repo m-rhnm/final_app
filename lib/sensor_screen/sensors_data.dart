@@ -24,7 +24,11 @@ class _SensorsDataState extends State<SensorsData> {
         padding: EdgeInsets.symmetric(
             horizontal: _screenWidth * 0.04, vertical: 0.0),
         child: GridView.count(
-          padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.03),
+          padding: EdgeInsets.only(
+            left: _screenWidth * 0.03,
+            right: _screenWidth * 0.03,
+            bottom: _screenHeight * 0.1,
+          ),
           crossAxisCount: 2,
           childAspectRatio: 2.4,
           crossAxisSpacing: _screenWidth * 0.03,
@@ -134,7 +138,7 @@ class _SensorsDataState extends State<SensorsData> {
                                         ),
                                       )
                                     : Text(
-                                        'Air Quality',
+                                        'VOC',
                                         style: TextStyle(
                                           fontSize: height * 0.018,
                                           fontFamily: 'WorkSans',

@@ -1,6 +1,9 @@
+import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'main_screen.dart';
+
+import 'log_in/signin.dart';
 
 void main() {
   runApp(MyApp());
@@ -8,6 +11,7 @@ void main() {
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
+  final bool _isSignin = false;
   @override
   Widget build(BuildContext context) {
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -15,9 +19,14 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primarySwatch: Colors.lightGreen,
+        primaryColor: AppTheme.mainColor,
+        accentColor: AppTheme.mainColor,
+        primarySwatch: MaterialColor(
+          AppTheme.mainColorCode,
+          AppTheme.mainColorSwatch,
+        ),
       ),
-      home: MainScreen(),
+      home: _isSignin ? MainScreen() : SignIn(),
     );
   }
 }

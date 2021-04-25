@@ -16,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
   int _currentIndex;
   @override
   void initState() {
-    _currentIndex = 2;
+    _currentIndex = 0;
     super.initState();
   }
 
