@@ -1,4 +1,5 @@
 import 'package:final_app/log_in/signup.dart';
+import 'package:final_app/register_network/register_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../main_screen.dart';
@@ -14,6 +15,7 @@ class _SignInState extends State<SignIn> {
   final _passwordController = TextEditingController();
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
   bool _showPassword = false;
 
@@ -41,16 +43,24 @@ class _SignInState extends State<SignIn> {
               right: _screenWidth * 0.1,
             ),
             child: Form(
+              autovalidateMode: _validationMode,
               key: _formKey,
               child: Container(
                 height: _screenHeight * 0.8,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SvgPicture.asset(
-                      'assets/images/nojaan.svg',
-                      height: _screenHeight * 0.2,
-                      color: AppTheme.mainColor,
+                    InkWell(
+                      child: SvgPicture.asset(
+                        'assets/images/nojaan.svg',
+                        height: _screenHeight * 0.2,
+                        color: AppTheme.mainColor,
+                      ),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => RegisterNetwork()),
+                      ),
                     ),
                     Divider(
                       color: AppTheme.mainBackgroud,
@@ -139,6 +149,10 @@ class _SignInState extends State<SignIn> {
                             ),
                           ),
                           onTap: () {
+                            setState(() {
+                              _validationMode =
+                                  AutovalidateMode.onUserInteraction;
+                            });
                             if (_formKey.currentState.validate()) {
                               Navigator.pushReplacement(
                                 context,

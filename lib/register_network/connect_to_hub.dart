@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:wifi_iot/wifi_iot.dart';
+
+import '../theme.dart';
+import 'stepProgress.dart';
+
+class HubConnectScreen extends StatefulWidget {
+  final Function _onNext, _onBack;
+  HubConnectScreen({Function next, Function back})
+      : _onNext = next,
+        _onBack = back;
+  @override
+  _HubConnectScreenState createState() => _HubConnectScreenState();
+}
+
+class _HubConnectScreenState extends State<HubConnectScreen> {
+  bool _isNetworkSelected = true;
+  List<WifiNetwork> ssidList = [];
+
+  int _selectedSSID = 0xFFFF;
+
+  Map _selectedNetwork = {'SSID': '', 'Pass': ''};
+
+  @override
+  void initState() {
+    scanWiFi();
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double _screenWidth = MediaQuery.of(context).size.width;
+    double _screenHeight = MediaQuery.of(context).size.height;
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).requestFocus(FocusNode());
+      },
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          horizontal: _screenWidth * 0.05,
+          vertical: _screenHeight * 0.03,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Text(
+              'Connect to Hub device',
+              style: TextStyle(fontSize: _screenHeight * 0.035),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.01,
+            ),
+            Container(
+              width: _screenWidth * 0.9,
+              height: _screenHeight * 0.07,
+              child: LayoutBuilder(
+                builder: (ctx, consts) {
+                  return StepProgress(
+                    constraints: consts,
+                    step: 2,
+                  );
+                },
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.05,
+            ),
+            Container(
+              width: _screenWidth * 0.7,
+              child: Text(
+                'Put your preferred unit in \nWi-Fi access point and select it from below.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: _screenHeight * 0.025,
+                ),
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.02,
+            ),
+            Container(
+              width: _screenWidth * 0.7,
+              height: _screenHeight * 0.47,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20.0),
+                border: Border.all(
+                  color: (_isNetworkSelected) ? AppTheme.mainColor : Colors.red,
+                  width: 1,
+                ),
+                color: Colors.white,
+              ),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: List.generate(ssidList.length, (index) {
+                  return InkWell(
+                    child: Container(
+                      padding: EdgeInsets.all(_screenHeight * 0.015),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom:
+                              BorderSide(width: 1.0, color: Colors.grey[300]),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.wifi,
+                            color: (_selectedSSID == index)
+                                ? AppTheme.mainColor
+                                : Colors.black,
+                          ),
+                          // Text('${ssidList[index].level} '),
+                          Text(
+                            '   ${ssidList[index].ssid}',
+                            style: TextStyle(
+                              color: (_selectedSSID == index)
+                                  ? AppTheme.mainColor
+                                  : Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    onTap: () {
+                      setState(() {
+                        _selectedSSID = index;
+                        _isNetworkSelected = true;
+                      });
+                    },
+                  );
+                }),
+              ),
+            ),
+            if (!_isNetworkSelected)
+              Text(
+                'Select Wi-Fi SSID',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 11,
+                ),
+              ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.05,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: widget._onBack,
+                  child: Text(
+                    'Back',
+                    style: TextStyle(
+                      fontSize: _screenHeight * 0.02,
+                      color: AppTheme.mainColor,
+                    ),
+                  ),
+                ),
+                VerticalDivider(color: AppTheme.mainBackgroud),
+                InkWell(
+                  splashColor: Colors.white.withOpacity(0.3),
+                  child: Ink(
+                    height: _screenHeight * 0.05,
+                    width: _screenWidth * 0.25,
+                    decoration: BoxDecoration(
+                      color: AppTheme.mainColor,
+                      borderRadius: BorderRadius.circular(50.0),
+                    ),
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Next',
+                        style: TextStyle(
+                          fontSize: _screenHeight * 0.025,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  onTap: () {
+                    if (_selectedSSID != 0xFFFF) {
+                      _selectedNetwork['SSID'] = ssidList[_selectedSSID].ssid;
+                      _selectedNetwork['Pass'] = '123456789';
+                      widget._onNext(_selectedNetwork);
+                    } else {
+                      setState(() {
+                        _isNetworkSelected = false;
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void scanWiFi() {
+    WiFiForIoTPlugin.loadWifiList().then((list) {
+      setState(() {
+        ssidList = list;
+      });
+    });
+  }
+}

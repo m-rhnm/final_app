@@ -241,7 +241,7 @@ class _SignUpState extends State<SignUp> {
                           borderRadius: BorderRadius.circular(50.0),
                         ),
                         child: Text(
-                          'Sign in',
+                          'Sign up',
                           style: TextStyle(
                             fontSize: _screenHeight * 0.03,
                             color: Colors.white,

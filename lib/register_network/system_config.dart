@@ -1,0 +1,331 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../theme.dart';
+import 'stepProgress.dart';
+import '../device_info.dart';
+
+class SystemConfig extends StatefulWidget {
+  final Function _onNext, _onBack;
+  final List<DeviceInfo> _devices;
+  SystemConfig({Function next, Function back, List<DeviceInfo> devices})
+      : _onNext = next,
+        _onBack = back,
+        _devices = devices;
+  @override
+  _SystemConfigState createState() => _SystemConfigState();
+}
+
+class _SystemConfigState extends State<SystemConfig> {
+  AutovalidateMode _validationMode = AutovalidateMode.disabled;
+  final _adminUsernameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  int _unMaped;
+  List<DeviceInfo> _units = [];
+  List<DeviceInfo> _sensors = [];
+  List<int> _selectedSensor;
+  Map<int, int> _sysCfg = {};
+  @override
+  void initState() {
+    for (int i = 0; i < widget._devices.length; i++) {
+      if (widget._devices[i].type == DeviceType.sensor) {
+        _sensors.add(widget._devices[i]);
+      } else {
+        _units.add(widget._devices[i]);
+      }
+    }
+    _selectedSensor = List.generate(_units.length, (index) => null);
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double _screenWidth = MediaQuery.of(context).size.width;
+    double _screenHeight = MediaQuery.of(context).size.height;
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).requestFocus(FocusNode());
+      },
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          horizontal: _screenWidth * 0.05,
+          vertical: _screenHeight * 0.03,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Text(
+              'System Configuration',
+              style: TextStyle(fontSize: _screenHeight * 0.035),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.01,
+            ),
+            Container(
+              width: _screenWidth * 0.9,
+              height: _screenHeight * 0.07,
+              child: LayoutBuilder(
+                builder: (ctx, consts) {
+                  return StepProgress(
+                    constraints: consts,
+                    step: 4,
+                  );
+                },
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.05,
+            ),
+            Container(
+              width: _screenWidth * 0.85,
+              height: _screenHeight * 0.45,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20.0),
+                border: Border.all(
+                  color: AppTheme.mainColor,
+                  width: 1,
+                ),
+                color: Colors.white,
+              ),
+              child: Column(
+                children: [
+                  systemConfHeader(_screenHeight),
+                  Expanded(child: systemConfList(_screenHeight)),
+                ],
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.05,
+            ),
+            Container(
+              width: _screenWidth * 0.85,
+              child: Form(
+                autovalidateMode: _validationMode,
+                key: _formKey,
+                child: TextFormField(
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) =>
+                      value.isEmpty ? 'Username can\'t be empty' : null,
+                  controller: _adminUsernameController,
+                  cursorColor: Colors.grey,
+                  decoration: InputDecoration(
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20.0),
+                      borderSide: BorderSide(
+                        color: AppTheme.mainColor,
+                        width: 1.0,
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(50.0),
+                      gapPadding: 3,
+                    ),
+                    errorStyle: TextStyle(
+                        fontSize:
+                            (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                    labelText: 'Admin username',
+                    contentPadding: EdgeInsets.only(
+                      left: 25,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.06,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: widget._onBack,
+                  child: Text(
+                    'Back',
+                    style: TextStyle(
+                      fontSize: _screenHeight * 0.02,
+                      color: AppTheme.mainColor,
+                    ),
+                  ),
+                ),
+                VerticalDivider(color: AppTheme.mainBackgroud),
+                InkWell(
+                  splashColor: Colors.white.withOpacity(0.3),
+                  child: Ink(
+                    height: _screenHeight * 0.05,
+                    width: _screenWidth * 0.3,
+                    decoration: BoxDecoration(
+                      color: AppTheme.mainColor,
+                      borderRadius: BorderRadius.circular(50.0),
+                    ),
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Finish',
+                        style: TextStyle(
+                          fontSize: _screenHeight * 0.025,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  onTap: () {
+                    bool _isAllMaped = true;
+                    for (int i = 0; i < _units.length; i++) {
+                      if (_selectedSensor[i] == null) {
+                        _isAllMaped = false;
+                        setState(() {
+                          _unMaped = i;
+                        });
+                        break;
+                      } else {
+                        _sysCfg[_units[i].uadd] =
+                            _sensors[_selectedSensor[i]].uadd;
+                      }
+                    }
+                    if (_isAllMaped) {
+                      setState(() {
+                        _validationMode = AutovalidateMode.onUserInteraction;
+                      });
+                      if (_formKey.currentState.validate()) {
+                        widget._onNext(_sysCfg, _adminUsernameController.text);
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget systemConfHeader(double height) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 8.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Row(
+            children: [
+              SvgPicture.asset(
+                'assets/images/unit_icon.svg',
+                height: height * 0.04,
+              ),
+              VerticalDivider(
+                color: Colors.white,
+                width: 10,
+              ),
+              Text(
+                'Unit',
+                style: TextStyle(fontSize: height * 0.022),
+              ),
+            ],
+          ),
+          VerticalDivider(
+            color: Colors.white,
+            width: 20,
+          ),
+          Row(
+            children: [
+              SvgPicture.asset(
+                'assets/images/sensor_icon.svg',
+                height: height * 0.04,
+              ),
+              VerticalDivider(
+                color: Colors.white,
+                width: 10,
+              ),
+              Text(
+                'Sensor',
+                style: TextStyle(fontSize: height * 0.022),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget systemConfList(double height) {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: List.generate(_units.length, (index) {
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: height * 0.02,
+            vertical: height * 0.015,
+          ),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${_units[index].name}',
+                style: TextStyle(color: Colors.black, fontSize: height * 0.022),
+              ),
+              Container(
+                height: height * 0.05,
+                padding: EdgeInsets.symmetric(horizontal: height * 0.01),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(
+                    color: (_unMaped == index) ? Colors.red : Colors.black,
+                    width: 1.0,
+                  ),
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int>(
+                    style: TextStyle(color: Colors.black),
+                    iconEnabledColor: Colors.black,
+                    value: _selectedSensor[index],
+                    hint: Text('Select sensor'),
+                    items: List.generate(
+                      _sensors.length,
+                      (index) {
+                        return DropdownMenuItem(
+                          value: index,
+                          child: Text(_sensors[index].name),
+                        );
+                      },
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedSensor[index] = value;
+                        _unMaped = null;
+                      });
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
