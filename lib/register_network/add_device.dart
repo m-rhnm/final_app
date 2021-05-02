@@ -9,9 +9,11 @@ import 'stepProgress.dart';
 
 class AddDeviceScreen extends StatefulWidget {
   final Function _onNext, _onBack;
-  AddDeviceScreen({Function next, Function back})
+  final bool _isNew;
+  AddDeviceScreen({Function next, Function back, bool isNew})
       : _onNext = next,
-        _onBack = back;
+        _onBack = back,
+        _isNew = isNew;
   @override
   _AddDeviceScreenState createState() => _AddDeviceScreenState();
 }
@@ -42,7 +44,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             Text(
-              'Add new device',
+              widget._isNew ? 'Add new device' : 'Registered Devices',
               style: TextStyle(fontSize: _screenHeight * 0.035),
             ),
             Divider(
@@ -54,10 +56,12 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return StepProgress(
-                    constraints: consts,
-                    step: 3,
-                  );
+                  return (widget._isNew)
+                      ? StepProgress(
+                          constraints: consts,
+                          step: 3,
+                        )
+                      : Container();
                 },
               ),
             ),
@@ -208,7 +212,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                 TextButton(
                   onPressed: widget._onBack,
                   child: Text(
-                    'Back',
+                    widget._isNew ? 'Back' : 'Cancel',
                     style: TextStyle(
                       fontSize: _screenHeight * 0.02,
                       color: AppTheme.mainColor,
@@ -228,7 +232,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                     child: Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'Next',
+                        widget._isNew ? 'Next' : 'Save',
                         style: TextStyle(
                           fontSize: _screenHeight * 0.025,
                           color: Colors.white,

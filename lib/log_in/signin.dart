@@ -1,9 +1,10 @@
-import 'package:final_app/log_in/signup.dart';
-import 'package:final_app/register_network/register_network.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../main_screen.dart';
 
+import '../main_screen.dart';
+import '../log_in/signup.dart';
+import '../register_network/register_network.dart';
 import '../theme.dart';
 
 class SignIn extends StatefulWidget {
@@ -24,180 +25,190 @@ class _SignInState extends State<SignIn> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
-    return Scaffold(
-      backgroundColor: AppTheme.mainBackgroud,
-      body: Padding(
-        padding: EdgeInsets.only(
-          top: _notificationHeight,
-          bottom: _screenHeight * 0.02,
-        ),
-        child: GestureDetector(
-          onTap: () {
-            FocusScope.of(context).requestFocus(new FocusNode());
-          },
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              bottom: _screenHeight * 0.02,
-              top: _screenHeight * 0.07,
-              left: _screenWidth * 0.1,
-              right: _screenWidth * 0.1,
-            ),
-            child: Form(
-              autovalidateMode: _validationMode,
-              key: _formKey,
-              child: Container(
-                height: _screenHeight * 0.8,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      child: SvgPicture.asset(
-                        'assets/images/nojaan.svg',
-                        height: _screenHeight * 0.2,
-                        color: AppTheme.mainColor,
-                      ),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => RegisterNetwork()),
-                      ),
-                    ),
-                    Divider(
-                      color: AppTheme.mainBackgroud,
-                      height: _screenHeight * 0.15,
-                    ),
-                    TextFormField(
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) =>
-                          value.isEmpty ? 'Email can\'t be empty' : null,
-                      controller: _emailController,
-                      cursorColor: Colors.grey,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(50.0),
-                          gapPadding: 3,
-                        ),
-                        labelText: 'Email',
-                        contentPadding: EdgeInsets.only(
-                          left: 25,
-                        ),
-                      ),
-                    ),
-                    TextFormField(
-                      validator: (value) => (value.length < 6)
-                          ? 'Password should contain more than 6 characters'
-                          : null,
-                      controller: _passwordController,
-                      obscureText: !_showPassword,
-                      cursorColor: Colors.grey,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(50.0),
-                          gapPadding: 3,
-                        ),
-                        labelText: 'Password',
-                        contentPadding: EdgeInsets.only(
-                          left: 25,
-                        ),
-                        suffixIcon: IconButton(
-                            icon: _showPassword
-                                ? Icon(Icons.visibility_off)
-                                : Icon(Icons.visibility),
-                            onPressed: () {
-                              setState(() {
-                                _showPassword = !_showPassword;
-                              });
-                            }),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        'Forget your password?',
-                        style: TextStyle(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: AppTheme.mainBackgroud,
+        body: Padding(
+          padding: EdgeInsets.only(
+            top: _notificationHeight,
+            bottom: _screenHeight * 0.02,
+          ),
+          child: GestureDetector(
+            onTap: () {
+              FocusScope.of(context).requestFocus(new FocusNode());
+            },
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                bottom: _screenHeight * 0.02,
+                top: _screenHeight * 0.07,
+                left: _screenWidth * 0.1,
+                right: _screenWidth * 0.1,
+              ),
+              child: Form(
+                autovalidateMode: _validationMode,
+                key: _formKey,
+                child: Container(
+                  height: _screenHeight * 0.8,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        child: SvgPicture.asset(
+                          'assets/images/nojaan.svg',
+                          height: _screenHeight * 0.2,
                           color: AppTheme.mainColor,
-                          fontWeight: FontWeight.normal,
                         ),
-                      ),
-                    ),
-                    Divider(
-                      color: AppTheme.mainBackgroud,
-                      height: _screenHeight * 0.07,
-                    ),
-                    Column(
-                      children: [
-                        InkWell(
-                          child: Container(
-                            alignment: Alignment.center,
-                            height: _screenHeight * 0.065,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: AppTheme.mainColor,
-                              borderRadius: BorderRadius.circular(50.0),
-                            ),
-                            child: Text(
-                              'Sign in',
-                              style: TextStyle(
-                                fontSize: _screenHeight * 0.03,
-                                color: Colors.white,
-                                fontWeight: FontWeight.normal,
-                              ),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RegisterNetwork(
+                              isNew: false,
+                              step: 0,
                             ),
                           ),
-                          onTap: () {
-                            setState(() {
-                              _validationMode =
-                                  AutovalidateMode.onUserInteraction;
-                            });
-                            if (_formKey.currentState.validate()) {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => MainScreen()),
-                              );
-                            }
-                          },
                         ),
-                        Divider(
-                          color: AppTheme.mainBackgroud,
-                          height: _screenHeight * 0.01,
+                      ),
+                      Divider(
+                        color: AppTheme.mainBackgroud,
+                        height: _screenHeight * 0.15,
+                      ),
+                      TextFormField(
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) =>
+                            value.isEmpty ? 'Email can\'t be empty' : null,
+                        controller: _emailController,
+                        cursorColor: Colors.grey,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(50.0),
+                            gapPadding: 3,
+                          ),
+                          labelText: 'Email',
+                          contentPadding: EdgeInsets.only(
+                            left: 25,
+                          ),
                         ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Do not have an account yet?',
-                              style: TextStyle(
-                                fontSize: _screenHeight * 0.019,
-                                fontWeight: FontWeight.normal,
+                      ),
+                      TextFormField(
+                        validator: (value) => (value.length < 6)
+                            ? 'Password should contain more than 6 characters'
+                            : null,
+                        controller: _passwordController,
+                        obscureText: !_showPassword,
+                        cursorColor: Colors.grey,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(50.0),
+                            gapPadding: 3,
+                          ),
+                          labelText: 'Password',
+                          contentPadding: EdgeInsets.only(
+                            left: 25,
+                          ),
+                          suffixIcon: IconButton(
+                              icon: _showPassword
+                                  ? Icon(Icons.visibility_off)
+                                  : Icon(Icons.visibility),
+                              onPressed: () {
+                                setState(() {
+                                  _showPassword = !_showPassword;
+                                });
+                              }),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'Forget your password?',
+                          style: TextStyle(
+                            color: AppTheme.mainColor,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                      Divider(
+                        color: AppTheme.mainBackgroud,
+                        height: _screenHeight * 0.07,
+                      ),
+                      Column(
+                        children: [
+                          InkWell(
+                            child: Container(
+                              alignment: Alignment.center,
+                              height: _screenHeight * 0.065,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: AppTheme.mainColor,
+                                borderRadius: BorderRadius.circular(50.0),
                               ),
-                            ),
-                            InkWell(
                               child: Text(
-                                ' Sign up.',
+                                'Sign in',
                                 style: TextStyle(
-                                  fontSize: _screenHeight * 0.022,
-                                  color: AppTheme.mainColor,
+                                  fontSize: _screenHeight * 0.03,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.normal,
                                 ),
                               ),
-                              onTap: () {
-                                Navigator.push(
+                            ),
+                            onTap: () {
+                              setState(() {
+                                _validationMode =
+                                    AutovalidateMode.onUserInteraction;
+                              });
+                              if (_formKey.currentState.validate()) {
+                                Navigator.pushReplacement(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) => SignUp()),
+                                      builder: (context) => MainScreen()),
                                 );
-                              },
-                            )
-                          ],
-                        ),
-                      ],
-                    )
-                  ],
+                              }
+                            },
+                          ),
+                          Divider(
+                            color: AppTheme.mainBackgroud,
+                            height: _screenHeight * 0.01,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Do not have an account yet?',
+                                style: TextStyle(
+                                  fontSize: _screenHeight * 0.019,
+                                  fontWeight: FontWeight.normal,
+                                ),
+                              ),
+                              InkWell(
+                                child: Text(
+                                  ' Sign up.',
+                                  style: TextStyle(
+                                    fontSize: _screenHeight * 0.022,
+                                    color: AppTheme.mainColor,
+                                    fontWeight: FontWeight.normal,
+                                  ),
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => SignUp(
+                                        isNew: true,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
+                            ],
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),

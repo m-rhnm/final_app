@@ -19,6 +19,10 @@ class _SensorSelectorState extends State<SensorSelector> {
     return Container(
       height: _screenHeight * 0.115,
       child: Swiper(
+        control: SwiperControl(
+            color: Colors.transparent,
+            disableColor: Colors.transparent,
+            size: 50),
         itemCount: 5,
         loop: false,
         viewportFraction: 0.37,

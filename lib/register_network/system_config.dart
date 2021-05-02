@@ -8,10 +8,13 @@ import '../device_info.dart';
 class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
   final List<DeviceInfo> _devices;
-  SystemConfig({Function next, Function back, List<DeviceInfo> devices})
+  final bool _isNew;
+  SystemConfig(
+      {Function next, Function back, List<DeviceInfo> devices, bool isNew})
       : _onNext = next,
         _onBack = back,
-        _devices = devices;
+        _devices = devices,
+        _isNew = isNew;
   @override
   _SystemConfigState createState() => _SystemConfigState();
 }
@@ -67,10 +70,12 @@ class _SystemConfigState extends State<SystemConfig> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return StepProgress(
-                    constraints: consts,
-                    step: 4,
-                  );
+                  return (widget._isNew)
+                      ? StepProgress(
+                          constraints: consts,
+                          step: 4,
+                        )
+                      : Container();
                 },
               ),
             ),
@@ -108,7 +113,7 @@ class _SystemConfigState extends State<SystemConfig> {
                 child: TextFormField(
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) =>
-                      value.isEmpty ? 'Username can\'t be empty' : null,
+                      value.isEmpty ? 'Email can\'t be empty' : null,
                   controller: _adminUsernameController,
                   cursorColor: Colors.grey,
                   decoration: InputDecoration(
@@ -128,7 +133,7 @@ class _SystemConfigState extends State<SystemConfig> {
                     errorStyle: TextStyle(
                         fontSize:
                             (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
-                    labelText: 'Admin username',
+                    labelText: 'Admin Email',
                     contentPadding: EdgeInsets.only(
                       left: 25,
                     ),
@@ -146,7 +151,7 @@ class _SystemConfigState extends State<SystemConfig> {
                 TextButton(
                   onPressed: widget._onBack,
                   child: Text(
-                    'Back',
+                    widget._isNew ? 'Back' : 'Cancel',
                     style: TextStyle(
                       fontSize: _screenHeight * 0.02,
                       color: AppTheme.mainColor,
@@ -166,7 +171,7 @@ class _SystemConfigState extends State<SystemConfig> {
                     child: Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'Finish',
+                        widget._isNew ? 'Finish' : 'Save',
                         style: TextStyle(
                           fontSize: _screenHeight * 0.025,
                           color: Colors.white,

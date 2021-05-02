@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'bottom_navigation.dart';
 import 'home_screen/home_screen.dart';
@@ -32,25 +33,28 @@ class _MainScreenState extends State<MainScreen> {
         }
         return true;
       },
-      child: Scaffold(
-        backgroundColor: AppTheme.mainBackgroud,
-        body: Stack(
-          children: [
-            (_currentIndex == 0)
-                ? HomeScreen()
-                : (_currentIndex == 1)
-                    ? SensorScreen()
-                    : (_currentIndex == 2)
-                        ? UnitScreen()
-                        : ProfileScreen(),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: BottomNavigation(
-                currentIndex: _currentIndex,
-                onTap: _bottomNavTapped,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          backgroundColor: AppTheme.mainBackgroud,
+          body: Stack(
+            children: [
+              (_currentIndex == 0)
+                  ? HomeScreen()
+                  : (_currentIndex == 1)
+                      ? SensorScreen()
+                      : (_currentIndex == 2)
+                          ? UnitScreen()
+                          : ProfileScreen(),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: BottomNavigation(
+                  currentIndex: _currentIndex,
+                  onTap: _bottomNavTapped,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

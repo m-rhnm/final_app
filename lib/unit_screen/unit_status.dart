@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
+import 'dart:async';
+import 'package:flutter/cupertino.dart';
 
 import '../theme.dart';
 
@@ -13,6 +15,11 @@ class UnitStatus extends StatefulWidget {
 class _UnitStatusState extends State<UnitStatus> {
   bool _auto, _isOn, _sleep, _boost, _uv;
   double _fanSpeed;
+
+  Duration _sleepDuration = Duration.zero,
+      _boostDuration = Duration.zero,
+      _uvDuration = Duration.zero;
+  Timer _sleepTimer, _boostTimer, _uvTimer;
   @override
   void initState() {
     _auto = true;
@@ -260,6 +267,11 @@ class _UnitStatusState extends State<UnitStatus> {
               });
             }
           },
+          onLongPress: () {
+            if (_isOn) {
+              pickSleepDuration();
+            }
+          },
           child: Container(
             padding: EdgeInsets.all(constraints.maxHeight * 0.03),
             width: constraints.maxHeight * 0.22,
@@ -292,6 +304,11 @@ class _UnitStatusState extends State<UnitStatus> {
               });
             }
           },
+          onLongPress: () {
+            if (_isOn) {
+              pickBoostDuration();
+            }
+          },
           child: Container(
             padding: EdgeInsets.all(constraints.maxHeight * 0.03),
             width: constraints.maxHeight * 0.22,
@@ -322,6 +339,11 @@ class _UnitStatusState extends State<UnitStatus> {
               setState(() {
                 _uv ? _uv = false : _uv = true;
               });
+            }
+          },
+          onLongPress: () {
+            if (_isOn) {
+              pickUVDuration();
             }
           },
           child: Container(
@@ -429,6 +451,239 @@ class _UnitStatusState extends State<UnitStatus> {
           ),
         ],
       ),
+    );
+  }
+
+  void pickSleepDuration() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        double _screenWidth = MediaQuery.of(context).size.width;
+        return Container(
+          height: 260,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: Color(0xFFBCBCBC),
+                        fontSize: _screenWidth * 0.04,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Pick Duration',
+                    style: TextStyle(
+                        fontSize: _screenWidth * 0.05,
+                        fontWeight: FontWeight.w500),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _sleepTimer =
+                          Timer.periodic(Duration(minutes: 1), (timer) {
+                        setState(() {
+                          _sleepDuration -= Duration(minutes: 1);
+                          if (_sleepDuration == Duration.zero) {
+                            _sleep = false;
+                            timer.cancel();
+                          }
+                        });
+                      });
+                      if (_sleepDuration == Duration.zero)
+                        _sleepDuration = Duration(hours: 8);
+                      setState(() {
+                        _sleep = true;
+                      });
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Confirm',
+                      style: TextStyle(
+                          color: Color(0xFF54D2C3),
+                          fontSize: _screenWidth * 0.04),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  alignment: Alignment.topCenter,
+                  height: 230,
+                  child: CupertinoTimerPicker(
+                    onTimerDurationChanged: (dur) => _sleepDuration = dur,
+                    mode: CupertinoTimerPickerMode.hm,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void pickBoostDuration() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        double _screenWidth = MediaQuery.of(context).size.width;
+        return Container(
+          height: 260,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: Color(0xFFBCBCBC),
+                        fontSize: _screenWidth * 0.04,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Pick Duration',
+                    style: TextStyle(
+                        fontSize: _screenWidth * 0.05,
+                        fontWeight: FontWeight.w500),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _boostTimer =
+                          Timer.periodic(Duration(minutes: 1), (timer) {
+                        setState(() {
+                          _boostDuration -= Duration(minutes: 1);
+                          if (_boostDuration == Duration.zero) {
+                            _boost = false;
+                            timer.cancel();
+                          }
+                        });
+                      });
+                      if (_boostDuration == Duration.zero)
+                        _boostDuration = Duration(hours: 8);
+                      setState(() {
+                        _boost = true;
+                      });
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Confirm',
+                      style: TextStyle(
+                          color: Color(0xFF54D2C3),
+                          fontSize: _screenWidth * 0.04),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  alignment: Alignment.topCenter,
+                  height: 230,
+                  child: CupertinoTimerPicker(
+                    onTimerDurationChanged: (dur) => _boostDuration = dur,
+                    mode: CupertinoTimerPickerMode.hm,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void pickUVDuration() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        double _screenWidth = MediaQuery.of(context).size.width;
+        return Container(
+          height: 260,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: Color(0xFFBCBCBC),
+                        fontSize: _screenWidth * 0.04,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Pick Duration',
+                    style: TextStyle(
+                        fontSize: _screenWidth * 0.05,
+                        fontWeight: FontWeight.w500),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _uvTimer = Timer.periodic(Duration(minutes: 1), (timer) {
+                        setState(() {
+                          _uvDuration -= Duration(minutes: 1);
+                          if (_uvDuration == Duration.zero) {
+                            _uv = false;
+                            timer.cancel();
+                          }
+                        });
+                      });
+                      if (_uvDuration == Duration.zero)
+                        _uvDuration = Duration(hours: 8);
+                      setState(() {
+                        _uv = true;
+                      });
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Confirm',
+                      style: TextStyle(
+                          color: Color(0xFF54D2C3),
+                          fontSize: _screenWidth * 0.04),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  alignment: Alignment.topCenter,
+                  height: 230,
+                  child: CupertinoTimerPicker(
+                    onTimerDurationChanged: (dur) => _uvDuration = dur,
+                    mode: CupertinoTimerPickerMode.hm,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

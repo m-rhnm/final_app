@@ -1,7 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:multi_image_picker/multi_image_picker.dart';
 
 import '../theme.dart';
+import '../log_in/signup.dart';
+import '../log_in/signin.dart';
+import '../register_network/register_network.dart';
+import '../register_network/register_users.dart';
 
 class ProfileScreen extends StatefulWidget {
   @override
@@ -9,6 +14,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  List<Asset> _images = <Asset>[];
+
   @override
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
@@ -28,40 +35,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              width: _screenWidth * 0.33,
-              height: _screenWidth * 0.33,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SignUp(
+                      isNew: false,
+                    ),
+                  ),
+                );
+              },
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: Colors.white,
+                    radius: _screenWidth * 0.16,
+                    child: (_images.length > 0)
+                        ? ClipOval(
+                            child: AssetThumb(
+                                asset: _images[0],
+                                width: (_screenWidth * 0.37).toInt(),
+                                height: (_screenWidth * 0.37).toInt()),
+                          )
+                        : Icon(
+                            CupertinoIcons.person_alt,
+                            color: AppTheme.deactive,
+                            size: _screenWidth * 0.25,
+                          ),
+                  ),
+                  Text(
+                    'Nojaan',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontSize: _screenWidth * 0.08,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    'Admin',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontSize: _screenWidth * 0.05,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w100,
+                    ),
                   ),
                 ],
-              ),
-              child: Icon(
-                CupertinoIcons.person_alt,
-                color: AppTheme.deactive,
-                size: _screenWidth * 0.25,
-              ),
-            ),
-            Text(
-              'Nojaan',
-              style: TextStyle(
-                fontFamily: 'WorkSans',
-                fontSize: _screenWidth * 0.08,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            Text(
-              'Admin',
-              style: TextStyle(
-                fontFamily: 'WorkSans',
-                fontSize: _screenWidth * 0.05,
-                color: Colors.grey,
-                fontWeight: FontWeight.w100,
               ),
             ),
             Divider(
@@ -78,7 +98,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 height: _screenHeight,
                 width: _screenWidth,
                 title: 'Registered User',
-                onPressed: null,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => RegisredUsers(),
+                    ),
+                  );
+                },
                 icon: CupertinoIcons.person_alt),
             profileItem(
                 height: _screenHeight,
@@ -96,19 +123,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 height: _screenHeight,
                 width: _screenWidth,
                 title: 'Log out',
-                onPressed: null,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SignIn(),
+                    ),
+                  );
+                },
                 icon: Icons.logout),
             profileItem(
                 height: _screenHeight,
                 width: _screenWidth,
                 title: 'Registered device',
-                onPressed: null,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => RegisterNetwork(
+                        isNew: false,
+                        step: 3,
+                      ),
+                    ),
+                  );
+                },
                 icon: CupertinoIcons.add_circled_solid),
             profileItem(
                 height: _screenHeight,
                 width: _screenWidth,
                 title: 'System configuration',
-                onPressed: null,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => RegisterNetwork(
+                        isNew: false,
+                        step: 4,
+                      ),
+                    ),
+                  );
+                },
                 icon: CupertinoIcons.settings),
           ],
         ),
@@ -184,6 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+        onTap: onPressed,
       ),
     );
   }
