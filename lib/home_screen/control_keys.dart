@@ -21,8 +21,8 @@ class _ControlKeysState extends State<ControlKeys> {
       tap: boostTap,
     ),
     Button(
-      title: 'Home/Away',
-      image: 'assets/images/home_away.svg',
+      title: 'Power Save',
+      image: 'assets/images/save-energy.svg',
       tap: homeTap,
     ),
     Button(

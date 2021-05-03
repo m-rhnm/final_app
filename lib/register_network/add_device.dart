@@ -255,8 +255,8 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
       backgroundColor: AppTheme.mainBackgroud,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(30.0),
-          topRight: Radius.circular(30.0),
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
         ),
       ),
       context: context,
@@ -266,7 +266,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
         return Container(
           padding: EdgeInsets.only(top: _modalHeight * 0.03),
           alignment: Alignment.center,
-          height: _modalHeight * 0.23,
+          height: _modalHeight * 0.2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -274,7 +274,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                 textAlign: TextAlign.center,
                 text: TextSpan(
                   style: TextStyle(
-                    fontSize: _modalHeight * 0.027,
+                    fontSize: _modalHeight * 0.025,
                     color: Colors.black,
                   ),
                   children: <TextSpan>[
@@ -289,7 +289,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               ),
               Divider(
                 color: AppTheme.mainBackgroud,
-                height: _modalHeight * 0.045,
+                height: _modalHeight * 0.03,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,

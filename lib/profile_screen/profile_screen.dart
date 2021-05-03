@@ -124,7 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: _screenWidth,
                 title: 'Log out',
                 onPressed: () {
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => SignIn(),

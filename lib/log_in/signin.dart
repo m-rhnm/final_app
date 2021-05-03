@@ -6,6 +6,7 @@ import '../main_screen.dart';
 import '../log_in/signup.dart';
 import '../register_network/register_network.dart';
 import '../theme.dart';
+import '../defines.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -20,8 +21,25 @@ class _SignInState extends State<SignIn> {
 
   bool _showPassword = false;
 
+  bool _isTabletMode = false;
+
   @override
   Widget build(BuildContext context) {
+    double _width = MediaQuery.of(context).size.width;
+    double _height = MediaQuery.of(context).size.height;
+    print('Width = $_width');
+    print('Height = $_height');
+
+    if (_width > Defines.tabletSizeLimit) _isTabletMode = true;
+    if (_height > 1000 && _height > _width) {
+      SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
+      _isTabletMode = true;
+    }
+    return LayoutBuilder(
+        builder: _isTabletMode ? buildTabletLayout : buildMobileLayout);
+  }
+
+  Widget buildMobileLayout(BuildContext context, BoxConstraints constraints) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -216,5 +234,9 @@ class _SignInState extends State<SignIn> {
         ),
       ),
     );
+  }
+
+  Widget buildTabletLayout(BuildContext context, BoxConstraints constraints) {
+    return Container();
   }
 }

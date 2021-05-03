@@ -33,4 +33,6 @@ class Defines {
       'hazardous': 'assets/images/hazardous.png',
     },
   };
+
+  static const double tabletSizeLimit = 1000.0;
 }

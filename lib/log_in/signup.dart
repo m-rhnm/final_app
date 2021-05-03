@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:multi_image_picker/multi_image_picker.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../main_screen.dart';
 import '../theme.dart';
@@ -25,7 +26,6 @@ class _SignUpState extends State<SignUp> {
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
   List<Asset> _images = <Asset>[];
-  String _error = 'No Error Dectected';
   @override
   void initState() {
     if (!widget._isNew) {
@@ -334,7 +334,6 @@ class _SignUpState extends State<SignUp> {
 
   Future<void> loadAssets() async {
     List<Asset> resultList = <Asset>[];
-    String error = 'No Error Detected';
     _images.clear();
 
     try {
@@ -359,7 +358,7 @@ class _SignUpState extends State<SignUp> {
         ),
       );
     } on Exception catch (e) {
-      error = e.toString();
+      throw (e);
     }
 
     // If the widget was removed from the tree while the asynchronous platform
@@ -369,7 +368,6 @@ class _SignUpState extends State<SignUp> {
 
     setState(() {
       _images = resultList;
-      _error = error;
     });
   }
 }
