@@ -1,3 +1,4 @@
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,6 +16,8 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex;
+
+  Communication communication = Communication(ip: '192.168.1.14');
   @override
   void initState() {
     _currentIndex = 0;
@@ -44,7 +47,7 @@ class _MainScreenState extends State<MainScreen> {
                   : (_currentIndex == 1)
                       ? SensorScreen()
                       : (_currentIndex == 2)
-                          ? UnitScreen()
+                          ? UnitScreen(communication)
                           : ProfileScreen(),
               Align(
                 alignment: Alignment.bottomCenter,
@@ -61,6 +64,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _bottomNavTapped(int idx) {
+    communication.findHub();
     setState(() {
       _currentIndex = idx;
     });

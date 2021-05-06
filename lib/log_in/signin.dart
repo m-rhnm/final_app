@@ -81,7 +81,7 @@ class _SignInState extends State<SignIn> {
                           context,
                           MaterialPageRoute(
                             builder: (context) => RegisterNetwork(
-                              isNew: false,
+                              isNew: true,
                               step: 0,
                             ),
                           ),
