@@ -121,7 +121,7 @@ class _ControlKeyState extends State<ControlKey> {
           widget.onTapCallback(_value);
         },
         onLongPress: () {
-          (widget.text == 'Sleep Mode')
+          (widget.text == 'Sleep Mode' || widget.text == 'UV Lamp')
               ? showModalBottomSheet(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.only(

@@ -29,6 +29,7 @@ class Communication {
 
   Future<Map> getDataFromLocal(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
+    print(_bodyString);
     try {
       Uri url = Uri.http('$_ip', '/$uri');
       var response = await http.post(url, body: _bodyString);

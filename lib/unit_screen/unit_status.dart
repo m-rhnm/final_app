@@ -45,14 +45,7 @@ class _UnitStatusState extends State<UnitStatus> {
   }
 
   @override
-  void dispose() {
-    if (_updateTimer != null) _updateTimer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    double _screenWidth = MediaQuery.of(context).size.width;
+  void didUpdateWidget(covariant UnitStatus oldWidget) {
     setState(() {
       _auto = (widget._unit.mode == 0);
       _isOn = (widget._unit.fanSpeed != 0);
@@ -64,6 +57,18 @@ class _UnitStatusState extends State<UnitStatus> {
       _uvDuration = widget._unit.uv;
       _fanSpeed = widget._unit.fanSpeed;
     });
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    if (_updateTimer != null) _updateTimer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double _screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.03),
       child: Container(
@@ -245,7 +250,15 @@ class _UnitStatusState extends State<UnitStatus> {
                       if (_updateTimer != null) _updateTimer.cancel();
                       _updateTimer = Timer.periodic(
                           Duration(seconds: 3), intervalCallback);
-                      _auto ? _auto = false : _auto = true;
+                      if (_auto) {
+                        _auto = false;
+                        _sleep = false;
+                        _boost = false;
+                        _sleepDuration = Duration.zero;
+                        _boostDuration = Duration.zero;
+                      } else {
+                        _auto = true;
+                      }
                     });
                   }
                 : null,
@@ -273,6 +286,7 @@ class _UnitStatusState extends State<UnitStatus> {
                   _updateTimer =
                       Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _fanSpeed--;
+                  print(_fanSpeed);
                 });
               }
             },
@@ -310,11 +324,13 @@ class _UnitStatusState extends State<UnitStatus> {
                     Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_sleep) {
                   _sleep = false;
+                  _sleepDuration = Duration.zero;
                 } else {
                   _boost = false;
                   _fanSpeed = 1;
                   _sleepDuration = Duration(hours: 8);
                   _sleep = true;
+                  _auto = true;
                 }
               });
             }
@@ -357,11 +373,13 @@ class _UnitStatusState extends State<UnitStatus> {
                     Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_boost) {
                   _boost = false;
+                  _boostDuration = Duration.zero;
                 } else {
                   _boostDuration = Duration(hours: 8);
                   _sleep = false;
                   _fanSpeed = 11;
                   _boost = true;
+                  _auto = true;
                 }
               });
             }
@@ -405,6 +423,7 @@ class _UnitStatusState extends State<UnitStatus> {
 
                 if (_uv) {
                   _uv = false;
+                  _uvDuration = Duration.zero;
                 } else {
                   _uvDuration = Duration(minutes: 8);
                   _uv = true;
@@ -498,6 +517,9 @@ class _UnitStatusState extends State<UnitStatus> {
                   _sleep = false;
                   _uv = false;
                   _auto = true;
+                  _sleepDuration = Duration.zero;
+                  _boostDuration = Duration.zero;
+                  _uvDuration = Duration.zero;
                 });
               },
               child: Icon(
@@ -530,6 +552,12 @@ class _UnitStatusState extends State<UnitStatus> {
 
   void pickSleepDuration() {
     showModalBottomSheet(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
@@ -611,6 +639,12 @@ class _UnitStatusState extends State<UnitStatus> {
 
   void pickBoostDuration() {
     showModalBottomSheet(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
@@ -692,6 +726,12 @@ class _UnitStatusState extends State<UnitStatus> {
 
   void pickUVDuration() {
     showModalBottomSheet(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
@@ -773,14 +813,13 @@ class _UnitStatusState extends State<UnitStatus> {
   void intervalCallback(Timer timer) {
     Unit unit = Unit(id: widget._unit.getUnitID());
     unit.setUnitStatus(
-      boost: (_boost) ? _boostDuration : Duration.zero,
-      sleep: (_sleep) ? _sleepDuration : Duration.zero,
-      uv: (_uv) ? _uvDuration : Duration.zero,
+      boost: _boostDuration,
+      sleep: _sleepDuration,
+      uv: _uvDuration,
       fanSpeed: _fanSpeed,
       mode: (_auto) ? 0 : 1,
     );
     widget._com.setUnitState(unit);
-    print('send');
     timer.cancel();
   }
 }
