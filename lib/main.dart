@@ -28,7 +28,7 @@ class MyApp extends StatelessWidget {
           AppTheme.mainColorSwatch,
         ),
       ),
-      home: _isSignin ? MainScreen() : SignIn(),
+      home: SignIn(), //_isSignin ? MainScreen() : SignIn(),
     );
   }
 }

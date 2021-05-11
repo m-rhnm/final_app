@@ -69,6 +69,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_mdns_plugin:
+    dependency: "direct main"
+    description:
+      name: flutter_mdns_plugin
+      url: "https://pub.dartlang.org"
+    source: hosted
+    version: "0.0.2"
   flutter_page_indicator:
     dependency: transitive
     description:
@@ -172,13 +179,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "4.1.0"
-  ping_discover_network:
-    dependency: "direct main"
-    description:
-      name: ping_discover_network
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "0.2.0+1"
   shamsi_date:
     dependency: "direct main"
     description:
@@ -282,13 +282,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "2.0.2"
-  wifi:
-    dependency: "direct main"
-    description:
-      name: wifi
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "0.1.5"
   wifi_iot:
     dependency: "direct main"
     description:

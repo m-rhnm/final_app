@@ -1,37 +1,48 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:wifi/wifi.dart';
-import 'package:ping_discover_network/ping_discover_network.dart';
+import 'dart:async';
+import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 
 import 'device_info.dart';
 
 class Communication {
-  Communication({String ip, int nuid})
-      : _ip = ip,
-        _nuid = nuid;
-
-  String _ip;
   int _nuid;
-
-  Future<bool> findHub() async {
-    final String ip = await Wifi.ip;
-    final String subnet = ip.substring(0, ip.lastIndexOf('.'));
-    final int port = 1716;
-
-    final stream = NetworkAnalyzer.discover2(subnet, port);
-    stream.listen((NetworkAddress addr) {
-      if (addr.exists) {
-        print('Found device: ${addr.ip}');
-      }
-    });
-    return true;
+  String _url;
+  bool _isLocal;
+  Communication({int nuid}) {
+    _nuid = nuid;
+    _isLocal = false;
   }
 
-  Future<Map> getDataFromLocal(String uri, Map requestBody) async {
+  Future<bool> checkLocalConnection() async {
+    FlutterMdnsPlugin _mdnsPlugin;
+    DiscoveryCallbacks discoveryCallbacks;
+
+    discoveryCallbacks = DiscoveryCallbacks(
+      onResolved: (info) {
+        if (info.name.contains('Raiwan-Nojan')) {
+          _url = info.address;
+          _isLocal = true;
+        }
+      },
+    );
+
+    _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
+    _mdnsPlugin.startDiscovery('_http._tcp');
+    await Future.delayed(Duration(seconds: 10));
+    _mdnsPlugin.stopDiscovery();
+    return _isLocal;
+  }
+
+  bool isLocal() {
+    return _isLocal;
+  }
+
+  Future<Map> getData(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http('$_ip', '/$uri');
+      Uri url = Uri.http((_isLocal) ? '$_url' : '192.168.1.14', '/$uri');
       var response = await http.post(url, body: _bodyString);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
@@ -54,7 +65,7 @@ class Communication {
     };
     List<Unit> units = [];
     try {
-      Map responseBody = await getDataFromLocal('unitsStatus', requestBody);
+      Map responseBody = await getData('unitsStatus', requestBody);
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -94,7 +105,7 @@ class Communication {
       'UVT': unit.uv.inSeconds.toString(),
     };
     try {
-      Map responseBody = await getDataFromLocal('setUnitData', _requestBody);
+      Map responseBody = await getData('setUnitData', _requestBody);
       if (responseBody != null) {
         print(responseBody);
         return;
@@ -102,5 +113,22 @@ class Communication {
     } catch (error) {
       throw (error);
     }
+  }
+
+  Future<Map> getCityCondition() async {
+    try {
+      Uri url = Uri.http('api.airvisual.com', '/v2/nearest_city',
+          {'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f'});
+      var response = await http.get(url);
+      if (response.statusCode == 200) {
+        Map decode = jsonDecode(response.body);
+
+        print(decode);
+        return decode;
+      }
+    } catch (error) {
+      throw (error);
+    }
+    return null;
   }
 }

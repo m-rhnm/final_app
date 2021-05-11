@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'control_key.dart';
 import 'on_off_button.dart';
+import '../communication.dart';
+import '../theme.dart';
 
 class ControlKeys extends StatefulWidget {
+  final Communication _com;
+  ControlKeys(this._com);
   @override
   _ControlKeysState createState() => _ControlKeysState();
 }
@@ -51,7 +55,7 @@ class _ControlKeysState extends State<ControlKeys> {
               ),
               child: Container(
                 height: 20,
-                width: 140, //150
+                width: (widget._com.isLocal()) ? 140 : 150,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10.0),
@@ -69,12 +73,16 @@ class _ControlKeysState extends State<ControlKeys> {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: Color(0xFF54D2C3),
+                        color: (widget._com.isLocal())
+                            ? AppTheme.mainColor
+                            : AppTheme.deactive,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     Text(
-                      'Local Connection',
+                      (widget._com.isLocal())
+                          ? 'Local Connection'
+                          : 'Internet Connection',
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: 13,

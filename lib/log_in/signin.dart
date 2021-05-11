@@ -7,6 +7,7 @@ import '../log_in/signup.dart';
 import '../register_network/register_network.dart';
 import '../theme.dart';
 import '../defines.dart';
+import '../communication.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -19,7 +20,9 @@ class _SignInState extends State<SignIn> {
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
-  bool _showPassword = false;
+  bool _showPassword = false, _isLoadig = false;
+
+  Communication com;
 
   bool _isTabletMode = false;
 
@@ -27,8 +30,8 @@ class _SignInState extends State<SignIn> {
   Widget build(BuildContext context) {
     double _width = MediaQuery.of(context).size.width;
     double _height = MediaQuery.of(context).size.height;
-    print('Width = $_width');
-    print('Height = $_height');
+    // print('Width = $_width');
+    // print('Height = $_height');
 
     if (_width > Defines.tabletSizeLimit) _isTabletMode = true;
     if (_height > 1000 && _height > _width) {
@@ -164,25 +167,34 @@ class _SignInState extends State<SignIn> {
                                 color: AppTheme.mainColor,
                                 borderRadius: BorderRadius.circular(50.0),
                               ),
-                              child: Text(
-                                'Sign in',
-                                style: TextStyle(
-                                  fontSize: _screenHeight * 0.03,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                              ),
+                              child: _isLoadig
+                                  ? CircularProgressIndicator(
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    )
+                                  : Text(
+                                      'Sign in',
+                                      style: TextStyle(
+                                        fontSize: _screenHeight * 0.03,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.normal,
+                                      ),
+                                    ),
                             ),
-                            onTap: () {
+                            onTap: () async {
                               setState(() {
+                                _isLoadig = true;
                                 _validationMode =
                                     AutovalidateMode.onUserInteraction;
                               });
-                              if (_formKey.currentState.validate()) {
+                              if (true) {
+                                // (_formKey.currentState.validate()) {
+                                com = Communication(nuid: 1234);
+                                await com.checkLocalConnection();
                                 Navigator.pushReplacement(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) => MainScreen()),
+                                      builder: (context) => MainScreen(com)),
                                 );
                               }
                             },

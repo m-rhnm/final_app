@@ -8,16 +8,17 @@ import 'sensor_screen/sensor_screen.dart';
 import 'unit_screen/unit_screen.dart';
 import 'profile_screen/profile_screen.dart';
 import 'theme.dart';
+import 'communication.dart';
 
 class MainScreen extends StatefulWidget {
+  final Communication _com;
+  MainScreen(this._com);
   @override
   _MainScreenState createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex;
-
-  Communication communication = Communication(ip: '192.168.1.14');
   @override
   void initState() {
     _currentIndex = 0;
@@ -43,11 +44,11 @@ class _MainScreenState extends State<MainScreen> {
           body: Stack(
             children: [
               (_currentIndex == 0)
-                  ? HomeScreen()
+                  ? HomeScreen(widget._com)
                   : (_currentIndex == 1)
                       ? SensorScreen()
                       : (_currentIndex == 2)
-                          ? UnitScreen(communication)
+                          ? UnitScreen(widget._com)
                           : ProfileScreen(),
               Align(
                 alignment: Alignment.bottomCenter,
@@ -64,7 +65,6 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _bottomNavTapped(int idx) {
-    communication.findHub();
     setState(() {
       _currentIndex = idx;
     });

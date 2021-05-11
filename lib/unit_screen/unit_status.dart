@@ -32,8 +32,8 @@ class _UnitStatusState extends State<UnitStatus> {
 
   @override
   void initState() {
-    _auto = (widget._unit.mode == 0);
-    _isOn = (widget._unit.fanSpeed != 0);
+    _auto = (widget._unit.mode == 1);
+    _isOn = (widget._unit.mode != 0);
     _sleep = (widget._unit.sleep != Duration.zero);
     _boost = (widget._unit.boost != Duration.zero);
     _uv = (widget._unit.uv != Duration.zero);
@@ -496,7 +496,7 @@ class _UnitStatusState extends State<UnitStatus> {
                 pointers: <GaugePointer>[
                   RangePointer(
                     enableAnimation: true,
-                    value: _fanSpeed.toDouble(),
+                    value: (_isOn) ? _fanSpeed.toDouble() + 1 : 0,
                     cornerStyle: CornerStyle.bothCurve,
                     color: AppTheme.mainColor,
                   ),
@@ -531,12 +531,12 @@ class _UnitStatusState extends State<UnitStatus> {
           Align(
             alignment: Alignment.bottomCenter,
             child: Text(
-              (_fanSpeed == 0)
+              (!_isOn)
                   ? 'OFF'
-                  : (_fanSpeed == 1)
+                  : (_fanSpeed == 0)
                       ? 'L'
-                      : (_fanSpeed < 11)
-                          ? (_fanSpeed - 1).toInt().toString()
+                      : (_fanSpeed < 10)
+                          ? (_fanSpeed).toInt().toString()
                           : 'H',
               style: TextStyle(
                 fontFamily: 'WorkSans',

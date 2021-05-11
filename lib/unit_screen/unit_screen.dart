@@ -17,6 +17,7 @@ class _UnitScreenState extends State<UnitScreen> {
     '0': 'Livingroom',
     '1': 'Bedroom',
     '4': 'Kitchen',
+    '5': 'Palas'
   };
 
   List<Unit> units = [];

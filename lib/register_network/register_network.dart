@@ -94,10 +94,10 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void onNUIDEnterTap() {
-    Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => MainScreen()),
-        (route) => false);
+    // Navigator.pushAndRemoveUntil(
+    //     context,
+    //     MaterialPageRoute(builder: (context) => MainScreen()),
+    //     (route) => false);
   }
 
   void selectWifiNext(Map selectedNetwork) {

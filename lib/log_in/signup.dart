@@ -312,11 +312,11 @@ class _SignUpState extends State<SignUp> {
                                   AutovalidateMode.onUserInteraction;
                             });
                             if (_formKey.currentState.validate()) {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => MainScreen()),
-                              );
+                              // Navigator.pushReplacement(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //       builder: (context) => MainScreen()),
+                              // );
                             }
                           }
                         },
