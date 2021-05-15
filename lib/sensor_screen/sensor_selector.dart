@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_swiper/flutter_swiper.dart';
 
 import '../theme.dart';
+import '../device_info.dart';
 
 class SensorSelector extends StatefulWidget {
   final Function indexChanged;
-  SensorSelector({this.indexChanged});
+  final List<Sensor> sensor;
+  SensorSelector({this.indexChanged, this.sensor});
   @override
   _SensorSelectorState createState() => _SensorSelectorState();
 }
@@ -19,11 +21,8 @@ class _SensorSelectorState extends State<SensorSelector> {
     return Container(
       height: _screenHeight * 0.115,
       child: Swiper(
-        control: SwiperControl(
-            color: Colors.transparent,
-            disableColor: Colors.transparent,
-            size: 50),
-        itemCount: 5,
+        control: SwiperControl(color: Colors.transparent, disableColor: Colors.transparent, size: 50),
+        itemCount: widget.sensor.length,
         loop: false,
         viewportFraction: 0.37,
         scale: 0.5,
@@ -62,7 +61,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                             color: AppTheme.mainColor,
                           ),
                           child: Text(
-                            'Sensor $index',
+                            widget.sensor[index].getSensorTitle(),
                             style: TextStyle(
                               fontFamily: 'WorkSans',
                               fontSize: _screenHeight * 0.02,
@@ -80,7 +79,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                               ),
                             ),
                             Text(
-                              '59',
+                              widget.sensor[index].aqi.toString(),
                               style: TextStyle(
                                 fontFamily: 'WorkSans',
                                 fontSize: _screenHeight * 0.038,
@@ -92,7 +91,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                     )
                   : Center(
                       child: Text(
-                        'Sensor $index',
+                        widget.sensor[index].getSensorTitle(),
                         style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontSize: _screenHeight * 0.02,

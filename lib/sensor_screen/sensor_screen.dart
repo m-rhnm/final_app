@@ -6,18 +6,38 @@ import '../theme.dart';
 import 'chart_scale_key.dart';
 import 'chart.dart';
 import 'sensors_data.dart';
+import '../communication.dart';
+import '../device_info.dart';
 
 class SensorScreen extends StatefulWidget {
+  final Communication _com;
+  SensorScreen(this._com);
   @override
   _SensorScreenState createState() => _SensorScreenState();
 }
 
 class _SensorScreenState extends State<SensorScreen> {
   ChartScale _chartScale;
+  int selectedSensor;
 
+  Map devices = {
+    '0': 'Livingroom',
+    '1': 'Bedroom',
+    '2': 'A main',
+    '3': 'Long',
+    '4': 'Kitchen',
+    '5': 'Palas',
+  };
+  List<Sensor> sensors = [];
   @override
   void initState() {
-    _chartScale = ChartScale.daily;
+    _chartScale = widget._com.isLocal() ? ChartScale.hourly : ChartScale.daily;
+    widget._com.getSensorsState(devices).then((value) {
+      setState(() {
+        sensors = value;
+      });
+    });
+    selectedSensor = 0;
     super.initState();
   }
 
@@ -28,29 +48,47 @@ class _SensorScreenState extends State<SensorScreen> {
     double _screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: AppTheme.darkenBackground,
-      body: Padding(
-        padding: EdgeInsets.only(top: _notificationHeight + 5),
-        child: Stack(
-          children: [
-            Container(
-              width: _screenWidth,
-              child: SvgPicture.string(
-                _bgShape,
-                allowDrawingOutsideViewBox: true,
-                fit: BoxFit.fill,
-              ),
-            ),
-            Column(
+      body: RefreshIndicator(
+        color: AppTheme.mainColor,
+        onRefresh: () async {
+          List<Sensor> res = await widget._com.getSensorsState(devices);
+          setState(() {
+            sensors = res;
+          });
+        },
+        child: SingleChildScrollView(
+          physics: AlwaysScrollableScrollPhysics(),
+          child: Container(
+            width: _screenWidth,
+            height: _screenHeight,
+            padding: EdgeInsets.only(top: _notificationHeight + 5),
+            child: Stack(
               children: [
-                SensorSelector(
-                  indexChanged: sensorSelectorChanged,
+                Container(
+                  width: _screenWidth,
+                  child: SvgPicture.string(
+                    _bgShape,
+                    allowDrawingOutsideViewBox: true,
+                    fit: BoxFit.fill,
+                  ),
                 ),
-                chartScaleSelector(_screenHeight),
-                Chart(_chartScale),
-                SensorsData(),
+                Column(
+                  children: [
+                    SensorSelector(
+                      indexChanged: sensorSelectorChanged,
+                      sensor: sensors,
+                    ),
+                    if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
+                    if (sensors.isNotEmpty) Chart(_chartScale),
+                    if (sensors.isNotEmpty)
+                      SensorsData(
+                        sensor: sensors[selectedSensor],
+                      ),
+                  ],
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

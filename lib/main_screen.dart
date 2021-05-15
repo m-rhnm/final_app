@@ -11,16 +11,22 @@ import 'theme.dart';
 import 'communication.dart';
 
 class MainScreen extends StatefulWidget {
-  final Communication _com;
-  MainScreen(this._com);
   @override
   _MainScreenState createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
+  Communication communication = Communication(nuid: 1234);
   int _currentIndex;
   @override
   void initState() {
+    Future.delayed(Duration.zero).then((value) async {
+      await communication.checkLocalConnection();
+      setState(() {
+        communication.setReady();
+      });
+    });
+
     _currentIndex = 0;
     super.initState();
   }
@@ -44,11 +50,11 @@ class _MainScreenState extends State<MainScreen> {
           body: Stack(
             children: [
               (_currentIndex == 0)
-                  ? HomeScreen(widget._com)
+                  ? HomeScreen(communication)
                   : (_currentIndex == 1)
-                      ? SensorScreen()
+                      ? SensorScreen(communication)
                       : (_currentIndex == 2)
-                          ? UnitScreen(widget._com)
+                          ? UnitScreen(communication)
                           : ProfileScreen(),
               Align(
                 alignment: Alignment.bottomCenter,

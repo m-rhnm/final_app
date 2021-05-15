@@ -16,8 +16,9 @@ class _UnitScreenState extends State<UnitScreen> {
   Map devices = {
     '0': 'Livingroom',
     '1': 'Bedroom',
+    '2': 'A main',
     '4': 'Kitchen',
-    '5': 'Palas'
+    '5': 'Palas',
   };
 
   List<Unit> units = [];
@@ -58,11 +59,20 @@ class _UnitScreenState extends State<UnitScreen> {
             return UnitStatus(
               unit: units[index],
               communication: widget._com,
+              update: shouldUpdate,
             );
           },
           itemCount: units.length,
         ),
       ),
     );
+  }
+
+  void shouldUpdate() {
+    widget._com.getUnitsState(devices).then((value) {
+      setState(() {
+        units = value;
+      });
+    });
   }
 }

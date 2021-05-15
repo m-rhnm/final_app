@@ -12,9 +12,11 @@ import '../device_info.dart';
 class UnitStatus extends StatefulWidget {
   final Unit _unit;
   final Communication _com;
-  UnitStatus({Unit unit, Communication communication})
+  final Function _update;
+  UnitStatus({Unit unit, Communication communication, Function update})
       : _unit = unit,
-        _com = communication;
+        _com = communication,
+        _update = update;
   @override
   _UnitStatusState createState() => _UnitStatusState();
 }
@@ -23,9 +25,7 @@ class _UnitStatusState extends State<UnitStatus> {
   bool _auto, _isOn, _sleep, _boost, _uv;
   int _fanSpeed;
 
-  Duration _sleepDuration = Duration.zero,
-      _boostDuration = Duration.zero,
-      _uvDuration = Duration.zero;
+  Duration _sleepDuration = Duration.zero, _boostDuration = Duration.zero, _uvDuration = Duration.zero;
   Timer _sleepTimer, _boostTimer, _uvTimer;
 
   Timer _updateTimer;
@@ -41,14 +41,17 @@ class _UnitStatusState extends State<UnitStatus> {
     _boostDuration = widget._unit.boost;
     _uvDuration = widget._unit.uv;
     _fanSpeed = widget._unit.fanSpeed;
+    handleSleepTimer();
+    handleBoostTimer();
+    handleUvTimer();
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant UnitStatus oldWidget) {
     setState(() {
-      _auto = (widget._unit.mode == 0);
-      _isOn = (widget._unit.fanSpeed != 0);
+      _auto = (widget._unit.mode == 1);
+      _isOn = (widget._unit.mode != 0);
       _sleep = (widget._unit.sleep != Duration.zero);
       _boost = (widget._unit.boost != Duration.zero);
       _uv = (widget._unit.uv != Duration.zero);
@@ -56,6 +59,9 @@ class _UnitStatusState extends State<UnitStatus> {
       _boostDuration = widget._unit.boost;
       _uvDuration = widget._unit.uv;
       _fanSpeed = widget._unit.fanSpeed;
+      handleSleepTimer();
+      handleBoostTimer();
+      handleUvTimer();
     });
     super.didUpdateWidget(oldWidget);
   }
@@ -63,6 +69,9 @@ class _UnitStatusState extends State<UnitStatus> {
   @override
   void dispose() {
     if (_updateTimer != null) _updateTimer.cancel();
+    if (_sleepTimer != null) _sleepTimer.cancel();
+    if (_boostTimer != null) _boostTimer.cancel();
+    if (_uvTimer != null) _uvTimer.cancel();
     super.dispose();
   }
 
@@ -107,12 +116,9 @@ class _UnitStatusState extends State<UnitStatus> {
                       ),
                       Column(
                         children: [
-                          filterContainer(
-                              _screenWidth, 'Filter1', widget._unit.filter1),
-                          filterContainer(
-                              _screenWidth, 'Filter2', widget._unit.filter2),
-                          filterContainer(
-                              _screenWidth, 'Filter3', widget._unit.filter3),
+                          filterContainer(_screenWidth, 'Filter1', widget._unit.filter1),
+                          filterContainer(_screenWidth, 'Filter2', widget._unit.filter2),
+                          filterContainer(_screenWidth, 'Filter3', widget._unit.filter3),
                         ],
                       ),
                     ],
@@ -160,9 +166,7 @@ class _UnitStatusState extends State<UnitStatus> {
                   height: width * 0.9 * 0.3 * 0.8 * 0.13,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(50.0),
-                    color: Color(0xFF000000 +
-                        (((100 - value) * 2.55).toInt() << 16) +
-                        ((value * 2.55).toInt() << 8)),
+                    color: Color(0xFF000000 + (((100 - value) * 2.55).toInt() << 16) + ((value * 2.55).toInt() << 8)),
                   ),
                 ),
                 Text(
@@ -214,8 +218,7 @@ class _UnitStatusState extends State<UnitStatus> {
               if (!_auto && _fanSpeed < 11) {
                 setState(() {
                   if (_updateTimer != null) _updateTimer.cancel();
-                  _updateTimer =
-                      Timer.periodic(Duration(seconds: 3), intervalCallback);
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _fanSpeed++;
                 });
               }
@@ -241,15 +244,13 @@ class _UnitStatusState extends State<UnitStatus> {
           ),
           TextButton(
             style: ButtonStyle(
-              overlayColor: MaterialStateColor.resolveWith(
-                  (states) => AppTheme.mainColor),
+              overlayColor: MaterialStateColor.resolveWith((states) => AppTheme.mainColor),
             ),
             onPressed: _isOn
                 ? () {
                     setState(() {
                       if (_updateTimer != null) _updateTimer.cancel();
-                      _updateTimer = Timer.periodic(
-                          Duration(seconds: 3), intervalCallback);
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       if (_auto) {
                         _auto = false;
                         _sleep = false;
@@ -267,9 +268,7 @@ class _UnitStatusState extends State<UnitStatus> {
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: _auto
-                      ? constraints.maxWidth * 0.15 * 0.8
-                      : constraints.maxWidth * 0.15 * 0.6,
+                  fontSize: _auto ? constraints.maxWidth * 0.15 * 0.8 : constraints.maxWidth * 0.15 * 0.6,
                   color: _isOn ? Colors.black : AppTheme.deactive,
                   fontWeight: FontWeight.w100),
             ),
@@ -283,8 +282,7 @@ class _UnitStatusState extends State<UnitStatus> {
               if (!_auto && _fanSpeed > 1) {
                 setState(() {
                   if (_updateTimer != null) _updateTimer.cancel();
-                  _updateTimer =
-                      Timer.periodic(Duration(seconds: 3), intervalCallback);
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _fanSpeed--;
                   print(_fanSpeed);
                 });
@@ -320,17 +318,19 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
-                _updateTimer =
-                    Timer.periodic(Duration(seconds: 3), intervalCallback);
+                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_sleep) {
                   _sleep = false;
                   _sleepDuration = Duration.zero;
                 } else {
                   _boost = false;
-                  _fanSpeed = 1;
+                  _fanSpeed = 0;
                   _sleepDuration = Duration(hours: 8);
+                  _boostDuration = Duration.zero;
                   _sleep = true;
                   _auto = true;
+                  handleSleepTimer();
+                  handleBoostTimer();
                 }
               });
             }
@@ -369,17 +369,19 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
-                _updateTimer =
-                    Timer.periodic(Duration(seconds: 3), intervalCallback);
+                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_boost) {
                   _boost = false;
                   _boostDuration = Duration.zero;
                 } else {
                   _boostDuration = Duration(hours: 8);
+                  _sleepDuration = Duration.zero;
                   _sleep = false;
-                  _fanSpeed = 11;
+                  _fanSpeed = 10;
                   _boost = true;
                   _auto = true;
+                  handleSleepTimer();
+                  handleBoostTimer();
                 }
               });
             }
@@ -418,8 +420,7 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
-                _updateTimer =
-                    Timer.periodic(Duration(seconds: 3), intervalCallback);
+                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
 
                 if (_uv) {
                   _uv = false;
@@ -429,6 +430,7 @@ class _UnitStatusState extends State<UnitStatus> {
                   _uv = true;
                 }
               });
+              handleUvTimer();
             }
           },
           onLongPress: () {
@@ -507,10 +509,9 @@ class _UnitStatusState extends State<UnitStatus> {
           Center(
             child: InkWell(
               onTap: () {
+                if (_updateTimer != null) _updateTimer.cancel();
+                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  _updateTimer =
-                      Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _isOn ? _isOn = false : _isOn = true;
                   _isOn ? _fanSpeed = 1 : _fanSpeed = 0;
                   _boost = false;
@@ -521,6 +522,9 @@ class _UnitStatusState extends State<UnitStatus> {
                   _boostDuration = Duration.zero;
                   _uvDuration = Duration.zero;
                 });
+                handleSleepTimer();
+                handleBoostTimer();
+                handleUvTimer();
               },
               child: Icon(
                 Icons.power_settings_new_outlined,
@@ -584,37 +588,27 @@ class _UnitStatusState extends State<UnitStatus> {
                   ),
                   Text(
                     'Pick Duration',
-                    style: TextStyle(
-                        fontSize: _screenWidth * 0.05,
-                        fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
                   ),
                   TextButton(
                     onPressed: () {
-                      _sleepTimer =
-                          Timer.periodic(Duration(minutes: 1), (timer) {
-                        setState(() {
-                          _sleepDuration -= Duration(minutes: 1);
-                          if (_sleepDuration == Duration.zero) {
-                            _sleep = false;
-                            timer.cancel();
-                          }
-                        });
-                      });
-                      if (_sleepDuration == Duration.zero)
-                        _sleepDuration = Duration(hours: 8);
+                      if (_sleepDuration == Duration.zero) _sleepDuration = Duration(hours: 8);
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
-                        if (_updateTimer != null) _updateTimer.cancel();
-                        _updateTimer = Timer.periodic(
-                            Duration(seconds: 3), intervalCallback);
+                        _boost = false;
+                        _fanSpeed = 0;
+                        _boostDuration = Duration.zero;
                         _sleep = true;
+                        _auto = true;
                       });
+                      handleSleepTimer();
+                      handleBoostTimer();
                       Navigator.pop(context);
                     },
                     child: Text(
                       'Confirm',
-                      style: TextStyle(
-                          color: Color(0xFF54D2C3),
-                          fontSize: _screenWidth * 0.04),
+                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
                     ),
                   ),
                 ],
@@ -671,37 +665,27 @@ class _UnitStatusState extends State<UnitStatus> {
                   ),
                   Text(
                     'Pick Duration',
-                    style: TextStyle(
-                        fontSize: _screenWidth * 0.05,
-                        fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
                   ),
                   TextButton(
                     onPressed: () {
-                      _boostTimer =
-                          Timer.periodic(Duration(minutes: 1), (timer) {
-                        setState(() {
-                          _boostDuration -= Duration(minutes: 1);
-                          if (_boostDuration == Duration.zero) {
-                            _boost = false;
-                            timer.cancel();
-                          }
-                        });
-                      });
-                      if (_boostDuration == Duration.zero)
-                        _boostDuration = Duration(hours: 8);
+                      if (_boostDuration == Duration.zero) _boostDuration = Duration(hours: 8);
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
-                        if (_updateTimer != null) _updateTimer.cancel();
-                        _updateTimer = Timer.periodic(
-                            Duration(seconds: 3), intervalCallback);
+                        _sleepDuration = Duration.zero;
+                        _sleep = false;
+                        _fanSpeed = 10;
                         _boost = true;
+                        _auto = true;
                       });
+                      handleSleepTimer();
+                      handleBoostTimer();
                       Navigator.pop(context);
                     },
                     child: Text(
                       'Confirm',
-                      style: TextStyle(
-                          color: Color(0xFF54D2C3),
-                          fontSize: _screenWidth * 0.04),
+                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
                     ),
                   ),
                 ],
@@ -758,36 +742,23 @@ class _UnitStatusState extends State<UnitStatus> {
                   ),
                   Text(
                     'Pick Duration',
-                    style: TextStyle(
-                        fontSize: _screenWidth * 0.05,
-                        fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
                   ),
                   TextButton(
                     onPressed: () {
-                      _uvTimer = Timer.periodic(Duration(minutes: 1), (timer) {
-                        setState(() {
-                          _uvDuration -= Duration(minutes: 1);
-                          if (_uvDuration == Duration.zero) {
-                            _uv = false;
-                            timer.cancel();
-                          }
-                        });
-                      });
-                      if (_uvDuration == Duration.zero)
-                        _uvDuration = Duration(hours: 8);
+                      if (_uvDuration == Duration.zero) _uvDuration = Duration(hours: 8);
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
-                        if (_updateTimer != null) _updateTimer.cancel();
-                        _updateTimer = Timer.periodic(
-                            Duration(seconds: 3), intervalCallback);
                         _uv = true;
                       });
+                      print(_uvDuration);
+                      handleUvTimer();
                       Navigator.pop(context);
                     },
                     child: Text(
                       'Confirm',
-                      style: TextStyle(
-                          color: Color(0xFF54D2C3),
-                          fontSize: _screenWidth * 0.04),
+                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
                     ),
                   ),
                 ],
@@ -817,9 +788,54 @@ class _UnitStatusState extends State<UnitStatus> {
       sleep: _sleepDuration,
       uv: _uvDuration,
       fanSpeed: _fanSpeed,
-      mode: (_auto) ? 0 : 1,
+      mode: (!_isOn)
+          ? 0
+          : (!_auto || _boostDuration != Duration.zero || _sleepDuration != Duration.zero)
+              ? 2
+              : 1,
     );
     widget._com.setUnitState(unit);
     timer.cancel();
+  }
+
+  void handleSleepTimer() {
+    if (_sleepTimer != null) _sleepTimer.cancel();
+    if (_sleepDuration != Duration.zero) {
+      _sleepTimer = Timer.periodic(_sleepDuration, (timer) {
+        _sleepDuration = Duration.zero;
+        setState(() {
+          _sleep = false;
+          Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
+        });
+        timer.cancel();
+      });
+    }
+  }
+
+  void handleBoostTimer() {
+    if (_boostTimer != null) _boostTimer.cancel();
+    if (_boostDuration != Duration.zero) {
+      _boostTimer = Timer.periodic(_boostDuration, (timer) {
+        _boostDuration = Duration.zero;
+        setState(() {
+          _boost = false;
+          Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
+        });
+        timer.cancel();
+      });
+    }
+  }
+
+  void handleUvTimer() {
+    if (_uvTimer != null) _uvTimer.cancel();
+    if (_uvDuration != Duration.zero) {
+      _uvTimer = Timer.periodic(_uvDuration, (timer) {
+        _uvDuration = Duration.zero;
+        setState(() {
+          _uv = false;
+        });
+        timer.cancel();
+      });
+    }
   }
 }

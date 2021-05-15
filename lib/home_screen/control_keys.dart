@@ -4,15 +4,20 @@ import 'control_key.dart';
 import 'on_off_button.dart';
 import '../communication.dart';
 import '../theme.dart';
+import 'home_screen.dart';
 
 class ControlKeys extends StatefulWidget {
   final Communication _com;
-  ControlKeys(this._com);
+  final HomeScreenData homeData;
+  final Function onChange;
+  ControlKeys(this._com, this.homeData, this.onChange);
   @override
   _ControlKeysState createState() => _ControlKeysState();
 }
 
 class _ControlKeysState extends State<ControlKeys> {
+  HomeScreenData _homeData = HomeScreenData();
+
   final List buttons = <Button>[
     Button(
       title: 'Sleep Mode',
@@ -35,6 +40,14 @@ class _ControlKeysState extends State<ControlKeys> {
       tap: uvTap,
     ),
   ];
+
+  @override
+  void didUpdateWidget(covariant ControlKeys oldWidget) {
+    setState(() {
+      _homeData = widget.homeData;
+    });
+    super.didUpdateWidget(oldWidget);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,16 +86,12 @@ class _ControlKeysState extends State<ControlKeys> {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: (widget._com.isLocal())
-                            ? AppTheme.mainColor
-                            : AppTheme.deactive,
+                        color: (widget._com.isLocal()) ? AppTheme.mainColor : AppTheme.deactive,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     Text(
-                      (widget._com.isLocal())
-                          ? 'Local Connection'
-                          : 'Internet Connection',
+                      (widget._com.isLocal()) ? 'Local Connection' : 'Internet Connection',
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: 13,
@@ -97,9 +106,7 @@ class _ControlKeysState extends State<ControlKeys> {
             padding: EdgeInsets.only(
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
-              top: (_screenHeight / _screenWidth > 1.8)
-                  ? _screenHeight * 0.05
-                  : _screenHeight * 0.01,
+              top: (_screenHeight / _screenWidth > 1.8) ? _screenHeight * 0.05 : _screenHeight * 0.01,
             ),
             mainAxisSpacing: _screenHeight * 0.02,
             crossAxisSpacing: _screenWidth * 0.09,
@@ -112,24 +119,36 @@ class _ControlKeysState extends State<ControlKeys> {
                   title: buttons[index].title,
                   imagePath: buttons[index].image,
                   onTap: buttons[index].tap,
+                  active: widget._com.isLocal(),
+                  duration: Duration(minutes: 3),
+                  isCalender: true,
                 );
               });
             }),
           ),
           Padding(
             padding: EdgeInsets.only(
-              top: (_screenHeight / _screenWidth > 1.8)
-                  ? _screenHeight * 0.27
-                  : _screenHeight * 0.265,
+              top: (_screenHeight / _screenWidth > 1.8) ? _screenHeight * 0.27 : _screenHeight * 0.265,
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
               bottom: _screenHeight * 0.11,
             ),
-            child: OnOffButton(),
+            child: OnOffButton(
+              isActive: widget._com.isLocal(),
+              value: _homeData.systemOn,
+              onTap: turnOnOffTap,
+            ),
           ),
         ],
       ),
     );
+  }
+
+  void turnOnOffTap() {
+    setState(() {
+      _homeData.systemOn = !_homeData.systemOn;
+    });
+    widget.onChange(_homeData);
   }
 }
 
@@ -147,8 +166,4 @@ void homeTap(bool val) {
 
 void uvTap(bool val) {
   print('uv');
-}
-
-void turnOnOffTap() {
-  print('turn On Off');
 }

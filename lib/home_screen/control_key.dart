@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/cupertino.dart';
@@ -8,25 +9,63 @@ class ControlKey extends StatefulWidget {
   final String text, image;
   final Function onTapCallback;
   final BoxConstraints constraints;
+  final bool isActive, calender;
+  final Duration dur;
   ControlKey(
       {BoxConstraints constraint,
       Function onTap,
       String title,
-      String imagePath})
+      String imagePath,
+      bool active,
+      Duration duration,
+      bool isCalender})
       : constraints = constraint,
         onTapCallback = onTap,
         text = title,
-        image = imagePath;
+        image = imagePath,
+        isActive = active,
+        calender = isCalender,
+        dur = duration;
   @override
   _ControlKeyState createState() => _ControlKeyState();
 }
 
 class _ControlKeyState extends State<ControlKey> {
-  bool _value = false;
-  Duration _duration = Duration.zero;
+  Duration _duration, _durationSelector;
   Timer _timer;
 
-  DateTime _sleepStart = DateTime.now(), _sleepStop = DateTime.now();
+  DateTime _calenderStart = DateTime.now(), _calenderStop = DateTime.now();
+  @override
+  void initState() {
+    _duration = widget.dur;
+    super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant ControlKey oldWidget) {
+    setState(() {
+      _duration = widget.dur;
+    });
+    if (widget.dur > Duration.zero) {
+      _timer = Timer.periodic(Duration(minutes: 1), (timer) {
+        setState(() {
+          _duration -= Duration(minutes: 1);
+          if (_duration <= Duration.zero) {
+            _duration = Duration.zero;
+            timer.cancel();
+          }
+        });
+      });
+    }
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    if (_timer != null) _timer.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
@@ -57,7 +96,7 @@ class _ControlKeyState extends State<ControlKey> {
                 Container(
                   width: widget.constraints.maxWidth * 0.04,
                   decoration: BoxDecoration(
-                      color: _value ? Color(0xFF54D2C3) : Color(0xFFBCBCBC),
+                      color: (_duration > Duration.zero) ? AppTheme.mainColor : Color(0xFFBCBCBC),
                       borderRadius: BorderRadius.all(Radius.circular(10.0))),
                 ),
                 Container(
@@ -71,302 +110,302 @@ class _ControlKeyState extends State<ControlKey> {
                       SvgPicture.asset(
                         widget.image,
                         height: widget.constraints.maxWidth * 0.2,
+                        // color: widget.isActive ? Colors.black : AppTheme.deactive,
                       ),
                       Text(
                         widget.text,
                         style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontSize: widget.constraints.maxWidth * 0.1,
+                          // color: widget.isActive ? Colors.black : AppTheme.deactive,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (_value)
-                  Container(
-                    alignment: Alignment.topRight,
-                    child: Text(
-                      (_duration.inHours > 9)
-                          ? _duration.toString().substring(0, 5)
-                          : _duration.toString().substring(0, 4),
-                      style: TextStyle(
-                        fontFamily: 'WorkSans',
-                        fontSize: widget.constraints.maxWidth * 0.1,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (widget.calender)
+                      Icon(
+                        Icons.access_time_rounded,
+                        size: widget.constraints.maxWidth * 0.13,
                       ),
+                    Container(
+                      width: 5,
+                      height: 5,
                     ),
-                  )
+                    if (_duration > Duration.zero)
+                      Text(
+                        (_duration.inHours > 9)
+                            ? _duration.toString().substring(0, 5)
+                            : _duration.toString().substring(0, 4),
+                        style: TextStyle(
+                          fontFamily: 'WorkSans',
+                          fontSize: widget.constraints.maxWidth * 0.1,
+                        ),
+                      ),
+                  ],
+                )
               ],
             ),
           ),
         ),
         onTap: () {
-          setState(() {
-            if (!_value) {
-              _duration = Duration(hours: 8);
-              _timer = Timer.periodic(Duration(minutes: 1), (timer) {
-                setState(() {
-                  _duration -= Duration(minutes: 1);
-                  if (_duration == Duration.zero) {
-                    _value = false;
-                    timer.cancel();
-                  }
+          if (widget.isActive) {
+            setState(() {
+              if (_duration <= Duration.zero) {
+                _duration = Duration(hours: 8);
+                _timer = Timer.periodic(Duration(minutes: 1), (timer) {
+                  setState(() {
+                    _duration -= Duration(minutes: 1);
+                    if (_duration <= Duration.zero) {
+                      _duration = Duration.zero;
+                      timer.cancel();
+                    }
+                  });
                 });
-              });
-            } else {
-              _timer.cancel();
-              _duration = Duration.zero;
-            }
-            _value = !_value;
-          });
-          widget.onTapCallback(_value);
+              } else {
+                _timer.cancel();
+                _duration = Duration.zero;
+              }
+            });
+            widget.onTapCallback(_duration > Duration.zero);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Container(
+                height: 18,
+                alignment: Alignment.center,
+                child: Text("Can't change system state through internet"),
+              ),
+            ));
+          }
         },
         onLongPress: () {
-          (widget.text == 'Sleep Mode' || widget.text == 'UV Lamp')
-              ? showModalBottomSheet(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.0),
-                      topRight: Radius.circular(20.0),
-                    ),
-                  ),
-                  context: context,
-                  builder: (BuildContext context) {
-                    return Container(
-                      height: 270,
-                      width: double.infinity,
-                      child: Stack(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: Color(0xFFBCBCBC),
-                                    fontSize:
-                                        widget.constraints.maxWidth * 0.11,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Schedule',
-                                style: TextStyle(
-                                    fontSize:
-                                        widget.constraints.maxWidth * 0.14,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  _timer = Timer.periodic(Duration(minutes: 1),
-                                      (timer) {
-                                    setState(() {
-                                      _duration -= Duration(minutes: 1);
-                                      if (_duration == Duration.zero) {
-                                        _value = false;
-                                        timer.cancel();
-                                      }
-                                    });
-                                  });
-                                  if (_duration == Duration.zero)
-                                    _duration = Duration(hours: 8);
-                                  setState(() {
-                                    _value = true;
-                                  });
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Confirm',
-                                  style: TextStyle(
-                                      color: Color(0xFF54D2C3),
-                                      fontSize:
-                                          widget.constraints.maxWidth * 0.11),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Divider(
-                                  color: Colors.grey,
-                                ),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    Text(
-                                      'Start Time',
-                                      style: TextStyle(
-                                        fontSize:
-                                            widget.constraints.maxWidth * 0.11,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    VerticalDivider(color: Colors.white),
-                                    Text(
-                                      'Stop Time',
-                                      style: TextStyle(
-                                        fontSize:
-                                            widget.constraints.maxWidth * 0.11,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Container(
-                                      alignment: Alignment.topCenter,
-                                      width: _screenWidth * 0.49,
-                                      height: 200,
-                                      child: CupertinoDatePicker(
-                                        initialDateTime: DateTime.now(),
-                                        use24hFormat: false,
-                                        mode: CupertinoDatePickerMode.time,
-                                        onDateTimeChanged: scheduleStartChange,
-                                      ),
-                                    ),
-                                    Container(
-                                      alignment: Alignment.topCenter,
-                                      width: _screenWidth * 0.49,
-                                      height: 200,
-                                      child: CupertinoDatePicker(
-                                        initialDateTime: DateTime.now(),
-                                        use24hFormat: false,
-                                        mode: CupertinoDatePickerMode.time,
-                                        onDateTimeChanged: scheduleStopChange,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+          if (widget.isActive) {
+            (widget.text == 'Sleep Mode' || widget.text == 'UV Lamp')
+                ? showModalBottomSheet(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20.0),
+                        topRight: Radius.circular(20.0),
                       ),
-                    );
-                  },
-                )
-              : showModalBottomSheet(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.0),
-                      topRight: Radius.circular(20.0),
                     ),
-                  ),
-                  context: context,
-                  builder: (BuildContext context) {
-                    return Container(
-                      height: 255,
-                      width: double.infinity,
-                      child: Stack(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: Color(0xFFBCBCBC),
-                                    fontSize:
-                                        widget.constraints.maxWidth * 0.11,
+                    context: context,
+                    builder: (BuildContext context) {
+                      return Container(
+                        height: 270,
+                        width: double.infinity,
+                        child: Stack(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      color: Color(0xFFBCBCBC),
+                                      fontSize: widget.constraints.maxWidth * 0.11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                'Pick Duration',
-                                style: TextStyle(
-                                    fontSize:
-                                        widget.constraints.maxWidth * 0.14,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  _timer = Timer.periodic(Duration(minutes: 1),
-                                      (timer) {
-                                    setState(() {
-                                      _duration -= Duration(minutes: 1);
-                                      if (_duration == Duration.zero) {
-                                        _value = false;
-                                        timer.cancel();
-                                      }
-                                    });
-                                  });
-                                  if (_duration == Duration.zero)
-                                    _duration = Duration(hours: 8);
-                                  setState(() {
-                                    _value = true;
-                                  });
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Confirm',
+                                Text(
+                                  'Schedule',
                                   style: TextStyle(
-                                      color: Color(0xFF54D2C3),
-                                      fontSize:
-                                          widget.constraints.maxWidth * 0.11),
+                                      fontSize: widget.constraints.maxWidth * 0.14, fontWeight: FontWeight.w500),
                                 ),
-                              ),
-                            ],
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Divider(
-                                  color: Colors.grey,
-                                ),
-                                Container(
-                                  alignment: Alignment.topCenter,
-                                  height: 200,
-                                  child: CupertinoTimerPicker(
-                                    onTimerDurationChanged: change,
-                                    mode: CupertinoTimerPickerMode.hm,
+                                TextButton(
+                                  onPressed: () {
+                                    //TODO: schedule confirm
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Confirm',
+                                    style: TextStyle(
+                                        color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.11),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Divider(
+                                    color: Colors.grey,
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      Text(
+                                        'Start Time',
+                                        style: TextStyle(
+                                          fontSize: widget.constraints.maxWidth * 0.11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      VerticalDivider(color: Colors.white),
+                                      Text(
+                                        'Stop Time',
+                                        style: TextStyle(
+                                          fontSize: widget.constraints.maxWidth * 0.11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        alignment: Alignment.topCenter,
+                                        width: _screenWidth * 0.49,
+                                        height: 200,
+                                        child: CupertinoDatePicker(
+                                          initialDateTime: DateTime.now(),
+                                          use24hFormat: false,
+                                          mode: CupertinoDatePickerMode.time,
+                                          onDateTimeChanged: scheduleStartChange,
+                                        ),
+                                      ),
+                                      Container(
+                                        alignment: Alignment.topCenter,
+                                        width: _screenWidth * 0.49,
+                                        height: 200,
+                                        child: CupertinoDatePicker(
+                                          initialDateTime: DateTime.now(),
+                                          use24hFormat: false,
+                                          mode: CupertinoDatePickerMode.time,
+                                          onDateTimeChanged: scheduleStopChange,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  )
+                : showModalBottomSheet(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20.0),
+                        topRight: Radius.circular(20.0),
                       ),
-                    );
-                  },
-                );
+                    ),
+                    context: context,
+                    builder: (BuildContext context) {
+                      return Container(
+                        height: 255,
+                        width: double.infinity,
+                        child: Stack(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      color: Color(0xFFBCBCBC),
+                                      fontSize: widget.constraints.maxWidth * 0.11,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  'Pick Duration',
+                                  style: TextStyle(
+                                      fontSize: widget.constraints.maxWidth * 0.14, fontWeight: FontWeight.w500),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _duration = _durationSelector;
+                                    });
+                                    _timer = Timer.periodic(Duration(minutes: 1), (timer) {
+                                      setState(() {
+                                        _duration -= Duration(minutes: 1);
+                                        if (_duration <= Duration.zero) {
+                                          _duration = Duration.zero;
+                                          timer.cancel();
+                                        }
+                                      });
+                                    });
+                                    if (_duration == Duration.zero) {
+                                      setState(() {
+                                        _duration = Duration(hours: 8);
+                                      });
+                                    }
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Confirm',
+                                    style: TextStyle(
+                                        color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.11),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Divider(
+                                    color: Colors.grey,
+                                  ),
+                                  Container(
+                                    alignment: Alignment.topCenter,
+                                    height: 200,
+                                    child: CupertinoTimerPicker(
+                                      onTimerDurationChanged: change,
+                                      mode: CupertinoTimerPickerMode.hm,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Container(
+                height: 18,
+                alignment: Alignment.center,
+                child: Text("Can't change system state through internet"),
+              ),
+            ));
+          }
         },
       ),
     );
   }
 
   void change(Duration dur) {
-    _duration = dur;
+    _durationSelector = dur;
   }
 
   void scheduleStartChange(DateTime time) {
-    _sleepStart = time;
+    _calenderStart = time;
   }
 
   void scheduleStopChange(DateTime time) {
-    _sleepStop = time;
-  }
-
-  void countDownCallback() {
-    setState(() {
-      _value = false;
-    });
-    print('end');
+    _calenderStop = time;
   }
 }
 

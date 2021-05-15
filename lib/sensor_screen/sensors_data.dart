@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../device_info.dart';
 
 class SensorsData extends StatefulWidget {
+  final Sensor sensor;
+  SensorsData({this.sensor});
   @override
   _SensorsDataState createState() => _SensorsDataState();
 }
@@ -21,8 +24,7 @@ class _SensorsDataState extends State<SensorsData> {
     double _screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-            horizontal: _screenWidth * 0.04, vertical: 0.0),
+        padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.04, vertical: 0.0),
         child: GridView.count(
           padding: EdgeInsets.only(
             left: _screenWidth * 0.03,
@@ -41,23 +43,18 @@ class _SensorsDataState extends State<SensorsData> {
               ),
               child: InkWell(
                 child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
+                  padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(15.0),
                     border: Border.all(
-                      color: (_selectedSensor == index)
-                          ? AppTheme.mainColor
-                          : Colors.white,
+                      color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.white,
                       width: 1,
                     ),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: (_selectedSensor == index)
-                            ? AppTheme.mainColor
-                            : Colors.black.withOpacity(0.1),
+                        color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.black.withOpacity(0.1),
                         blurRadius: 5,
                       ),
                     ],
@@ -147,7 +144,21 @@ class _SensorsDataState extends State<SensorsData> {
         Row(
           children: [
             Text(
-              '105',
+              (idx == 0)
+                  ? widget.sensor.aqi.toString()
+                  : (idx == 1)
+                      ? widget.sensor.pm25.toString()
+                      : (idx == 2)
+                          ? widget.sensor.pm10.toString()
+                          : (idx == 3)
+                              ? widget.sensor.pm1.toString()
+                              : (idx == 4)
+                                  ? widget.sensor.temp.toString()
+                                  : (idx == 5)
+                                      ? widget.sensor.hum.toString()
+                                      : (idx == 6)
+                                          ? widget.sensor.co2.toString()
+                                          : widget.sensor.aq.toString(),
               style: TextStyle(
                 fontSize: height * 0.025,
                 fontFamily: 'WorkSans',

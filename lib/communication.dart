@@ -4,14 +4,17 @@ import 'dart:async';
 import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 
 import 'device_info.dart';
+import 'home_screen/home_screen.dart';
 
 class Communication {
   int _nuid;
   String _url;
   bool _isLocal;
+  bool _ready;
   Communication({int nuid}) {
     _nuid = nuid;
     _isLocal = false;
+    _ready = false;
   }
 
   Future<bool> checkLocalConnection() async {
@@ -29,7 +32,7 @@ class Communication {
 
     _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
     _mdnsPlugin.startDiscovery('_http._tcp');
-    await Future.delayed(Duration(seconds: 10));
+    await Future.delayed(Duration(seconds: 5));
     _mdnsPlugin.stopDiscovery();
     return _isLocal;
   }
@@ -38,11 +41,21 @@ class Communication {
     return _isLocal;
   }
 
+  void setReady() {
+    _ready = true;
+  }
+
+  bool isReady() {
+    return _ready;
+  }
+
   Future<Map> getData(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
       Uri url = Uri.http((_isLocal) ? '$_url' : '192.168.1.14', '/$uri');
+
+      print(url);
       var response = await http.post(url, body: _bodyString);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
@@ -54,11 +67,8 @@ class Communication {
     return null;
   }
 
-  Future<List<Unit>> getUnitsState(Map devices) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch +
-                DateTime.now().timeZoneOffset.inMilliseconds) /
-            1000)
-        .round();
+  Future<List<Unit>> getUnitsState(Map names) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
       'NUID': _nuid,
@@ -69,9 +79,7 @@ class Communication {
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        Unit unit = Unit(
-            id: int.parse(responseBody[key]['UAdd']),
-            title: devices[responseBody[key]['UAdd']]);
+        Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: names[responseBody[key]['UAdd']]);
         unit.setUnitStatus(
           mode: int.parse(responseBody[key]['Md']),
           fanSpeed: int.parse(responseBody[key]['FS']),
@@ -86,20 +94,17 @@ class Communication {
       }
       return units;
     } catch (e) {
-      throw (e);
+      print(e);
     }
   }
 
   Future<void> setUnitState(Unit unit) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch +
-                DateTime.now().timeZoneOffset.inMilliseconds) /
-            1000)
-        .round();
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map _requestBody = {
       'ts': now,
       'UAdd': unit.getUnitID(),
-      'Md': (unit.fanSpeed == 0) ? 1 : unit.mode,
-      'FS': unit.fanSpeed,
+      'Md': unit.mode,
+      if (unit.sleep == Duration.zero && unit.boost == Duration.zero && unit.mode == 2) 'FS': unit.fanSpeed,
       'SLT': unit.sleep.inSeconds.toString(),
       'BST': unit.boost.inSeconds.toString(),
       'UVT': unit.uv.inSeconds.toString(),
@@ -110,20 +115,92 @@ class Communication {
         print(responseBody);
         return;
       }
-    } catch (error) {
-      throw (error);
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<List<Sensor>> getSensorsState(Map names) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'NUID': _nuid,
+    };
+    List<Sensor> sensors = [];
+    try {
+      Map responseBody = await getData('sensorsStatus', requestBody);
+      print(responseBody);
+      for (int i = 0; i < responseBody.length; i++) {
+        String key = responseBody.keys.elementAt(i);
+        Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: names[responseBody[key]['UAdd']]);
+        sensor.setSensorValues(
+          aq: int.parse(responseBody[key]['VOC']),
+          aqi: int.parse(responseBody[key]['AQI']),
+          co2: int.parse(responseBody[key]['Co2']),
+          hum: int.parse(responseBody[key]['Hum']),
+          pm10: int.parse(responseBody[key]['Pm10']),
+          pm1: int.parse(responseBody[key]['Pm1']),
+          pm25: int.parse(responseBody[key]['Pm2.5']),
+          temp: int.parse(responseBody[key]['Temp']),
+          mainPollutant: responseBody[key]['AQIRef'],
+        );
+        sensors.add(sensor);
+      }
+      return sensors;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<HomeScreenData> getHomePageState() async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'NUID': _nuid,
+    };
+    try {
+      Map responseBody = await getData('getHomePageData', requestBody);
+      print(responseBody);
+      HomeScreenData home = HomeScreenData(
+        aqi: int.parse(responseBody['AQI']),
+        hum: int.parse(responseBody['Hum']),
+        temp: int.parse(responseBody['Temp']),
+        onOff: int.parse(responseBody['Md']) != 0,
+        sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
+        boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
+        uvDuration: Duration(seconds: int.parse(responseBody['UVT'])),
+      );
+      return home;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> setHomePageState(HomeScreenData data) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'NUID': _nuid,
+      'UAdd': 0,
+      'Md': data.systemOn ? 1 : 0,
+    };
+    try {
+      Map responseBody = await getData('getHomePageData', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      print(e);
     }
   }
 
   Future<Map> getCityCondition() async {
     try {
-      Uri url = Uri.http('api.airvisual.com', '/v2/nearest_city',
-          {'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f'});
+      Uri url = Uri.http('api.airvisual.com', '/v2/nearest_city', {'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f'});
       var response = await http.get(url);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
 
-        print(decode);
+        // print(decode);
         return decode;
       }
     } catch (error) {

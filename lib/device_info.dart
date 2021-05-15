@@ -16,6 +16,7 @@ class Sensor {
     int id,
   })  : _id = id,
         _title = title,
+        aqi = 0,
         temp = 0,
         hum = 0,
         co2 = 0,

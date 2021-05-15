@@ -38,8 +38,7 @@ class _SignInState extends State<SignIn> {
       SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
       _isTabletMode = true;
     }
-    return LayoutBuilder(
-        builder: _isTabletMode ? buildTabletLayout : buildMobileLayout);
+    return LayoutBuilder(builder: _isTabletMode ? buildTabletLayout : buildMobileLayout);
   }
 
   Widget buildMobileLayout(BuildContext context, BoxConstraints constraints) {
@@ -96,8 +95,7 @@ class _SignInState extends State<SignIn> {
                       ),
                       TextFormField(
                         keyboardType: TextInputType.emailAddress,
-                        validator: (value) =>
-                            value.isEmpty ? 'Email can\'t be empty' : null,
+                        validator: (value) => value.isEmpty ? 'Email can\'t be empty' : null,
                         controller: _emailController,
                         cursorColor: Colors.grey,
                         decoration: InputDecoration(
@@ -114,9 +112,8 @@ class _SignInState extends State<SignIn> {
                         ),
                       ),
                       TextFormField(
-                        validator: (value) => (value.length < 6)
-                            ? 'Password should contain more than 6 characters'
-                            : null,
+                        validator: (value) =>
+                            (value.length < 6) ? 'Password should contain more than 6 characters' : null,
                         controller: _passwordController,
                         obscureText: !_showPassword,
                         cursorColor: Colors.grey,
@@ -132,9 +129,7 @@ class _SignInState extends State<SignIn> {
                             left: 25,
                           ),
                           suffixIcon: IconButton(
-                              icon: _showPassword
-                                  ? Icon(Icons.visibility_off)
-                                  : Icon(Icons.visibility),
+                              icon: _showPassword ? Icon(Icons.visibility_off) : Icon(Icons.visibility),
                               onPressed: () {
                                 setState(() {
                                   _showPassword = !_showPassword;
@@ -169,8 +164,7 @@ class _SignInState extends State<SignIn> {
                               ),
                               child: _isLoadig
                                   ? CircularProgressIndicator(
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                     )
                                   : Text(
                                       'Sign in',
@@ -184,17 +178,13 @@ class _SignInState extends State<SignIn> {
                             onTap: () async {
                               setState(() {
                                 _isLoadig = true;
-                                _validationMode =
-                                    AutovalidateMode.onUserInteraction;
+                                _validationMode = AutovalidateMode.onUserInteraction;
                               });
                               if (true) {
                                 // (_formKey.currentState.validate()) {
-                                com = Communication(nuid: 1234);
-                                await com.checkLocalConnection();
                                 Navigator.pushReplacement(
                                   context,
-                                  MaterialPageRoute(
-                                      builder: (context) => MainScreen(com)),
+                                  MaterialPageRoute(builder: (context) => MainScreen()),
                                 );
                               }
                             },
