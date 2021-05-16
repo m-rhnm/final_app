@@ -22,22 +22,18 @@ class _ControlKeysState extends State<ControlKeys> {
     Button(
       title: 'Sleep Mode',
       image: 'assets/images/sleep.svg',
-      tap: sleepTap,
     ),
     Button(
       title: 'Boost Mode',
       image: 'assets/images/boost.svg',
-      tap: boostTap,
     ),
     Button(
       title: 'Power Save',
       image: 'assets/images/save-energy.svg',
-      tap: homeTap,
     ),
     Button(
       title: 'UV Lamp',
       image: 'assets/images/uv_lamp.svg',
-      tap: uvTap,
     ),
   ];
 
@@ -118,10 +114,45 @@ class _ControlKeysState extends State<ControlKeys> {
                   constraint: constraints,
                   title: buttons[index].title,
                   imagePath: buttons[index].image,
-                  onTap: buttons[index].tap,
+                  onTap: (index == 0)
+                      ? sleepTap
+                      : (index == 1)
+                          ? boostTap
+                          : (index == 2)
+                              ? homeTap
+                              : uvTap,
                   active: widget._com.isLocal(),
-                  duration: Duration(minutes: 3),
-                  isCalender: true,
+                  duration: (index == 0)
+                      ? _homeData.sleepDuration
+                      : (index == 1)
+                          ? _homeData.boostDuration
+                          : (index == 2)
+                              ? _homeData.powerSaveDuration
+                              : _homeData.uvDuration,
+                  isCalender: (index == 0)
+                      ? _homeData.sleepCalender
+                      : (index == 1)
+                          ? false
+                          : (index == 2)
+                              ? false
+                              : _homeData.uvCalender,
+                  onCalenderSet: (index == 0)
+                      ? sleepCalender
+                      : (index == 1)
+                          ? null
+                          : (index == 2)
+                              ? null
+                              : uvCalender,
+                  calenderStart: (index == 0)
+                      ? _homeData.sleepStart
+                      : (index == 3)
+                          ? _homeData.uvStart
+                          : Duration.zero,
+                  calenderStop: (index == 0)
+                      ? _homeData.sleepStop
+                      : (index == 3)
+                          ? _homeData.uvStop
+                          : Duration.zero,
                 );
               });
             }),
@@ -150,20 +181,51 @@ class _ControlKeysState extends State<ControlKeys> {
     });
     widget.onChange(_homeData);
   }
-}
 
-void sleepTap(bool val) {
-  print('sleep');
-}
+  void sleepTap(Duration dur) {
+    setState(() {
+      _homeData.sleepDuration = dur;
+      _homeData.boostDuration = Duration.zero;
+    });
+    widget.onChange(_homeData);
+  }
 
-void boostTap(bool val) {
-  print('boost');
-}
+  void sleepCalender(Duration start, Duration stop) {
+    setState(() {
+      _homeData.sleepCalender = true;
+      if (start == Duration.zero && stop == Duration.zero) _homeData.sleepCalender = false;
+      _homeData.sleepStart = start;
+      _homeData.sleepStop = stop;
+    });
+    widget._com.setCalender(start, stop, 'SLC');
+  }
 
-void homeTap(bool val) {
-  print('home');
-}
+  void boostTap(Duration dur) {
+    setState(() {
+      _homeData.boostDuration = dur;
+      _homeData.sleepDuration = Duration.zero;
+    });
+    widget.onChange(_homeData);
+  }
 
-void uvTap(bool val) {
-  print('uv');
+  void homeTap(Duration dur) {
+    print('home');
+  }
+
+  void uvTap(Duration dur) {
+    setState(() {
+      _homeData.uvDuration = dur;
+    });
+    widget.onChange(_homeData);
+  }
+
+  void uvCalender(Duration start, Duration stop) {
+    setState(() {
+      _homeData.uvCalender = true;
+      if (start == Duration.zero && stop == Duration.zero) _homeData.uvCalender = false;
+      _homeData.uvStart = start;
+      _homeData.uvStop = stop;
+    });
+    widget._com.setCalender(start, stop, 'UVC');
+  }
 }

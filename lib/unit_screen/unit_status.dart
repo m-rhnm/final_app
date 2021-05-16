@@ -118,7 +118,6 @@ class _UnitStatusState extends State<UnitStatus> {
                         children: [
                           filterContainer(_screenWidth, 'Filter1', widget._unit.filter1),
                           filterContainer(_screenWidth, 'Filter2', widget._unit.filter2),
-                          filterContainer(_screenWidth, 'Filter3', widget._unit.filter3),
                         ],
                       ),
                     ],
@@ -188,9 +187,9 @@ class _UnitStatusState extends State<UnitStatus> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        speedController(constraints),
-        speedIndicator(constraints),
         controlKeys(constraints),
+        speedIndicator(constraints),
+        speedController(constraints),
       ],
     );
   }
@@ -794,7 +793,13 @@ class _UnitStatusState extends State<UnitStatus> {
               ? 2
               : 1,
     );
-    widget._com.setUnitState(unit);
+    widget._com.setUnitState(unit).then((value) {
+      if (mounted) {
+        setState(() {
+          _fanSpeed = value;
+        });
+      }
+    });
     timer.cancel();
   }
 
@@ -803,10 +808,12 @@ class _UnitStatusState extends State<UnitStatus> {
     if (_sleepDuration != Duration.zero) {
       _sleepTimer = Timer.periodic(_sleepDuration, (timer) {
         _sleepDuration = Duration.zero;
-        setState(() {
-          _sleep = false;
-          Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
-        });
+        if (mounted) {
+          setState(() {
+            _sleep = false;
+            Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
+          });
+        }
         timer.cancel();
       });
     }
@@ -817,10 +824,12 @@ class _UnitStatusState extends State<UnitStatus> {
     if (_boostDuration != Duration.zero) {
       _boostTimer = Timer.periodic(_boostDuration, (timer) {
         _boostDuration = Duration.zero;
-        setState(() {
-          _boost = false;
-          Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
-        });
+        if (mounted) {
+          setState(() {
+            _boost = false;
+            Future.delayed(Duration(seconds: 5)).then((value) => widget._update());
+          });
+        }
         timer.cancel();
       });
     }
@@ -831,9 +840,11 @@ class _UnitStatusState extends State<UnitStatus> {
     if (_uvDuration != Duration.zero) {
       _uvTimer = Timer.periodic(_uvDuration, (timer) {
         _uvDuration = Duration.zero;
-        setState(() {
-          _uv = false;
-        });
+        if (mounted) {
+          setState(() {
+            _uv = false;
+          });
+        }
         timer.cancel();
       });
     }

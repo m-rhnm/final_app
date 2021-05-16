@@ -23,7 +23,8 @@ class Communication {
 
     discoveryCallbacks = DiscoveryCallbacks(
       onResolved: (info) {
-        if (info.name.contains('Raiwan-Nojan')) {
+        if (info.name.contains('Morti')) {
+          //Raiwan-Nojan
           _url = info.address;
           _isLocal = true;
         }
@@ -85,7 +86,6 @@ class Communication {
           fanSpeed: int.parse(responseBody[key]['FS']),
           filter1: int.parse(responseBody[key]['Fil1']),
           filter2: int.parse(responseBody[key]['Fil2']),
-          filter3: int.parse(responseBody[key]['Fil3']),
           sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
           boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
           uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
@@ -96,9 +96,10 @@ class Communication {
     } catch (e) {
       print(e);
     }
+    return units;
   }
 
-  Future<void> setUnitState(Unit unit) async {
+  Future<int> setUnitState(Unit unit) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map _requestBody = {
       'ts': now,
@@ -113,11 +114,12 @@ class Communication {
       Map responseBody = await getData('setUnitData', _requestBody);
       if (responseBody != null) {
         print(responseBody);
-        return;
+        return int.parse(responseBody['FS']);
       }
     } catch (e) {
       print(e);
     }
+    return -1;
   }
 
   Future<List<Sensor>> getSensorsState(Map names) async {
@@ -150,6 +152,7 @@ class Communication {
     } catch (e) {
       print(e);
     }
+    return sensors;
   }
 
   Future<HomeScreenData> getHomePageState() async {
@@ -169,11 +172,18 @@ class Communication {
         sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
         boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
         uvDuration: Duration(seconds: int.parse(responseBody['UVT'])),
+        sleepCalender: int.parse(responseBody['SLC']) == 1,
+        uvCalender: int.parse(responseBody['UVC']) == 1,
+        sleepStart: Duration(seconds: int.parse(responseBody['SStart'])),
+        sleepStop: Duration(seconds: int.parse(responseBody['SStop'])),
+        uvStart: Duration(seconds: int.parse(responseBody['UStart'])),
+        uvStop: Duration(seconds: int.parse(responseBody['UStop'])),
       );
       return home;
     } catch (e) {
       print(e);
     }
+    return null;
   }
 
   Future<void> setHomePageState(HomeScreenData data) async {
@@ -183,9 +193,32 @@ class Communication {
       'NUID': _nuid,
       'UAdd': 0,
       'Md': data.systemOn ? 1 : 0,
+      'SLT': data.sleepDuration.inSeconds.toString(),
+      'BST': data.boostDuration.inSeconds.toString(),
+      'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
-      Map responseBody = await getData('getHomePageData', requestBody);
+      Map responseBody = await getData('setUnitData', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> setCalender(Duration start, Duration stop, String type) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'NUID': _nuid,
+      type: (start == Duration.zero && stop == Duration.zero) ? 0 : 1,
+      if (type == 'SLC') 'SStart': start.inSeconds,
+      if (type == 'SLC') 'SStop': stop.inSeconds,
+      if (type == 'UVC') 'UStart': start.inSeconds,
+      if (type == 'UVC') 'UStop': stop.inSeconds,
+    };
+    try {
+      Map responseBody = await getData('setCalendar', requestBody);
       print(responseBody);
       return;
     } catch (e) {

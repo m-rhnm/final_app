@@ -17,6 +17,7 @@ class _UnitScreenState extends State<UnitScreen> {
     '0': 'Livingroom',
     '1': 'Bedroom',
     '2': 'A main',
+    '3': 'CT Spawn',
     '4': 'Kitchen',
     '5': 'Palas',
   };

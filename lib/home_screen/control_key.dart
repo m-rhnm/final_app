@@ -7,10 +7,11 @@ import 'package:flutter/cupertino.dart';
 
 class ControlKey extends StatefulWidget {
   final String text, image;
-  final Function onTapCallback;
+  final Function onTapCallback, calenderSet;
   final BoxConstraints constraints;
   final bool isActive, calender;
   final Duration dur;
+  final Duration start, stop;
   ControlKey(
       {BoxConstraints constraint,
       Function onTap,
@@ -18,51 +19,171 @@ class ControlKey extends StatefulWidget {
       String imagePath,
       bool active,
       Duration duration,
-      bool isCalender})
+      bool isCalender,
+      Function onCalenderSet,
+      Duration calenderStart,
+      Duration calenderStop})
       : constraints = constraint,
         onTapCallback = onTap,
         text = title,
         image = imagePath,
         isActive = active,
         calender = isCalender,
-        dur = duration;
+        dur = duration,
+        calenderSet = onCalenderSet,
+        start = calenderStart,
+        stop = calenderStop;
+
   @override
   _ControlKeyState createState() => _ControlKeyState();
 }
 
 class _ControlKeyState extends State<ControlKey> {
-  Duration _duration, _durationSelector;
-  Timer _timer;
+  Duration _duration, _durationSelector = Duration.zero;
+  Timer _durationTimer, _calendarTimer;
 
-  DateTime _calenderStart = DateTime.now(), _calenderStop = DateTime.now();
+  Duration _calenderStart, _calenderStop;
   @override
   void initState() {
     _duration = widget.dur;
+    _calenderStart = widget.start;
+    _calenderStop = widget.stop;
+    if (widget.dur > Duration.zero) {
+      if (_durationTimer != null) _durationTimer.cancel();
+      _durationTimer = Timer.periodic(Duration(minutes: 1), (timer) {
+        if (mounted) {
+          setState(() {
+            _duration -= Duration(minutes: 1);
+            if (_duration <= Duration.zero) {
+              _duration = Duration.zero;
+              timer.cancel();
+            }
+          });
+        }
+      });
+    } else {
+      if (widget.calender) {
+        if (_calendarTimer != null) _calendarTimer.cancel();
+        _calendarTimer = Timer.periodic(
+            _calenderStart >
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    )
+                ? _calenderStart -
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    )
+                : _calenderStart -
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    ) +
+                    Duration(hours: 24), (timer) {
+          timer.cancel();
+          if (mounted) {
+            setState(() {
+              _duration =
+                  (_calenderStart > _calenderStop) ? _calenderStart - _calenderStop : _calenderStop - _calenderStart;
+            });
+            print(_duration);
+          }
+          if (_durationTimer != null) _durationTimer.cancel();
+          _durationTimer = Timer.periodic(Duration(minutes: 1), (timer) {
+            if (mounted) {
+              setState(() {
+                _duration -= Duration(minutes: 1);
+                if (_duration <= Duration.zero) {
+                  _duration = Duration.zero;
+                  timer.cancel();
+                }
+              });
+            }
+          });
+        });
+      }
+    }
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant ControlKey oldWidget) {
+    print(widget.text);
     setState(() {
       _duration = widget.dur;
+      _calenderStart = widget.start;
+      _calenderStop = widget.stop;
     });
     if (widget.dur > Duration.zero) {
-      _timer = Timer.periodic(Duration(minutes: 1), (timer) {
-        setState(() {
-          _duration -= Duration(minutes: 1);
-          if (_duration <= Duration.zero) {
-            _duration = Duration.zero;
-            timer.cancel();
-          }
-        });
+      if (_durationTimer != null) _durationTimer.cancel();
+      _durationTimer = Timer.periodic(Duration(minutes: 1), (timer) {
+        if (mounted) {
+          setState(() {
+            _duration -= Duration(minutes: 1);
+            if (_duration <= Duration.zero) {
+              _duration = Duration.zero;
+              timer.cancel();
+            }
+          });
+        }
       });
+    } else {
+      if (widget.calender) {
+        if (_calendarTimer != null) _calendarTimer.cancel();
+        _calendarTimer = Timer.periodic(
+            _calenderStart >
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    )
+                ? _calenderStart -
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    )
+                : _calenderStart -
+                    Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second,
+                    ) +
+                    Duration(hours: 24), (timer) {
+          timer.cancel();
+          if (mounted) {
+            setState(() {
+              _duration =
+                  (_calenderStart > _calenderStop) ? _calenderStart - _calenderStop : _calenderStop - _calenderStart;
+            });
+            print(_duration);
+          }
+          if (_durationTimer != null) _durationTimer.cancel();
+          _durationTimer = Timer.periodic(Duration(minutes: 1), (timer) {
+            if (mounted) {
+              setState(() {
+                _duration -= Duration(minutes: 1);
+                if (_duration <= Duration.zero) {
+                  _duration = Duration.zero;
+                  timer.cancel();
+                }
+              });
+            }
+          });
+        });
+      }
     }
     super.didUpdateWidget(oldWidget);
   }
 
   @override
   void dispose() {
-    if (_timer != null) _timer.cancel();
+    if (_durationTimer != null) _durationTimer.cancel();
+    if (_calendarTimer != null) _calendarTimer.cancel();
     super.dispose();
   }
 
@@ -156,21 +277,12 @@ class _ControlKeyState extends State<ControlKey> {
             setState(() {
               if (_duration <= Duration.zero) {
                 _duration = Duration(hours: 8);
-                _timer = Timer.periodic(Duration(minutes: 1), (timer) {
-                  setState(() {
-                    _duration -= Duration(minutes: 1);
-                    if (_duration <= Duration.zero) {
-                      _duration = Duration.zero;
-                      timer.cancel();
-                    }
-                  });
-                });
               } else {
-                _timer.cancel();
+                if (_durationTimer != null) _durationTimer.cancel();
                 _duration = Duration.zero;
               }
             });
-            widget.onTapCallback(_duration > Duration.zero);
+            widget.onTapCallback(_duration);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Container(
@@ -194,7 +306,7 @@ class _ControlKeyState extends State<ControlKey> {
                     context: context,
                     builder: (BuildContext context) {
                       return Container(
-                        height: 270,
+                        height: widget.calender ? 320 : 270,
                         width: double.infinity,
                         child: Stack(
                           children: [
@@ -221,7 +333,7 @@ class _ControlKeyState extends State<ControlKey> {
                                 ),
                                 TextButton(
                                   onPressed: () {
-                                    //TODO: schedule confirm
+                                    widget.calenderSet(_calenderStart, _calenderStop);
                                     Navigator.pop(context);
                                   },
                                   child: Text(
@@ -267,7 +379,8 @@ class _ControlKeyState extends State<ControlKey> {
                                         width: _screenWidth * 0.49,
                                         height: 200,
                                         child: CupertinoDatePicker(
-                                          initialDateTime: DateTime.now(),
+                                          initialDateTime: DateTime.parse(
+                                              "2012-02-27 ${_calenderStart.toString().split('.').first.padLeft(8, "0")}"),
                                           use24hFormat: false,
                                           mode: CupertinoDatePickerMode.time,
                                           onDateTimeChanged: scheduleStartChange,
@@ -278,7 +391,8 @@ class _ControlKeyState extends State<ControlKey> {
                                         width: _screenWidth * 0.49,
                                         height: 200,
                                         child: CupertinoDatePicker(
-                                          initialDateTime: DateTime.now(),
+                                          initialDateTime: DateTime.parse(
+                                              "2012-02-27 ${_calenderStop.toString().split('.').first.padLeft(8, "0")}"),
                                           use24hFormat: false,
                                           mode: CupertinoDatePickerMode.time,
                                           onDateTimeChanged: scheduleStopChange,
@@ -286,6 +400,20 @@ class _ControlKeyState extends State<ControlKey> {
                                       ),
                                     ],
                                   ),
+                                  if (widget.calender)
+                                    TextButton(
+                                      onPressed: () {
+                                        widget.calenderSet(Duration.zero, Duration.zero);
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(
+                                        'Remove Calendar',
+                                        style: TextStyle(
+                                          color: Colors.red,
+                                          fontSize: widget.constraints.maxWidth * 0.11,
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -334,20 +462,12 @@ class _ControlKeyState extends State<ControlKey> {
                                     setState(() {
                                       _duration = _durationSelector;
                                     });
-                                    _timer = Timer.periodic(Duration(minutes: 1), (timer) {
-                                      setState(() {
-                                        _duration -= Duration(minutes: 1);
-                                        if (_duration <= Duration.zero) {
-                                          _duration = Duration.zero;
-                                          timer.cancel();
-                                        }
-                                      });
-                                    });
-                                    if (_duration == Duration.zero) {
+                                    if (_durationSelector == Duration.zero) {
                                       setState(() {
                                         _duration = Duration(hours: 8);
                                       });
                                     }
+                                    widget.onTapCallback(_duration);
                                     Navigator.pop(context);
                                   },
                                   child: Text(
@@ -401,11 +521,17 @@ class _ControlKeyState extends State<ControlKey> {
   }
 
   void scheduleStartChange(DateTime time) {
-    _calenderStart = time;
+    _calenderStart = Duration(
+      hours: time.hour,
+      minutes: time.minute,
+    );
   }
 
   void scheduleStopChange(DateTime time) {
-    _calenderStop = time;
+    _calenderStop = Duration(
+      hours: time.hour,
+      minutes: time.minute,
+    );
   }
 }
 

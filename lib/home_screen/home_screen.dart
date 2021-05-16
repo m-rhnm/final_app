@@ -72,9 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void changeHappen(HomeScreenData data) {
-    setState(() {
-      _homeData = data;
-    });
+    _homeData = data;
     if (_updateInterval != null) _updateInterval.cancel();
     _updateInterval = Timer.periodic(Duration(seconds: 3), intervalCallback);
   }
@@ -88,7 +86,8 @@ class _HomeScreenState extends State<HomeScreen> {
 class HomeScreenData {
   int aqi, hum, temp;
   Duration sleepDuration, boostDuration, uvDuration, powerSaveDuration;
-  bool systemOn;
+  bool systemOn, sleepCalender, uvCalender;
+  Duration sleepStart, sleepStop, uvStart, uvStop;
 
   HomeScreenData({
     int aqi = 0,
@@ -99,6 +98,12 @@ class HomeScreenData {
     Duration boostDuration = Duration.zero,
     Duration uvDuration = Duration.zero,
     Duration powerSaveDuration = Duration.zero,
+    bool sleepCalender = false,
+    bool uvCalender = false,
+    Duration sleepStart = Duration.zero,
+    Duration sleepStop = Duration.zero,
+    Duration uvStart = Duration.zero,
+    Duration uvStop = Duration.zero,
   })  : this.aqi = aqi,
         this.temp = temp,
         this.hum = hum,
@@ -106,5 +111,11 @@ class HomeScreenData {
         this.sleepDuration = sleepDuration,
         this.boostDuration = boostDuration,
         this.uvDuration = uvDuration,
-        this.powerSaveDuration = powerSaveDuration;
+        this.powerSaveDuration = powerSaveDuration,
+        this.sleepCalender = sleepCalender,
+        this.uvCalender = uvCalender,
+        this.sleepStart = sleepStart,
+        this.sleepStop = sleepStop,
+        this.uvStart = uvStart,
+        this.uvStop = uvStop;
 }
