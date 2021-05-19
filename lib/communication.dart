@@ -23,7 +23,7 @@ class Communication {
 
     discoveryCallbacks = DiscoveryCallbacks(
       onResolved: (info) {
-        if (info.name.contains('Morti')) {
+        if (info.name.contains('Raiwan-Nojan')) {
           //Raiwan-Nojan
           _url = info.address;
           _isLocal = true;
@@ -54,7 +54,7 @@ class Communication {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http((_isLocal) ? '$_url' : '192.168.1.14', '/$uri');
+      Uri url = Uri.http((_isLocal) ? '$_url' : '192.168.1.17', '/$uri');
 
       print(url);
       var response = await http.post(url, body: _bodyString);
@@ -186,16 +186,16 @@ class Communication {
     return null;
   }
 
-  Future<void> setHomePageState(HomeScreenData data) async {
+  Future<void> setHomePageState(HomeScreenData data, String tag) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
       'NUID': _nuid,
       'UAdd': 0,
-      'Md': data.systemOn ? 1 : 0,
-      'SLT': data.sleepDuration.inSeconds.toString(),
-      'BST': data.boostDuration.inSeconds.toString(),
-      'UVT': data.uvDuration.inSeconds.toString(),
+      if (tag == 'onOff') 'Md': data.systemOn ? 1 : 0,
+      if (tag == 'sleep' || tag == 'boost') 'SLT': data.sleepDuration.inSeconds.toString(),
+      if (tag == 'sleep' || tag == 'boost') 'BST': data.boostDuration.inSeconds.toString(),
+      if (tag == 'uv') 'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
       Map responseBody = await getData('setUnitData', requestBody);

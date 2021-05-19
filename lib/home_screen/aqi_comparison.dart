@@ -253,7 +253,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                             width: 10,
                           ),
                           Text(
-                            '$temp°',
+                            (temp < 100) ? '$temp°' : '100°',
                             style: TextStyle(
                               fontFamily: 'WorkSans',
                               fontSize: height / 18,
@@ -272,7 +272,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                             width: 10,
                           ),
                           Text(
-                            '$hum%',
+                            (hum < 100) ? '$hum%' : '100%',
                             style: TextStyle(
                               fontFamily: 'WorkSans',
                               fontSize: height / 18,

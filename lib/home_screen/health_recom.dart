@@ -20,8 +20,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
         width: _containerWidth,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(30.0), topRight: Radius.circular(30.0)),
+          borderRadius: const BorderRadius.only(topLeft: Radius.circular(30.0), topRight: Radius.circular(30.0)),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: Colors.black.withOpacity(0.3),
@@ -45,8 +44,6 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    healthRecomItem(_containerHeight),
-                    healthRecomItem(_containerHeight),
                     healthRecomItem(_containerHeight),
                     healthRecomItem(_containerHeight),
                   ],

@@ -71,15 +71,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void changeHappen(HomeScreenData data) {
-    _homeData = data;
+  void changeHappen(HomeScreenData data, String tag) {
     if (_updateInterval != null) _updateInterval.cancel();
-    _updateInterval = Timer.periodic(Duration(seconds: 3), intervalCallback);
+    _updateInterval = Timer.periodic(Duration(seconds: 3), (timer) {
+      timer.cancel();
+      intervalCallback(data, tag);
+    });
   }
 
-  void intervalCallback(Timer timer) {
-    widget._com.setHomePageState(_homeData);
-    timer.cancel();
+  void intervalCallback(HomeScreenData data, String tag) {
+    widget._com.setHomePageState(data, tag);
   }
 }
 

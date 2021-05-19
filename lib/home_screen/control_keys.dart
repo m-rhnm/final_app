@@ -179,33 +179,27 @@ class _ControlKeysState extends State<ControlKeys> {
     setState(() {
       _homeData.systemOn = !_homeData.systemOn;
     });
-    widget.onChange(_homeData);
+    widget.onChange(_homeData, 'onOff');
   }
 
   void sleepTap(Duration dur) {
-    setState(() {
-      _homeData.sleepDuration = dur;
-      _homeData.boostDuration = Duration.zero;
-    });
-    widget.onChange(_homeData);
+    _homeData.sleepDuration = dur;
+    _homeData.boostDuration = Duration.zero;
+    widget.onChange(_homeData, 'sleep');
   }
 
   void sleepCalender(Duration start, Duration stop) {
-    setState(() {
-      _homeData.sleepCalender = true;
-      if (start == Duration.zero && stop == Duration.zero) _homeData.sleepCalender = false;
-      _homeData.sleepStart = start;
-      _homeData.sleepStop = stop;
-    });
+    _homeData.sleepCalender = true;
+    if (start == Duration.zero && stop == Duration.zero) _homeData.sleepCalender = false;
+    _homeData.sleepStart = start;
+    _homeData.sleepStop = stop;
     widget._com.setCalender(start, stop, 'SLC');
   }
 
   void boostTap(Duration dur) {
-    setState(() {
-      _homeData.boostDuration = dur;
-      _homeData.sleepDuration = Duration.zero;
-    });
-    widget.onChange(_homeData);
+    _homeData.boostDuration = dur;
+    _homeData.sleepDuration = Duration.zero;
+    widget.onChange(_homeData, 'boost');
   }
 
   void homeTap(Duration dur) {
@@ -213,19 +207,15 @@ class _ControlKeysState extends State<ControlKeys> {
   }
 
   void uvTap(Duration dur) {
-    setState(() {
-      _homeData.uvDuration = dur;
-    });
-    widget.onChange(_homeData);
+    _homeData.uvDuration = dur;
+    widget.onChange(_homeData, 'uv');
   }
 
   void uvCalender(Duration start, Duration stop) {
-    setState(() {
-      _homeData.uvCalender = true;
-      if (start == Duration.zero && stop == Duration.zero) _homeData.uvCalender = false;
-      _homeData.uvStart = start;
-      _homeData.uvStop = stop;
-    });
+    _homeData.uvCalender = true;
+    if (start == Duration.zero && stop == Duration.zero) _homeData.uvCalender = false;
+    _homeData.uvStart = start;
+    _homeData.uvStop = stop;
     widget._com.setCalender(start, stop, 'UVC');
   }
 }

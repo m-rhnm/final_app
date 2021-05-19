@@ -32,7 +32,7 @@ class _UnitStatusState extends State<UnitStatus> {
 
   @override
   void initState() {
-    _auto = (widget._unit.mode == 1);
+    _auto = (widget._unit.mode == 1) | (widget._unit.boost != Duration.zero) | (widget._unit.sleep != Duration.zero);
     _isOn = (widget._unit.mode != 0);
     _sleep = (widget._unit.sleep != Duration.zero);
     _boost = (widget._unit.boost != Duration.zero);
@@ -50,7 +50,7 @@ class _UnitStatusState extends State<UnitStatus> {
   @override
   void didUpdateWidget(covariant UnitStatus oldWidget) {
     setState(() {
-      _auto = (widget._unit.mode == 1);
+      _auto = (widget._unit.mode == 1) | (widget._unit.boost != Duration.zero) | (widget._unit.sleep != Duration.zero);
       _isOn = (widget._unit.mode != 0);
       _sleep = (widget._unit.sleep != Duration.zero);
       _boost = (widget._unit.boost != Duration.zero);
@@ -146,7 +146,7 @@ class _UnitStatusState extends State<UnitStatus> {
 
   Widget filterContainer(double width, String name, int value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10.0),
+      padding: const EdgeInsets.only(bottom: 20.0),
       child: Container(
         width: width * 0.9 * 0.3 * 0.7,
         decoration: BoxDecoration(
@@ -323,7 +323,6 @@ class _UnitStatusState extends State<UnitStatus> {
                   _sleepDuration = Duration.zero;
                 } else {
                   _boost = false;
-                  _fanSpeed = 0;
                   _sleepDuration = Duration(hours: 8);
                   _boostDuration = Duration.zero;
                   _sleep = true;
@@ -376,7 +375,6 @@ class _UnitStatusState extends State<UnitStatus> {
                   _boostDuration = Duration(hours: 8);
                   _sleepDuration = Duration.zero;
                   _sleep = false;
-                  _fanSpeed = 10;
                   _boost = true;
                   _auto = true;
                   handleSleepTimer();
@@ -540,7 +538,9 @@ class _UnitStatusState extends State<UnitStatus> {
                       ? 'L'
                       : (_fanSpeed < 10)
                           ? (_fanSpeed).toInt().toString()
-                          : 'H',
+                          : (_fanSpeed == 10)
+                              ? 'H'
+                              : '?',
               style: TextStyle(
                 fontFamily: 'WorkSans',
                 fontSize: constraints.maxWidth * 0.15 * 0.6,
@@ -596,7 +596,6 @@ class _UnitStatusState extends State<UnitStatus> {
                       _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
                         _boost = false;
-                        _fanSpeed = 0;
                         _boostDuration = Duration.zero;
                         _sleep = true;
                         _auto = true;
@@ -674,7 +673,6 @@ class _UnitStatusState extends State<UnitStatus> {
                       setState(() {
                         _sleepDuration = Duration.zero;
                         _sleep = false;
-                        _fanSpeed = 10;
                         _boost = true;
                         _auto = true;
                       });
