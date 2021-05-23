@@ -1,6 +1,7 @@
 import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localstorage/localstorage.dart';
 import 'main_screen.dart';
 
 import 'log_in/signin.dart';
@@ -11,12 +12,11 @@ void main() {
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
-  final bool _isSignin = false;
+  final LocalStorage storage = LocalStorage('userAuth.json');
   @override
   Widget build(BuildContext context) {
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    SystemChrome.setSystemUIOverlayStyle(
-        SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
@@ -28,7 +28,25 @@ class MyApp extends StatelessWidget {
           AppTheme.mainColorSwatch,
         ),
       ),
-      home: SignIn(), //_isSignin ? MainScreen() : SignIn(),
+      home: FutureBuilder(
+          future: storage.ready,
+          builder: (BuildContext context, snapshot) {
+            if (snapshot.data == true) {
+              try {
+                Map user = storage.getItem('user');
+                if (user != null) {
+                  return MainScreen(user);
+                } else {
+                  return SignIn();
+                }
+              } catch (e) {
+                print(e);
+                return CircularProgressIndicator();
+              }
+            } else {
+              return CircularProgressIndicator();
+            }
+          }), //_isSignin ? MainScreen() : SignIn(),
     );
   }
 }

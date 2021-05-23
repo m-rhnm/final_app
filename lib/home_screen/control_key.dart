@@ -42,6 +42,7 @@ class _ControlKeyState extends State<ControlKey> {
   Duration _duration, _durationSelector = Duration.zero;
   Timer _durationTimer, _calendarTimer;
   bool _calendar;
+  bool _calendarStartSet = false, _calendarStopSet = false;
 
   Duration _calenderStart, _calenderStop;
   @override
@@ -426,6 +427,7 @@ class _ControlKeyState extends State<ControlKey> {
   }
 
   void scheduleStartChange(DateTime time) {
+    _calendarStartSet = true;
     _calenderStart = Duration(
       hours: time.hour,
       minutes: time.minute,
@@ -433,6 +435,7 @@ class _ControlKeyState extends State<ControlKey> {
   }
 
   void scheduleStopChange(DateTime time) {
+    _calendarStopSet = false;
     _calenderStop = Duration(
       hours: time.hour,
       minutes: time.minute,

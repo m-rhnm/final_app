@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:localstorage/localstorage.dart';
 
 import 'aqi_comparison.dart';
 import 'health_recom.dart';
@@ -17,14 +18,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   HomeScreenData _homeData = HomeScreenData();
   Timer _updateInterval;
+  String tags = '';
 
+  LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
   void initState() {
+    _lastState.ready.then((value) {
+      Map lastHomeState = _lastState.getItem('homeScreen');
+      print(lastHomeState);
+      if (lastHomeState != null) {
+        setState(() {
+          _homeData = HomeScreenData().fromMap(lastHomeState);
+        });
+      }
+    });
     if (widget._com.isReady()) {
       widget._com.getHomePageState().then((value) {
-        setState(() {
-          _homeData = value;
-        });
+        if (value != null) {
+          setState(() {
+            _homeData = value;
+          });
+        }
       });
     }
     super.initState();
@@ -34,12 +48,22 @@ class _HomeScreenState extends State<HomeScreen> {
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     if (widget._com.isReady()) {
       widget._com.getHomePageState().then((value) {
-        setState(() {
-          _homeData = value;
-        });
+        if (value != null) {
+          setState(() {
+            _homeData = value;
+          });
+        }
       });
     }
     super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    _lastState.ready.then((value) async {
+      await _lastState.setItem('homeScreen', _homeData.toMap());
+    });
+    super.dispose();
   }
 
   @override
@@ -48,9 +72,11 @@ class _HomeScreenState extends State<HomeScreen> {
       onRefresh: () async {
         if (widget._com.isReady()) {
           HomeScreenData res = await widget._com.getHomePageState();
-          setState(() {
-            _homeData = res;
-          });
+          if (res != null) {
+            setState(() {
+              _homeData = res;
+            });
+          }
           return;
         }
       },
@@ -72,15 +98,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void changeHappen(HomeScreenData data, String tag) {
+    tags = tags + tag;
     if (_updateInterval != null) _updateInterval.cancel();
     _updateInterval = Timer.periodic(Duration(seconds: 3), (timer) {
       timer.cancel();
-      intervalCallback(data, tag);
+      intervalCallback(data);
     });
   }
 
-  void intervalCallback(HomeScreenData data, String tag) {
-    widget._com.setHomePageState(data, tag);
+  void intervalCallback(HomeScreenData data) {
+    widget._com.setHomePageState(data, tags);
+    tags = '';
   }
 }
 
@@ -119,4 +147,43 @@ class HomeScreenData {
         this.sleepStop = sleepStop,
         this.uvStart = uvStart,
         this.uvStop = uvStop;
+
+  Map toMap() {
+    Map state = {
+      'aqi': this.aqi,
+      'temp': this.temp,
+      'hum': this.hum,
+      'systemOn': this.systemOn,
+      'sleepDuration': this.sleepDuration.inSeconds,
+      'boostDuration': this.boostDuration.inSeconds,
+      'uvDuration': this.uvDuration.inSeconds,
+      'powerSaveDuration': this.powerSaveDuration.inSeconds,
+      'sleepCalender': this.sleepCalender,
+      'uvCalender': this.uvCalender,
+      'sleepStart': this.sleepStart.inSeconds,
+      'sleepStop': this.sleepStop.inSeconds,
+      'uvStart': this.uvStart.inSeconds,
+      'uvStop': this.uvStop.inSeconds,
+    };
+    return state;
+  }
+
+  HomeScreenData fromMap(Map state) {
+    return HomeScreenData(
+      aqi: state['aqi'],
+      temp: state['temp'],
+      hum: state['hum'],
+      onOff: state['systemOn'],
+      sleepDuration: Duration(seconds: state['sleepDuration']),
+      boostDuration: Duration(seconds: state['boostDuration']),
+      uvDuration: Duration(seconds: state['uvDuration']),
+      powerSaveDuration: Duration(seconds: state['powerSaveDuration']),
+      sleepCalender: state['sleepCalender'],
+      uvCalender: state['uvCalender'],
+      sleepStart: Duration(seconds: state['sleepStart']),
+      sleepStop: Duration(seconds: state['sleepStop']),
+      uvStart: Duration(seconds: state['uvStart']),
+      uvStop: Duration(seconds: state['uvStop']),
+    );
+  }
 }

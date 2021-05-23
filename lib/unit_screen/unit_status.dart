@@ -30,6 +30,8 @@ class _UnitStatusState extends State<UnitStatus> {
 
   Timer _updateTimer;
 
+  String tags = '';
+
   @override
   void initState() {
     _auto = (widget._unit.mode == 1) | (widget._unit.boost != Duration.zero) | (widget._unit.sleep != Duration.zero);
@@ -40,7 +42,11 @@ class _UnitStatusState extends State<UnitStatus> {
     _sleepDuration = widget._unit.sleep;
     _boostDuration = widget._unit.boost;
     _uvDuration = widget._unit.uv;
-    _fanSpeed = widget._unit.fanSpeed;
+    _fanSpeed = (_boost)
+        ? 10
+        : (_sleep)
+            ? 0
+            : widget._unit.fanSpeed;
     handleSleepTimer();
     handleBoostTimer();
     handleUvTimer();
@@ -58,7 +64,11 @@ class _UnitStatusState extends State<UnitStatus> {
       _sleepDuration = widget._unit.sleep;
       _boostDuration = widget._unit.boost;
       _uvDuration = widget._unit.uv;
-      _fanSpeed = widget._unit.fanSpeed;
+      _fanSpeed = (_boost)
+          ? 10
+          : (_sleep)
+              ? 0
+              : widget._unit.fanSpeed;
       handleSleepTimer();
       handleBoostTimer();
       handleUvTimer();
@@ -217,6 +227,7 @@ class _UnitStatusState extends State<UnitStatus> {
               if (!_auto && _fanSpeed < 11) {
                 setState(() {
                   if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'manual';
                   _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _fanSpeed++;
                 });
@@ -249,6 +260,7 @@ class _UnitStatusState extends State<UnitStatus> {
                 ? () {
                     setState(() {
                       if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'manual' + 'sleep' + 'boost';
                       _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       if (_auto) {
                         _auto = false;
@@ -281,6 +293,7 @@ class _UnitStatusState extends State<UnitStatus> {
               if (!_auto && _fanSpeed > 1) {
                 setState(() {
                   if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'manual';
                   _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                   _fanSpeed--;
                   print(_fanSpeed);
@@ -317,6 +330,7 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
+                tags = tags + 'sleep';
                 _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_sleep) {
                   _sleep = false;
@@ -367,6 +381,7 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
+                tags = tags + 'boost';
                 _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 if (_boost) {
                   _boost = false;
@@ -417,6 +432,7 @@ class _UnitStatusState extends State<UnitStatus> {
             if (_isOn) {
               setState(() {
                 if (_updateTimer != null) _updateTimer.cancel();
+                tags = tags + 'uv';
                 _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
 
                 if (_uv) {
@@ -507,6 +523,7 @@ class _UnitStatusState extends State<UnitStatus> {
             child: InkWell(
               onTap: () {
                 if (_updateTimer != null) _updateTimer.cancel();
+                tags = tags + 'onOff' + 'uv' + 'boost' + 'sleep';
                 _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                 setState(() {
                   _isOn ? _isOn = false : _isOn = true;
@@ -593,6 +610,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     onPressed: () {
                       if (_sleepDuration == Duration.zero) _sleepDuration = Duration(hours: 8);
                       if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'sleep';
                       _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
                         _boost = false;
@@ -669,6 +687,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     onPressed: () {
                       if (_boostDuration == Duration.zero) _boostDuration = Duration(hours: 8);
                       if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'boost';
                       _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
                         _sleepDuration = Duration.zero;
@@ -745,6 +764,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     onPressed: () {
                       if (_uvDuration == Duration.zero) _uvDuration = Duration(hours: 8);
                       if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'uv';
                       _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
                       setState(() {
                         _uv = true;
@@ -791,8 +811,9 @@ class _UnitStatusState extends State<UnitStatus> {
               ? 2
               : 1,
     );
-    widget._com.setUnitState(unit).then((value) {
+    widget._com.setUnitState(unit, tags).then((value) {
       if (mounted) {
+        tags = '';
         setState(() {
           _fanSpeed = value;
         });

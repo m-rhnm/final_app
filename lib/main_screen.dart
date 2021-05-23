@@ -11,15 +11,20 @@ import 'theme.dart';
 import 'communication.dart';
 
 class MainScreen extends StatefulWidget {
+  final Map user;
+  MainScreen(this.user);
   @override
   _MainScreenState createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
-  Communication communication = Communication(nuid: 1234);
+  Communication communication;
   int _currentIndex;
+  Map user;
+
   @override
   void initState() {
+    communication = Communication(nuid: widget.user['data']['network'][0]['nuid']);
     Future.delayed(Duration.zero).then((value) async {
       await communication.checkLocalConnection();
       setState(() {
@@ -70,7 +75,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  void _bottomNavTapped(int idx) {
+  void _bottomNavTapped(int idx) async {
     setState(() {
       _currentIndex = idx;
     });

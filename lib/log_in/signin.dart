@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:localstorage/localstorage.dart';
 
-import '../main_screen.dart';
 import '../log_in/signup.dart';
 import '../register_network/register_network.dart';
 import '../theme.dart';
 import '../defines.dart';
 import '../communication.dart';
+import '../main_screen.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -16,7 +17,7 @@ class SignIn extends StatefulWidget {
 
 class _SignInState extends State<SignIn> {
   final _passwordController = TextEditingController();
-  final _emailController = TextEditingController();
+  final _phoneNumberController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
@@ -94,9 +95,9 @@ class _SignInState extends State<SignIn> {
                         height: _screenHeight * 0.15,
                       ),
                       TextFormField(
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) => value.isEmpty ? 'Email can\'t be empty' : null,
-                        controller: _emailController,
+                        keyboardType: TextInputType.phone,
+                        validator: (value) => value.isEmpty ? 'Phone number can\'t be empty' : null,
+                        controller: _phoneNumberController,
                         cursorColor: Colors.grey,
                         decoration: InputDecoration(
                           filled: true,
@@ -105,7 +106,7 @@ class _SignInState extends State<SignIn> {
                             borderRadius: BorderRadius.circular(50.0),
                             gapPadding: 3,
                           ),
-                          labelText: 'Email',
+                          labelText: 'Phone number',
                           contentPadding: EdgeInsets.only(
                             left: 25,
                           ),
@@ -176,22 +177,41 @@ class _SignInState extends State<SignIn> {
                                     ),
                             ),
                             onTap: () async {
-                              setState(() {
-                                _isLoadig = true;
-                                _validationMode = AutovalidateMode.onUserInteraction;
-                              });
-                              if (true) {
-                                // (_formKey.currentState.validate()) {
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => MainScreen()),
-                                );
+                              if (!_isLoadig) {
+                                setState(() {
+                                  _isLoadig = true;
+                                  _validationMode = AutovalidateMode.onUserInteraction;
+                                });
+                                FocusScope.of(context).requestFocus(FocusNode());
+                                if (_formKey.currentState.validate()) {
+                                  try {
+                                    Map response = await Communication()
+                                        .sendSignIn(_phoneNumberController.text, _passwordController.text, '123456789');
+                                    var storage = LocalStorage('userAuth.json');
+                                    await storage.ready;
+                                    await storage.setItem('user', response);
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => MainScreen(response)),
+                                    );
+                                  } catch (e) {
+                                    print('error');
+                                    print(e);
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                      content: Container(
+                                        height: 18,
+                                        alignment: Alignment.center,
+                                        child: Text("Login failed!"),
+                                      ),
+                                    ));
+                                  }
+                                }
                               }
                             },
                           ),
                           Divider(
                             color: AppTheme.mainBackgroud,
-                            height: _screenHeight * 0.01,
+                            height: _screenHeight * 0.02,
                           ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,

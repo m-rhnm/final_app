@@ -8,7 +8,6 @@ import 'wifi_connection.dart';
 import 'connect_to_hub.dart';
 import '../theme.dart';
 import '../device_info.dart';
-import '../main_screen.dart';
 
 class RegisterNetwork extends StatefulWidget {
   final int _step;

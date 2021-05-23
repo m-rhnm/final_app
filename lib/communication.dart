@@ -7,14 +7,19 @@ import 'device_info.dart';
 import 'home_screen/home_screen.dart';
 
 class Communication {
-  int _nuid;
+  String _nuid;
   String _url;
   bool _isLocal;
   bool _ready;
-  Communication({int nuid}) {
+
+  static const server_url = '192.168.1.18';
+  static const server_uri = '/icare/public/api/v1';
+
+  Communication({String nuid, String url}) {
     _nuid = nuid;
     _isLocal = false;
     _ready = false;
+    _url = url;
   }
 
   Future<bool> checkLocalConnection() async {
@@ -35,6 +40,7 @@ class Communication {
     _mdnsPlugin.startDiscovery('_http._tcp');
     await Future.delayed(Duration(seconds: 5));
     _mdnsPlugin.stopDiscovery();
+    if (!_isLocal) _url = server_url;
     return _isLocal;
   }
 
@@ -54,9 +60,8 @@ class Communication {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http((_isLocal) ? '$_url' : '192.168.1.17', '/$uri');
+      Uri url = Uri.http('$_url', (!_isLocal) ? server_uri + '/$uri' : '/$uri');
 
-      print(url);
       var response = await http.post(url, body: _bodyString);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
@@ -99,16 +104,16 @@ class Communication {
     return units;
   }
 
-  Future<int> setUnitState(Unit unit) async {
+  Future<int> setUnitState(Unit unit, String tags) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map _requestBody = {
       'ts': now,
       'UAdd': unit.getUnitID(),
       'Md': unit.mode,
       if (unit.sleep == Duration.zero && unit.boost == Duration.zero && unit.mode == 2) 'FS': unit.fanSpeed,
-      'SLT': unit.sleep.inSeconds.toString(),
-      'BST': unit.boost.inSeconds.toString(),
-      'UVT': unit.uv.inSeconds.toString(),
+      if (tags.contains('sleep') || tags.contains('boost')) 'SLT': unit.sleep.inSeconds.toString(),
+      if (tags.contains('sleep') || tags.contains('boost')) 'BST': unit.boost.inSeconds.toString(),
+      if (tags.contains('uv')) 'UVT': unit.uv.inSeconds.toString(),
     };
     try {
       Map responseBody = await getData('setUnitData', _requestBody);
@@ -192,10 +197,10 @@ class Communication {
       'ts': now,
       'NUID': _nuid,
       'UAdd': 0,
-      if (tag == 'onOff') 'Md': data.systemOn ? 1 : 0,
-      if (tag == 'sleep' || tag == 'boost') 'SLT': data.sleepDuration.inSeconds.toString(),
-      if (tag == 'sleep' || tag == 'boost') 'BST': data.boostDuration.inSeconds.toString(),
-      if (tag == 'uv') 'UVT': data.uvDuration.inSeconds.toString(),
+      if (tag.contains('onOff')) 'Md': data.systemOn ? 1 : 0,
+      if (tag.contains('sleep') || tag.contains('boost')) 'SLT': data.sleepDuration.inSeconds.toString(),
+      if (tag.contains('sleep') || tag.contains('boost')) 'BST': data.boostDuration.inSeconds.toString(),
+      if (tag.contains('uv')) 'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
       Map responseBody = await getData('setUnitData', requestBody);
@@ -235,6 +240,40 @@ class Communication {
 
         // print(decode);
         return decode;
+      }
+    } catch (error) {
+      throw (error);
+    }
+    return null;
+  }
+
+  Future<Map> sendSignUp(String username, String password, String phoneNumber) async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/signup',
+          {'username': username, 'phone': phoneNumber, 'password': password, 'password_confirmation': password});
+      print(url);
+      var response = await http.post(url, headers: {'Accept': 'application/json'});
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+
+        print(res);
+        return res;
+      }
+    } catch (error) {
+      print(error);
+    }
+    return null;
+  }
+
+  Future<Map> sendSignIn(String phoneNumber, String password, String fcmToken) async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/login');
+      var response = await http.post(url,
+          headers: {'Accept': 'application/json'},
+          body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+        return res;
       }
     } catch (error) {
       throw (error);

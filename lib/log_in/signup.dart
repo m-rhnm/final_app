@@ -1,10 +1,10 @@
+import 'package:final_app/communication.dart';
+import 'package:final_app/log_in/signin.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:multi_image_picker/multi_image_picker.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 
-import '../main_screen.dart';
 import '../theme.dart';
 
 class SignUp extends StatefulWidget {
@@ -15,21 +15,21 @@ class SignUp extends StatefulWidget {
 }
 
 class _SignUpState extends State<SignUp> {
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _repeatPasswordController = TextEditingController();
   final _curPasswordController = TextEditingController();
   final _phoneNumberController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
-  bool _agreeTerms = false, _showPassword = false, _showRepeatPass = false;
+  bool _agreeTerms = false, _showPassword = false, _showRepeatPass = false, _isLoading = false;
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
   List<Asset> _images = <Asset>[];
   @override
   void initState() {
     if (!widget._isNew) {
-      _emailController.text = (!widget._isNew) ? 'sjdgfhksjdfj@gmail.com' : '';
+      _usernameController.text = (!widget._isNew) ? 'sjdgfhksjdfj@gmail.com' : '';
       _phoneNumberController.text = '+98 938 919 3313';
     }
 
@@ -69,39 +69,42 @@ class _SignUpState extends State<SignUp> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: Colors.white,
-                            radius: _screenWidth * 0.18,
-                            child: (_images.length > 0)
-                                ? ClipOval(
-                                    child: AssetThumb(
-                                        asset: _images[0],
-                                        width: (_screenWidth * 0.4).toInt(),
-                                        height: (_screenWidth * 0.4).toInt()),
-                                  )
-                                : Icon(
-                                    CupertinoIcons.person_alt,
-                                    color: AppTheme.deactive,
-                                    size: _screenWidth * 0.25,
-                                  ),
-                          ),
-                          VerticalDivider(
-                            color: AppTheme.mainBackgroud,
-                          ),
-                          InkWell(
-                            child: Text(
-                              'Choose image',
-                              style: TextStyle(
-                                fontSize: _screenHeight * 0.022,
-                                color: AppTheme.mainColor,
-                                fontWeight: FontWeight.normal,
-                              ),
-                            ),
-                            onTap: loadAssets,
-                          ),
-                        ],
+                      // Row(
+                      //   children: [
+                      //     CircleAvatar(
+                      //       backgroundColor: Colors.white,
+                      //       radius: _screenWidth * 0.18,
+                      //       child: (_images.length > 0)
+                      //           ? ClipOval(
+                      //               child: AssetThumb(
+                      //                   asset: _images[0],
+                      //                   width: (_screenWidth * 0.4).toInt(),
+                      //                   height: (_screenWidth * 0.4).toInt()),
+                      //             )
+                      //           : Icon(
+                      //               CupertinoIcons.person_alt,
+                      //               color: AppTheme.deactive,
+                      //               size: _screenWidth * 0.25,
+                      //             ),
+                      //     ),
+                      //     VerticalDivider(
+                      //       color: AppTheme.mainBackgroud,
+                      //     ),
+                      //     InkWell(
+                      //       child: Text(
+                      //         'Choose image',
+                      //         style: TextStyle(
+                      //           fontSize: _screenHeight * 0.022,
+                      //           color: AppTheme.mainColor,
+                      //           fontWeight: FontWeight.normal,
+                      //         ),
+                      //       ),
+                      //       onTap: loadAssets,
+                      //     ),
+                      //   ],
+                      // ),
+                      Container(
+                        height: _screenWidth * 0.1,
                       ),
                       Divider(
                         color: AppTheme.mainBackgroud,
@@ -109,10 +112,9 @@ class _SignUpState extends State<SignUp> {
                       ),
                       TextFormField(
                         enabled: widget._isNew,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) =>
-                            value.isEmpty ? 'Email can\'t be empty' : null,
-                        controller: _emailController,
+                        keyboardType: TextInputType.name,
+                        validator: (value) => value.isEmpty ? 'Username can\'t be empty' : null,
+                        controller: _usernameController,
                         cursorColor: Colors.grey,
                         decoration: InputDecoration(
                           filled: true,
@@ -121,11 +123,8 @@ class _SignUpState extends State<SignUp> {
                             borderRadius: BorderRadius.circular(50.0),
                             gapPadding: 3,
                           ),
-                          errorStyle: TextStyle(
-                              fontSize: (_screenHeight / _screenWidth > 1.8)
-                                  ? 10
-                                  : 0),
-                          labelText: 'Email',
+                          errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                          labelText: 'Username',
                           contentPadding: EdgeInsets.only(
                             left: 25,
                           ),
@@ -133,9 +132,8 @@ class _SignUpState extends State<SignUp> {
                       ),
                       if (!widget._isNew)
                         TextFormField(
-                          validator: (value) => (value.length < 6)
-                              ? 'Password should contain more than 6 characters'
-                              : null,
+                          validator: (value) =>
+                              (value.length < 6) ? 'Password should contain more than 6 characters' : null,
                           controller: _curPasswordController,
                           obscureText: !_showPassword,
                           cursorColor: Colors.grey,
@@ -146,18 +144,41 @@ class _SignUpState extends State<SignUp> {
                               borderRadius: BorderRadius.circular(50.0),
                               gapPadding: 3,
                             ),
-                            errorStyle: TextStyle(
-                                fontSize: (_screenHeight / _screenWidth > 1.8)
-                                    ? 10
-                                    : 0),
+                            errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
                             labelText: 'Current password',
                             contentPadding: EdgeInsets.only(
                               left: 25,
                             ),
                             suffixIcon: IconButton(
-                                icon: _showPassword
-                                    ? Icon(Icons.visibility_off)
-                                    : Icon(Icons.visibility),
+                                icon: _showPassword ? Icon(Icons.visibility_off) : Icon(Icons.visibility),
+                                onPressed: () {
+                                  setState(() {
+                                    _showPassword = !_showPassword;
+                                  });
+                                }),
+                          ),
+                        ),
+                      if (widget._isNew)
+                        TextFormField(
+                          validator: (value) =>
+                              (value.length < 6) ? 'Password should contain more than 6 characters' : null,
+                          controller: _passwordController,
+                          obscureText: !_showPassword,
+                          cursorColor: Colors.grey,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(50.0),
+                              gapPadding: 3,
+                            ),
+                            errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                            labelText: 'New password',
+                            contentPadding: EdgeInsets.only(
+                              left: 25,
+                            ),
+                            suffixIcon: IconButton(
+                                icon: _showPassword ? Icon(Icons.visibility_off) : Icon(Icons.visibility),
                                 onPressed: () {
                                   setState(() {
                                     _showPassword = !_showPassword;
@@ -166,46 +187,8 @@ class _SignUpState extends State<SignUp> {
                           ),
                         ),
                       TextFormField(
-                        validator: (value) => (value.length < 6 &&
-                                value.length > 1)
-                            ? 'Password should contain more than 6 characters'
-                            : null,
-                        controller: _passwordController,
-                        obscureText: !_showPassword,
-                        cursorColor: Colors.grey,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(50.0),
-                            gapPadding: 3,
-                          ),
-                          errorStyle: TextStyle(
-                              fontSize: (_screenHeight / _screenWidth > 1.8)
-                                  ? 10
-                                  : 0),
-                          labelText: 'New password',
-                          contentPadding: EdgeInsets.only(
-                            left: 25,
-                          ),
-                          suffixIcon: IconButton(
-                              icon: _showPassword
-                                  ? Icon(Icons.visibility_off)
-                                  : Icon(Icons.visibility),
-                              onPressed: () {
-                                setState(() {
-                                  _showPassword = !_showPassword;
-                                });
-                              }),
-                        ),
-                      ),
-                      TextFormField(
-                        validator: (value) => (value.length < 6 &&
-                                value.length > 1)
-                            ? 'Password should contain more than 6 characters'
-                            : (value != _passwordController.text)
-                                ? 'Password isn\'t match'
-                                : null,
+                        validator: (value) =>
+                            (value != _passwordController.text || value.length < 1) ? 'Password isn\'t match' : null,
                         controller: _repeatPasswordController,
                         obscureText: !_showRepeatPass,
                         cursorColor: Colors.grey,
@@ -216,18 +199,13 @@ class _SignUpState extends State<SignUp> {
                             borderRadius: BorderRadius.circular(50.0),
                             gapPadding: 3,
                           ),
-                          errorStyle: TextStyle(
-                              fontSize: (_screenHeight / _screenWidth > 1.8)
-                                  ? 10
-                                  : 0),
-                          labelText: 'Repeat new password',
+                          errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                          labelText: 'Repeat password',
                           contentPadding: EdgeInsets.only(
                             left: 25,
                           ),
                           suffixIcon: IconButton(
-                              icon: _showRepeatPass
-                                  ? Icon(Icons.visibility_off)
-                                  : Icon(Icons.visibility),
+                              icon: _showRepeatPass ? Icon(Icons.visibility_off) : Icon(Icons.visibility),
                               onPressed: () {
                                 setState(() {
                                   _showRepeatPass = !_showRepeatPass;
@@ -236,11 +214,9 @@ class _SignUpState extends State<SignUp> {
                         ),
                       ),
                       TextFormField(
-                        validator: (value) => value.isEmpty
-                            ? 'Phone number can\'t be empty'
-                            : null,
+                        validator: (value) => value.isEmpty ? 'Phone number can\'t be empty' : null,
                         controller: _phoneNumberController,
-                        keyboardType: TextInputType.number,
+                        keyboardType: TextInputType.phone,
                         cursorColor: Colors.grey,
                         decoration: InputDecoration(
                           filled: true,
@@ -249,10 +225,7 @@ class _SignUpState extends State<SignUp> {
                             borderRadius: BorderRadius.circular(50.0),
                             gapPadding: 3,
                           ),
-                          errorStyle: TextStyle(
-                              fontSize: (_screenHeight / _screenWidth > 1.8)
-                                  ? 10
-                                  : 0),
+                          errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
                           labelText: 'Phone number',
                           contentPadding: EdgeInsets.only(
                             left: 25,
@@ -291,32 +264,40 @@ class _SignUpState extends State<SignUp> {
                           height: _screenHeight * 0.065,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: _agreeTerms || !widget._isNew
-                                ? AppTheme.mainColor
-                                : AppTheme.deactive,
+                            color: _agreeTerms || !widget._isNew ? AppTheme.mainColor : AppTheme.deactive,
                             borderRadius: BorderRadius.circular(50.0),
                           ),
-                          child: Text(
-                            widget._isNew ? 'Sign up' : 'Save Changes',
-                            style: TextStyle(
-                              fontSize: _screenHeight * 0.03,
-                              color: Colors.white,
-                              fontWeight: FontWeight.normal,
-                            ),
-                          ),
+                          child: (_isLoading)
+                              ? CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                )
+                              : Text(
+                                  widget._isNew ? 'Sign up' : 'Save Changes',
+                                  style: TextStyle(
+                                    fontSize: _screenHeight * 0.03,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.normal,
+                                  ),
+                                ),
                         ),
-                        onTap: () {
-                          if (_agreeTerms || !widget._isNew) {
+                        onTap: () async {
+                          if (_agreeTerms || !widget._isNew && !_isLoading) {
                             setState(() {
-                              _validationMode =
-                                  AutovalidateMode.onUserInteraction;
+                              _validationMode = AutovalidateMode.onUserInteraction;
                             });
                             if (_formKey.currentState.validate()) {
-                              // Navigator.pushReplacement(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //       builder: (context) => MainScreen()),
-                              // );
+                              FocusScope.of(context).requestFocus(FocusNode());
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              Map response = await Communication().sendSignIn(
+                                  _usernameController.text, _passwordController.text, _phoneNumberController.text);
+                              if (response != null && response['status'] == 200) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => SignIn()),
+                                );
+                              }
                             }
                           }
                         },
