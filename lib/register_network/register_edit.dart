@@ -1,3 +1,4 @@
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -5,19 +6,18 @@ import '../theme.dart';
 class RegisterOrEdit extends StatefulWidget {
   final Function _onRegisterTap;
   final Function _onNUIDEnter;
+  final Map _user;
 
-  RegisterOrEdit({Function onRegisterTap, Function onNUIDEnter})
+  RegisterOrEdit({Function onRegisterTap, Function onNUIDEnter, Map user})
       : _onRegisterTap = onRegisterTap,
-        _onNUIDEnter = onNUIDEnter;
+        _onNUIDEnter = onNUIDEnter,
+        _user = user;
   @override
   _RegisterOrEditState createState() => _RegisterOrEditState();
 }
 
 class _RegisterOrEditState extends State<RegisterOrEdit> {
-  AutovalidateMode _validationMode = AutovalidateMode.disabled;
-  final _nuidController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-
+  bool _getNUID = false;
   @override
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
@@ -31,48 +31,29 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
           children: [
             Divider(
               color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.1,
+              height: _screenHeight * 0.2,
             ),
-            TextButton(
-              onPressed: widget._onRegisterTap,
-              child: Text(
-                'Register New Network.',
-                style: TextStyle(fontSize: _screenHeight * 0.033),
-              ),
-            ),
-            Text('Or Enter', style: TextStyle(fontSize: _screenHeight * 0.028)),
-            Form(
-              key: _formKey,
-              autovalidateMode: _validationMode,
-              child: TextFormField(
-                keyboardType: TextInputType.emailAddress,
-                validator: (value) =>
-                    value.isEmpty ? 'Network ID can\'t be empty' : null,
-                controller: _nuidController,
-                cursorColor: Colors.grey,
-                decoration: InputDecoration(
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20.0),
-                    borderSide: BorderSide(
-                      color: AppTheme.mainColor,
-                      width: 1.0,
-                    ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50.0),
-                    gapPadding: 3,
-                  ),
-                  errorStyle: TextStyle(
-                      fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
-                  labelText: 'Network ID',
-                  contentPadding: EdgeInsets.only(
-                    left: 25,
-                  ),
+            if (!_getNUID)
+              TextButton(
+                onPressed: () async {
+                  setState(() {
+                    _getNUID = true;
+                  });
+                  String res = await Communication(user: widget._user).getNetworkID();
+                  if (res != null) widget._onRegisterTap(res);
+                },
+                child: Text(
+                  'Register New Network.',
+                  style: TextStyle(fontSize: _screenHeight * 0.033),
                 ),
               ),
-            ),
+            if (_getNUID)
+              Container(
+                height: _screenHeight * 0.05,
+                width: _screenHeight * 0.05,
+                child: CircularProgressIndicator(),
+              ),
+            Text('Or', style: TextStyle(fontSize: _screenHeight * 0.028)),
             InkWell(
               splashColor: Colors.white24,
               child: Ink(
@@ -85,20 +66,18 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
-                    'Enter',
-                    style: TextStyle(
-                        color: Colors.white, fontSize: _screenHeight * 0.025),
+                    'Continue with current network',
+                    style: TextStyle(color: Colors.white, fontSize: _screenHeight * 0.023),
                   ),
                 ),
               ),
               onTap: () {
-                setState(() {
-                  _validationMode = AutovalidateMode.onUserInteraction;
-                });
-                if (_formKey.currentState.validate()) {
-                  widget._onNUIDEnter();
-                }
+                widget._onNUIDEnter();
               },
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.001,
             ),
           ],
         ),

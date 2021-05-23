@@ -9,17 +9,19 @@ import 'home_screen/home_screen.dart';
 class Communication {
   String _nuid;
   String _url;
+  Map _user;
   bool _isLocal;
   bool _ready;
 
   static const server_url = '192.168.1.18';
   static const server_uri = '/icare/public/api/v1';
 
-  Communication({String nuid, String url}) {
+  Communication({String nuid, String url, Map user}) {
     _nuid = nuid;
     _isLocal = false;
     _ready = false;
     _url = url;
+    _user = user;
   }
 
   Future<bool> checkLocalConnection() async {
@@ -28,7 +30,7 @@ class Communication {
 
     discoveryCallbacks = DiscoveryCallbacks(
       onResolved: (info) {
-        if (info.name.contains('Raiwan-Nojan')) {
+        if (info.name.contains('Raiwan-Nojan123')) {
           //Raiwan-Nojan
           _url = info.address;
           _isLocal = true;
@@ -42,6 +44,14 @@ class Communication {
     _mdnsPlugin.stopDiscovery();
     if (!_isLocal) _url = server_url;
     return _isLocal;
+  }
+
+  String getUserRole() {
+    return _user['role'];
+  }
+
+  String getUsername() {
+    return _user['data']['user']['username'];
   }
 
   bool isLocal() {
@@ -61,8 +71,12 @@ class Communication {
     print(_bodyString);
     try {
       Uri url = Uri.http('$_url', (!_isLocal) ? server_uri + '/$uri' : '/$uri');
-
-      var response = await http.post(url, body: _bodyString);
+      print(url);
+      var response = await http.post(url, body: _bodyString, headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        if (!_isLocal) 'Authorization': 'Bearer ' + _user['token'],
+      });
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
         return decode;
@@ -81,7 +95,7 @@ class Communication {
     };
     List<Unit> units = [];
     try {
-      Map responseBody = await getData('unitsStatus', requestBody);
+      Map responseBody = await getData('units-status', requestBody);
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -116,7 +130,7 @@ class Communication {
       if (tags.contains('uv')) 'UVT': unit.uv.inSeconds.toString(),
     };
     try {
-      Map responseBody = await getData('setUnitData', _requestBody);
+      Map responseBody = await getData('set-unit-data', _requestBody);
       if (responseBody != null) {
         print(responseBody);
         return int.parse(responseBody['FS']);
@@ -135,7 +149,7 @@ class Communication {
     };
     List<Sensor> sensors = [];
     try {
-      Map responseBody = await getData('sensorsStatus', requestBody);
+      Map responseBody = await getData('sensors-status', requestBody);
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -167,8 +181,10 @@ class Communication {
       'NUID': _nuid,
     };
     try {
-      Map responseBody = await getData('getHomePageData', requestBody);
+      Map responseBody = await getData('get-home-page-data', requestBody);
       print(responseBody);
+      if (!_isLocal) responseBody = responseBody['data']['home'];
+
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
@@ -196,14 +212,15 @@ class Communication {
     Map requestBody = {
       'ts': now,
       'NUID': _nuid,
-      'UAdd': 0,
-      if (tag.contains('onOff')) 'Md': data.systemOn ? 1 : 0,
-      if (tag.contains('sleep') || tag.contains('boost')) 'SLT': data.sleepDuration.inSeconds.toString(),
-      if (tag.contains('sleep') || tag.contains('boost')) 'BST': data.boostDuration.inSeconds.toString(),
-      if (tag.contains('uv')) 'UVT': data.uvDuration.inSeconds.toString(),
+      if (_isLocal) 'UAdd': 0,
+      if (tag.contains('onOff') && _isLocal) 'Md': data.systemOn ? 1 : 0,
+      if (tag.contains('onOff') && !_isLocal) 'state': data.systemOn ? 1 : 0,
+      if (tag.contains('sleep') || tag.contains('boost') && _isLocal) 'SLT': data.sleepDuration.inSeconds.toString(),
+      if (tag.contains('sleep') || tag.contains('boost') && _isLocal) 'BST': data.boostDuration.inSeconds.toString(),
+      if (tag.contains('uv') && _isLocal) 'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
-      Map responseBody = await getData('setUnitData', requestBody);
+      Map responseBody = await getData((_isLocal) ? 'set-unit-data' : 'network/state', requestBody);
       print(responseBody);
       return;
     } catch (e) {
@@ -223,7 +240,7 @@ class Communication {
       if (type == 'UVC') 'UStop': stop.inSeconds,
     };
     try {
-      Map responseBody = await getData('setCalendar', requestBody);
+      Map responseBody = await getData('set-calendar', requestBody);
       print(responseBody);
       return;
     } catch (e) {
@@ -274,6 +291,53 @@ class Communication {
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
         return res;
+      }
+    } catch (error) {
+      throw (error);
+    }
+    return null;
+  }
+
+  Future<String> getNetworkID() async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/network/create');
+      print(url);
+      var response = await http.post(url, headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer ' + _user['token'],
+      });
+      print(response.statusCode);
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+        print(res);
+        return res['data']['network']['nuid'];
+      }
+    } catch (error) {
+      // throw (error);
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> sendAdminUser(String phone) async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/network/register');
+      print(url);
+      var response = await http.post(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ' + _user['token'],
+        },
+        body: {'phone': phone},
+      );
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+        print(res);
+        if (res['status'] == 200)
+          return;
+        else
+          throw ('server response error');
       }
     } catch (error) {
       throw (error);

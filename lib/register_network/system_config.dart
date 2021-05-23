@@ -9,8 +9,7 @@ class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
   final List<DeviceInfo> _devices;
   final bool _isNew;
-  SystemConfig(
-      {Function next, Function back, List<DeviceInfo> devices, bool isNew})
+  SystemConfig({Function next, Function back, List<DeviceInfo> devices, bool isNew})
       : _onNext = next,
         _onBack = back,
         _devices = devices,
@@ -28,6 +27,7 @@ class _SystemConfigState extends State<SystemConfig> {
   List<DeviceInfo> _sensors = [];
   List<int> _selectedSensor;
   Map<int, int> _sysCfg = {};
+  bool _isSending = false;
   @override
   void initState() {
     for (int i = 0; i < widget._devices.length; i++) {
@@ -111,9 +111,8 @@ class _SystemConfigState extends State<SystemConfig> {
                 autovalidateMode: _validationMode,
                 key: _formKey,
                 child: TextFormField(
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) =>
-                      value.isEmpty ? 'Email can\'t be empty' : null,
+                  keyboardType: TextInputType.phone,
+                  validator: (value) => value.isEmpty ? 'Phone number can\'t be empty' : null,
                   controller: _adminUsernameController,
                   cursorColor: Colors.grey,
                   decoration: InputDecoration(
@@ -130,10 +129,8 @@ class _SystemConfigState extends State<SystemConfig> {
                       borderRadius: BorderRadius.circular(50.0),
                       gapPadding: 3,
                     ),
-                    errorStyle: TextStyle(
-                        fontSize:
-                            (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
-                    labelText: 'Admin Email',
+                    errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                    labelText: 'Admin phone number',
                     contentPadding: EdgeInsets.only(
                       left: 25,
                     ),
@@ -170,13 +167,17 @@ class _SystemConfigState extends State<SystemConfig> {
                     ),
                     child: Align(
                       alignment: Alignment.center,
-                      child: Text(
-                        widget._isNew ? 'Finish' : 'Save',
-                        style: TextStyle(
-                          fontSize: _screenHeight * 0.025,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: (_isSending)
+                          ? CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            )
+                          : Text(
+                              widget._isNew ? 'Finish' : 'Save',
+                              style: TextStyle(
+                                fontSize: _screenHeight * 0.025,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                   onTap: () {
@@ -189,15 +190,18 @@ class _SystemConfigState extends State<SystemConfig> {
                         });
                         break;
                       } else {
-                        _sysCfg[_units[i].uadd] =
-                            _sensors[_selectedSensor[i]].uadd;
+                        _sysCfg[_units[i].uadd] = _sensors[_selectedSensor[i]].uadd;
                       }
                     }
-                    if (_isAllMaped) {
+                    if (true) {
+                      //_isAllMaped
                       setState(() {
                         _validationMode = AutovalidateMode.onUserInteraction;
                       });
                       if (_formKey.currentState.validate()) {
+                        setState(() {
+                          _isSending = true;
+                        });
                         widget._onNext(_sysCfg, _adminUsernameController.text);
                       }
                     }

@@ -2,9 +2,10 @@ import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
-import 'main_screen.dart';
 
+import 'main_screen.dart';
 import 'log_in/signin.dart';
+import 'register_network/register_network.dart';
 
 void main() {
   runApp(MyApp());
@@ -34,8 +35,16 @@ class MyApp extends StatelessWidget {
             if (snapshot.data == true) {
               try {
                 Map user = storage.getItem('user');
+                print(user);
                 if (user != null) {
-                  return MainScreen(user);
+                  if (user['role'] == 'setup')
+                    return RegisterNetwork(
+                      isNew: true,
+                      step: 0,
+                      user: user,
+                    );
+                  else
+                    return MainScreen(user);
                 } else {
                   return SignIn();
                 }

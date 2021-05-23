@@ -7,8 +7,11 @@ import '../log_in/signup.dart';
 import '../log_in/signin.dart';
 import '../register_network/register_network.dart';
 import '../register_network/register_users.dart';
+import '../communication.dart';
 
 class ProfileScreen extends StatefulWidget {
+  final Communication com;
+  ProfileScreen(this.com);
   @override
   _ProfileScreenState createState() => _ProfileScreenState();
 }
@@ -27,10 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-            top: 20,
-            left: _screenWidth * 0.05,
-            right: _screenWidth * 0.05,
-            bottom: _screenHeight * 0.1),
+            top: 20, left: _screenWidth * 0.05, right: _screenWidth * 0.05, bottom: _screenHeight * 0.1),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -65,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                   ),
                   Text(
-                    'Nojaan',
+                    widget.com.getUsername(),
                     style: TextStyle(
                       fontFamily: 'WorkSans',
                       fontSize: _screenWidth * 0.08,
@@ -73,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   Text(
-                    'Admin',
+                    widget.com.getUserRole(),
                     style: TextStyle(
                       fontFamily: 'WorkSans',
                       fontSize: _screenWidth * 0.05,
@@ -88,12 +88,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               height: _screenHeight * 0.01,
               color: AppTheme.mainBackgroud,
             ),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'Network ID',
-                onPressed: null,
-                icon: CupertinoIcons.antenna_radiowaves_left_right),
+            // profileItem(
+            //     height: _screenHeight,
+            //     width: _screenWidth,
+            //     title: 'Network ID',
+            //     onPressed: null,
+            //     icon: CupertinoIcons.antenna_radiowaves_left_right),
             profileItem(
                 height: _screenHeight,
                 width: _screenWidth,
@@ -170,12 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget profileItem(
-      {double height,
-      double width,
-      String title,
-      Function onPressed,
-      IconData icon}) {
+  Widget profileItem({double height, double width, String title, Function onPressed, IconData icon}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: height * 0.01),
       child: InkWell(

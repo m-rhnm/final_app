@@ -1,3 +1,4 @@
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,16 +13,18 @@ import '../device_info.dart';
 class RegisterNetwork extends StatefulWidget {
   final int _step;
   final bool _isNew;
-  RegisterNetwork({int step, bool isNew})
+  final Map _user;
+  RegisterNetwork({int step, bool isNew, Map user})
       : _step = step,
-        _isNew = isNew;
+        _isNew = isNew,
+        _user = user;
   @override
   _RegisterNetworkState createState() => _RegisterNetworkState();
 }
 
 class _RegisterNetworkState extends State<RegisterNetwork> {
   int _step = 0;
-
+  String _nuid;
   List<DeviceInfo> _devices = [];
 
   @override
@@ -57,6 +60,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
                 ? RegisterOrEdit(
                     onRegisterTap: onRegisterNewTap,
                     onNUIDEnter: onNUIDEnterTap,
+                    user: widget._user,
                   )
                 : (_step == 1)
                     ? WifiConnectionScreen(
@@ -86,7 +90,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     );
   }
 
-  void onRegisterNewTap() {
+  void onRegisterNewTap(String nuid) {
+    _nuid = nuid;
     setState(() {
       _step = 1;
     });
@@ -142,12 +147,17 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     }
   }
 
-  void sysConfNext(Map<int, int> cfg, String username) {
+  void sysConfNext(Map<int, int> cfg, String phone) async {
     print(cfg);
-    print(username);
-    setState(() {
-      _step = 4;
-    });
+    //print(username);
+    try {
+      await Communication(user: widget._user).sendAdminUser(phone);
+      setState(() {
+        _step = 0;
+      });
+    } catch (e) {
+      print(e);
+    }
   }
 
   void sysConfBack() {

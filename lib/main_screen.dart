@@ -20,11 +20,10 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   Communication communication;
   int _currentIndex;
-  Map user;
 
   @override
   void initState() {
-    communication = Communication(nuid: widget.user['data']['network'][0]['nuid']);
+    communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
     Future.delayed(Duration.zero).then((value) async {
       await communication.checkLocalConnection();
       setState(() {
@@ -60,7 +59,7 @@ class _MainScreenState extends State<MainScreen> {
                       ? SensorScreen(communication)
                       : (_currentIndex == 2)
                           ? UnitScreen(communication)
-                          : ProfileScreen(),
+                          : ProfileScreen(communication),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: BottomNavigation(

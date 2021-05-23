@@ -165,7 +165,7 @@ class _ControlKeysState extends State<ControlKeys> {
               bottom: _screenHeight * 0.11,
             ),
             child: OnOffButton(
-              isActive: widget._com.isLocal(),
+              isActive: true,
               value: _homeData.systemOn,
               onTap: turnOnOffTap,
             ),

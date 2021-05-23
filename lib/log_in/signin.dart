@@ -192,7 +192,16 @@ class _SignInState extends State<SignIn> {
                                     await storage.setItem('user', response);
                                     Navigator.pushReplacement(
                                       context,
-                                      MaterialPageRoute(builder: (context) => MainScreen(response)),
+                                      MaterialPageRoute(builder: (context) {
+                                        if (response['role'] == 'setup')
+                                          return RegisterNetwork(
+                                            user: response,
+                                            isNew: true,
+                                            step: 0,
+                                          );
+                                        else
+                                          return MainScreen(response);
+                                      }),
                                     );
                                   } catch (e) {
                                     print('error');

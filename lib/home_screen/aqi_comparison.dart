@@ -2,6 +2,7 @@ import 'package:final_app/home_screen/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:weather_icons/weather_icons.dart';
+import 'package:localstorage/localstorage.dart';
 
 import '../defines.dart';
 import 'aqi_indicator.dart';
@@ -18,14 +19,31 @@ class AqiComparison extends StatefulWidget {
 class _AqiComparisonState extends State<AqiComparison> {
   Defines _defines = Defines();
   Map city;
+  LocalStorage _lastState = LocalStorage('lastCityState.json');
   @override
   void initState() {
+    _lastState.ready.then((value) {
+      Map lastCity = _lastState.getItem('cityCondition');
+      if (lastCity != null) {
+        setState(() {
+          city = lastCity;
+        });
+      }
+    });
     widget._com.getCityCondition().then((value) {
       setState(() {
         city = value;
       });
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _lastState.ready.then((value) async {
+      await _lastState.setItem('cityCondition', city);
+    });
+    super.dispose();
   }
 
   @override
