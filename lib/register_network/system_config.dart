@@ -4,21 +4,21 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme.dart';
 import 'stepProgress.dart';
 import '../device_info.dart';
+import '../communication.dart';
 
 class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
   final List<DeviceInfo> _devices;
-  final bool _isNew;
-  SystemConfig({Function next, Function back, List<DeviceInfo> devices, bool isNew})
+  SystemConfig({Function next, Function back, List<DeviceInfo> devices})
       : _onNext = next,
         _onBack = back,
-        _devices = devices,
-        _isNew = isNew;
+        _devices = devices;
   @override
   _SystemConfigState createState() => _SystemConfigState();
 }
 
 class _SystemConfigState extends State<SystemConfig> {
+  Communication _com = Communication();
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
   final _adminUsernameController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -38,6 +38,7 @@ class _SystemConfigState extends State<SystemConfig> {
       }
     }
     _selectedSensor = List.generate(_units.length, (index) => null);
+    _com.checkLocalConnection();
     super.initState();
   }
 
@@ -70,12 +71,10 @@ class _SystemConfigState extends State<SystemConfig> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return (widget._isNew)
-                      ? StepProgress(
-                          constraints: consts,
-                          step: 4,
-                        )
-                      : Container();
+                  return StepProgress(
+                    constraints: consts,
+                    step: 4,
+                  );
                 },
               ),
             ),
@@ -101,9 +100,19 @@ class _SystemConfigState extends State<SystemConfig> {
                 ],
               ),
             ),
+            TextButton(
+              onPressed: () {},
+              child: Text(
+                'Change system parameter',
+                style: TextStyle(
+                  color: AppTheme.mainColor,
+                  fontSize: _screenHeight * 0.025,
+                ),
+              ),
+            ),
             Divider(
               color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.05,
+              height: _screenHeight * 0.02,
             ),
             Container(
               width: _screenWidth * 0.85,
@@ -140,15 +149,19 @@ class _SystemConfigState extends State<SystemConfig> {
             ),
             Divider(
               color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.06,
+              height: _screenHeight * 0.02,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: widget._onBack,
+                  onPressed: () {
+                    _com.resetFactory(false).then((value) {
+                      widget._onBack();
+                    });
+                  },
                   child: Text(
-                    widget._isNew ? 'Back' : 'Cancel',
+                    'Cancel',
                     style: TextStyle(
                       fontSize: _screenHeight * 0.02,
                       color: AppTheme.mainColor,
@@ -168,11 +181,15 @@ class _SystemConfigState extends State<SystemConfig> {
                     child: Align(
                       alignment: Alignment.center,
                       child: (_isSending)
-                          ? CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 33),
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                strokeWidth: 3.0,
+                              ),
                             )
                           : Text(
-                              widget._isNew ? 'Finish' : 'Save',
+                              'Finish',
                               style: TextStyle(
                                 fontSize: _screenHeight * 0.025,
                                 color: Colors.white,
@@ -193,8 +210,7 @@ class _SystemConfigState extends State<SystemConfig> {
                         _sysCfg[_units[i].uadd] = _sensors[_selectedSensor[i]].uadd;
                       }
                     }
-                    if (true) {
-                      //_isAllMaped
+                    if (_isAllMaped) {
                       setState(() {
                         _validationMode = AutovalidateMode.onUserInteraction;
                       });
@@ -202,7 +218,9 @@ class _SystemConfigState extends State<SystemConfig> {
                         setState(() {
                           _isSending = true;
                         });
-                        widget._onNext(_sysCfg, _adminUsernameController.text);
+                        _com
+                            .sensorMapping(_sysCfg)
+                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text));
                       }
                     }
                   },

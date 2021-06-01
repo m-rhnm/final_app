@@ -132,38 +132,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
                 },
                 icon: Icons.logout),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'Registered device',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RegisterNetwork(
-                        isNew: false,
-                        step: 3,
-                      ),
-                    ),
-                  );
-                },
-                icon: CupertinoIcons.add_circled_solid),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'System configuration',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RegisterNetwork(
-                        isNew: false,
-                        step: 4,
-                      ),
-                    ),
-                  );
-                },
-                icon: CupertinoIcons.settings),
           ],
         ),
       ),

@@ -20,19 +20,11 @@ class _SensorScreenState extends State<SensorScreen> {
   ChartScale _chartScale;
   int selectedSensor;
 
-  Map devices = {
-    '0': 'Livingroom',
-    '1': 'Bedroom',
-    '2': 'A main',
-    '3': 'Long',
-    '4': 'Kitchen',
-    '5': 'Palas',
-  };
   List<Sensor> sensors = [];
   @override
   void initState() {
     _chartScale = widget._com.isLocal() ? ChartScale.hourly : ChartScale.daily;
-    widget._com.getSensorsState(devices).then((value) {
+    widget._com.getSensorsState().then((value) {
       setState(() {
         sensors = value;
       });
@@ -51,7 +43,7 @@ class _SensorScreenState extends State<SensorScreen> {
       body: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
-          List<Sensor> res = await widget._com.getSensorsState(devices);
+          List<Sensor> res = await widget._com.getSensorsState();
           setState(() {
             sensors = res;
           });

@@ -21,11 +21,16 @@ class _SignInState extends State<SignIn> {
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
-  bool _showPassword = false, _isLoadig = false;
+  bool _showPassword = false, _isLoadig = false, _isTabletMode = false;
 
   Communication com;
-
-  bool _isTabletMode = false;
+  @override
+  void didUpdateWidget(covariant SignIn oldWidget) {
+    setState(() {
+      _isLoadig = false;
+    });
+    super.didUpdateWidget(oldWidget);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,21 +79,10 @@ class _SignInState extends State<SignIn> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      InkWell(
-                        child: SvgPicture.asset(
-                          'assets/images/nojaan.svg',
-                          height: _screenHeight * 0.2,
-                          color: AppTheme.mainColor,
-                        ),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => RegisterNetwork(
-                              isNew: true,
-                              step: 0,
-                            ),
-                          ),
-                        ),
+                      SvgPicture.asset(
+                        'assets/images/nojaan.svg',
+                        height: _screenHeight * 0.2,
+                        color: AppTheme.mainColor,
                       ),
                       Divider(
                         color: AppTheme.mainBackgroud,
@@ -179,40 +173,61 @@ class _SignInState extends State<SignIn> {
                             onTap: () async {
                               if (!_isLoadig) {
                                 setState(() {
-                                  _isLoadig = true;
                                   _validationMode = AutovalidateMode.onUserInteraction;
                                 });
                                 FocusScope.of(context).requestFocus(FocusNode());
                                 if (_formKey.currentState.validate()) {
                                   try {
+                                    setState(() {
+                                      _isLoadig = true;
+                                    });
                                     Map response = await Communication()
                                         .sendSignIn(_phoneNumberController.text, _passwordController.text, '123456789');
-                                    var storage = LocalStorage('userAuth.json');
-                                    await storage.ready;
-                                    await storage.setItem('user', response);
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(builder: (context) {
-                                        if (response['role'] == 'setup')
-                                          return RegisterNetwork(
-                                            user: response,
-                                            isNew: true,
-                                            step: 0,
-                                          );
-                                        else
-                                          return MainScreen(response);
-                                      }),
-                                    );
+
+                                    if (response['status'] == 200) {
+                                      var storage = LocalStorage('userAuth.json');
+                                      await storage.ready;
+                                      await storage.setItem('user', response);
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(builder: (context) {
+                                          if (response['role'] == 'setup')
+                                            return RegisterNetwork(
+                                              user: response,
+                                            );
+                                          else
+                                            return MainScreen(response);
+                                        }),
+                                      );
+                                    } else {
+                                      setState(() {
+                                        _isLoadig = false;
+                                      });
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          backgroundColor: Colors.red[700],
+                                          content: Text(
+                                            response['state'],
+                                            style: TextStyle(fontSize: _screenHeight * 0.02),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   } catch (e) {
-                                    print('error');
-                                    print(e);
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                      content: Container(
-                                        height: 18,
-                                        alignment: Alignment.center,
-                                        child: Text("Login failed!"),
+                                    setState(() {
+                                      _isLoadig = false;
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        backgroundColor: Colors.red[700],
+                                        content: Text(
+                                          e.toString(),
+                                          style: TextStyle(fontSize: _screenHeight * 0.02),
+                                          textAlign: TextAlign.center,
+                                        ),
                                       ),
-                                    ));
+                                    );
                                   }
                                 }
                               }

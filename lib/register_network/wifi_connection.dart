@@ -31,6 +31,12 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant WifiConnectionScreen oldWidget) {
+    scanWiFi();
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -103,25 +109,20 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
                       padding: EdgeInsets.all(_screenHeight * 0.015),
                       decoration: BoxDecoration(
                         border: Border(
-                          bottom:
-                              BorderSide(width: 1.0, color: Colors.grey[300]),
+                          bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.wifi,
-                            color: (_selectedSSID == index)
-                                ? AppTheme.mainColor
-                                : Colors.black,
+                            color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
                           ),
                           // Text('${ssidList[index].level} '),
                           Text(
                             '   ${ssidList[index].ssid}',
                             style: TextStyle(
-                              color: (_selectedSSID == index)
-                                  ? AppTheme.mainColor
-                                  : Colors.black,
+                              color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
                             ),
                           ),
                         ],
@@ -156,9 +157,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
                 key: _formKey,
                 child: TextFormField(
                   keyboardType: TextInputType.text,
-                  validator: (value) => value.length < 8
-                      ? 'WiFi password should contain more then 8 characters'
-                      : null,
+                  validator: (value) => value.length < 8 ? 'WiFi password should contain more then 8 characters' : null,
                   controller: _wifiPassController,
                   obscureText: !_showPassword,
                   cursorColor: Colors.grey,
@@ -176,17 +175,13 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
                       borderRadius: BorderRadius.circular(50.0),
                       gapPadding: 3,
                     ),
-                    errorStyle: TextStyle(
-                        fontSize:
-                            (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                    errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
                     labelText: 'Wi-Fi Password',
                     contentPadding: EdgeInsets.only(
                       left: 25,
                     ),
                     suffixIcon: IconButton(
-                        icon: _showPassword
-                            ? Icon(Icons.visibility_off)
-                            : Icon(Icons.visibility),
+                        icon: _showPassword ? Icon(Icons.visibility_off) : Icon(Icons.visibility),
                         onPressed: () {
                           setState(() {
                             _showPassword = !_showPassword;

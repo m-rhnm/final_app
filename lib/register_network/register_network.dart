@@ -11,13 +11,8 @@ import '../theme.dart';
 import '../device_info.dart';
 
 class RegisterNetwork extends StatefulWidget {
-  final int _step;
-  final bool _isNew;
   final Map _user;
-  RegisterNetwork({int step, bool isNew, Map user})
-      : _step = step,
-        _isNew = isNew,
-        _user = user;
+  RegisterNetwork({Map user}) : _user = user;
   @override
   _RegisterNetworkState createState() => _RegisterNetworkState();
 }
@@ -25,13 +20,11 @@ class RegisterNetwork extends StatefulWidget {
 class _RegisterNetworkState extends State<RegisterNetwork> {
   int _step = 0;
   String _nuid;
+  Map _selectedNetwork;
   List<DeviceInfo> _devices = [];
 
   @override
   void initState() {
-    if (!widget._isNew) {
-      _step = widget._step;
-    }
     super.initState();
   }
 
@@ -40,10 +33,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     return WillPopScope(
       onWillPop: () async {
-        if (_step != 0 && widget._isNew) {
-          setState(() {
-            _step--;
-          });
+        if (_step != 0) {
           return false;
         }
         return true;
@@ -71,18 +61,18 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
                         ? HubConnectScreen(
                             next: connectHubNext,
                             back: connectHubBack,
+                            selectedNetwork: _selectedNetwork,
+                            nuid: _nuid,
                           )
                         : (_step == 3)
                             ? AddDeviceScreen(
                                 next: addDeviceNext,
                                 back: addDeviceBack,
-                                isNew: widget._isNew,
                               )
                             : SystemConfig(
                                 next: sysConfNext,
                                 back: sysConfBack,
                                 devices: _devices,
-                                isNew: widget._isNew,
                               ),
           ),
         ),
@@ -105,7 +95,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void selectWifiNext(Map selectedNetwork) {
-    print(selectedNetwork);
+    _selectedNetwork = selectedNetwork;
     setState(() {
       _step = 2;
     });
@@ -117,8 +107,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     });
   }
 
-  void connectHubNext(selectedNetwork) {
-    print(selectedNetwork);
+  void connectHubNext() {
     setState(() {
       _step = 3;
     });
@@ -138,18 +127,12 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void addDeviceBack() {
-    if (widget._isNew) {
-      setState(() {
-        _step = 2;
-      });
-    } else {
-      Navigator.pop(context);
-    }
+    setState(() {
+      _step = 1;
+    });
   }
 
   void sysConfNext(Map<int, int> cfg, String phone) async {
-    print(cfg);
-    //print(username);
     try {
       await Communication(user: widget._user).sendAdminUser(phone);
       setState(() {
@@ -161,12 +144,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void sysConfBack() {
-    if (widget._isNew) {
-      setState(() {
-        _step = 3;
-      });
-    } else {
-      Navigator.pop(context);
-    }
+    setState(() {
+      _step = 1;
+    });
   }
 }

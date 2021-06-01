@@ -13,19 +13,10 @@ class UnitScreen extends StatefulWidget {
 }
 
 class _UnitScreenState extends State<UnitScreen> {
-  Map devices = {
-    '0': 'Livingroom',
-    '1': 'Bedroom',
-    '2': 'A main',
-    '3': 'CT Spawn',
-    '4': 'Kitchen',
-    '5': 'Palas',
-  };
-
   List<Unit> units = [];
   @override
   void initState() {
-    widget._com.getUnitsState(devices).then((value) {
+    widget._com.getUnitsState().then((value) {
       setState(() {
         units = value;
       });
@@ -43,7 +34,7 @@ class _UnitScreenState extends State<UnitScreen> {
       child: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
-          List<Unit> res = await widget._com.getUnitsState(devices);
+          List<Unit> res = await widget._com.getUnitsState();
 
           setState(() {
             units = res;
@@ -70,7 +61,7 @@ class _UnitScreenState extends State<UnitScreen> {
   }
 
   void shouldUpdate() {
-    widget._com.getUnitsState(devices).then((value) {
+    widget._com.getUnitsState().then((value) {
       setState(() {
         units = value;
       });

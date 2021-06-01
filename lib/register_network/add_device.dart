@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -9,23 +10,32 @@ import 'stepProgress.dart';
 
 class AddDeviceScreen extends StatefulWidget {
   final Function _onNext, _onBack;
-  final bool _isNew;
-  AddDeviceScreen({Function next, Function back, bool isNew})
+  AddDeviceScreen({Function next, Function back})
       : _onNext = next,
-        _onBack = back,
-        _isNew = isNew;
+        _onBack = back;
   @override
   _AddDeviceScreenState createState() => _AddDeviceScreenState();
 }
 
 class _AddDeviceScreenState extends State<AddDeviceScreen> {
-  List<DeviceInfo> _devices = [
-    DeviceInfo(type: DeviceType.unit, name: 'Bedroom', uadd: 1),
-    DeviceInfo(type: DeviceType.unit, name: 'Kitchen', uadd: 2),
-    DeviceInfo(type: DeviceType.sensor, name: 'Livingroom', uadd: 3),
-  ];
+  List<DeviceInfo> _devices = [];
 
   bool _waitForNewDevice = false;
+  Communication _com = Communication();
+
+  @override
+  void initState() {
+    _com.checkLocalConnection();
+    super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant AddDeviceScreen oldWidget) {
+    setState(() {
+      _waitForNewDevice = false;
+    });
+    super.didUpdateWidget(oldWidget);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +54,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             Text(
-              widget._isNew ? 'Add new device' : 'Registered Devices',
+              'Add new device',
               style: TextStyle(fontSize: _screenHeight * 0.035),
             ),
             Divider(
@@ -56,12 +66,10 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return (widget._isNew)
-                      ? StepProgress(
-                          constraints: consts,
-                          step: 3,
-                        )
-                      : Container();
+                  return StepProgress(
+                    constraints: consts,
+                    step: 3,
+                  );
                 },
               ),
             ),
@@ -72,7 +80,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
             Container(
               width: _screenWidth * 0.7,
               child: Text(
-                'Hold device button to enter bind mode and then press add device.',
+                'Press add device and then hold device button to enter bind mode.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: _screenHeight * 0.025,
@@ -86,24 +94,39 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
             InkWell(
               splashColor: Colors.white30,
               onTap: () {
-                if (!_waitForNewDevice) {
-                  setState(() {
-                    _waitForNewDevice = true;
-                  });
-                  Timer.periodic(
-                    Duration(seconds: 5),
-                    (timer) {
-                      DeviceInfo _newDevice = DeviceInfo(
-                        type: DeviceType.unit,
-                        uadd: 4,
-                      );
-                      newDeviceFound(_newDevice);
-                      timer.cancel();
-                      setState(() {
-                        _waitForNewDevice = false;
-                      });
-                    },
-                  );
+                if (_devices.length > 0) {
+                  if (!_waitForNewDevice && _com.isLocal()) {
+                    setState(() {
+                      _waitForNewDevice = true;
+                    });
+                    _com.addDevice().then((value) {
+                      if (value != null) {
+                        DeviceInfo _newDevice = DeviceInfo(
+                          type: (value['type'] == 'unit') ? DeviceType.unit : DeviceType.sensor,
+                          uadd: int.parse(value['UAdd']),
+                        );
+                        newDeviceFound(_newDevice);
+                      } else {
+                        setState(() {
+                          _waitForNewDevice = false;
+                        });
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: Colors.red[700],
+                            content: Text(
+                              'No device found!',
+                              style: TextStyle(fontSize: _screenHeight * 0.02),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        );
+                      }
+                    });
+                  } else if (!_com.isLocal()) {
+                    _com.checkLocalConnection();
+                  }
+                } else if (_devices.length == 0) {
+                  newDeviceFound(DeviceInfo(name: 'Unit1', uadd: 1, type: DeviceType.unit));
                 }
               },
               child: Ink(
@@ -121,8 +144,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                           width: _screenHeight * 0.03,
                           child: CircularProgressIndicator(
                             strokeWidth: 3.0,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
                       : Text(
@@ -172,16 +194,14 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       padding: EdgeInsets.all(_screenHeight * 0.015),
                       decoration: BoxDecoration(
                         border: Border(
-                          bottom:
-                              BorderSide(width: 1.0, color: Colors.grey[300]),
+                          bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
                         ),
                       ),
                       child: Row(
                         children: [
                           (_devices[index].type == DeviceType.unit)
                               ? SvgPicture.asset('assets/images/unit_icon.svg')
-                              : SvgPicture.asset(
-                                  'assets/images/sensor_icon.svg'),
+                              : SvgPicture.asset('assets/images/sensor_icon.svg'),
                           // Text('${ssidList[index].level} '),
                           Text(
                             '   ${_devices[index].name}',
@@ -190,10 +210,6 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                             child: VerticalDivider(
                               color: Colors.white,
                             ),
-                          ),
-                          InkWell(
-                            child: Ink(child: Icon(Icons.remove)),
-                            onTap: () => removeDevice(index),
                           ),
                         ],
                       ),
@@ -210,9 +226,13 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: widget._onBack,
+                  onPressed: () {
+                    _com.resetFactory(false).then((value) {
+                      widget._onBack();
+                    });
+                  },
                   child: Text(
-                    widget._isNew ? 'Back' : 'Cancel',
+                    'Cancel',
                     style: TextStyle(
                       fontSize: _screenHeight * 0.02,
                       color: AppTheme.mainColor,
@@ -232,7 +252,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                     child: Align(
                       alignment: Alignment.center,
                       child: Text(
-                        widget._isNew ? 'Next' : 'Save',
+                        'Next',
                         style: TextStyle(
                           fontSize: _screenHeight * 0.025,
                           color: Colors.white,
@@ -240,7 +260,11 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       ),
                     ),
                   ),
-                  onTap: () => widget._onNext(_devices),
+                  onTap: () {
+                    if (_devices.length > 1) {
+                      _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
+                    }
+                  },
                 ),
               ],
             ),
@@ -300,8 +324,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       height: _modalHeight * 0.05,
                       width: _modalWidth * 0.35,
                       decoration: BoxDecoration(
-                        border:
-                            Border.all(color: AppTheme.mainColor, width: 1.5),
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
                         borderRadius: BorderRadius.circular(50.0),
                       ),
                       child: Align(
@@ -354,12 +377,9 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
   }
 
   void newDeviceFound(DeviceInfo device) {
-    TextEditingController _nameController = TextEditingController(
-        text: (device.type == DeviceType.sensor)
-            ? 'Sensor${device.uadd}'
-            : 'Unit${device.uadd}');
-    TextEditingController _uaddController =
-        TextEditingController(text: device.uadd.toString());
+    TextEditingController _nameController =
+        TextEditingController(text: (device.type == DeviceType.sensor) ? 'Sensor${device.uadd}' : 'Unit${device.uadd}');
+    TextEditingController _uaddController = TextEditingController(text: device.uadd.toString());
 
     var _formKey = GlobalKey<FormState>();
     AutovalidateMode _validationMode = AutovalidateMode.disabled;
@@ -371,65 +391,96 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
           topRight: Radius.circular(30.0),
         ),
       ),
+      isDismissible: false,
       isScrollControlled: true,
+      enableDrag: false,
       context: context,
       builder: (BuildContext context) {
         double _modalHeight = MediaQuery.of(context).size.height;
         double _modalWidth = MediaQuery.of(context).size.width;
-        return GestureDetector(
-          onTap: () {
-            FocusScope.of(context).requestFocus(FocusNode());
-          },
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: _modalWidth * 0.15,
-              vertical: _modalHeight * 0.05,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                        fontSize: _modalHeight * 0.035,
-                        color: Colors.black,
-                        fontWeight: FontWeight.w300),
-                    children: <TextSpan>[
-                      TextSpan(text: 'New '),
-                      TextSpan(
-                        text: (device.type == DeviceType.sensor)
-                            ? 'Sensor'
-                            : 'Unit',
-                        style: TextStyle(color: AppTheme.mainColor),
-                      ),
-                      TextSpan(text: ' found'),
-                    ],
+        return Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: GestureDetector(
+            onTap: () {
+              FocusScope.of(context).requestFocus(FocusNode());
+            },
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: _modalWidth * 0.15,
+                vertical: _modalHeight * 0.05,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      style:
+                          TextStyle(fontSize: _modalHeight * 0.035, color: Colors.black, fontWeight: FontWeight.w300),
+                      children: <TextSpan>[
+                        TextSpan(text: 'New '),
+                        TextSpan(
+                          text: (device.type == DeviceType.sensor) ? 'Sensor' : 'Unit',
+                          style: TextStyle(color: AppTheme.mainColor),
+                        ),
+                        TextSpan(text: ' found'),
+                      ],
+                    ),
                   ),
-                ),
-                Divider(
-                  color: AppTheme.mainBackgroud,
-                  height: _modalHeight * 0.045,
-                ),
-                SvgPicture.asset(
-                  (device.type == DeviceType.sensor)
-                      ? 'assets/images/sensor_icon.svg'
-                      : 'assets/images/unit_icon.svg',
-                  height: _modalHeight * 0.12,
-                  color: AppTheme.mainColor,
-                ),
-                Divider(
-                  color: AppTheme.mainBackgroud,
-                  height: _modalHeight * 0.06,
-                ),
-                Form(
-                  key: _formKey,
-                  autovalidateMode: _validationMode,
-                  child: TextFormField(
+                  Divider(
+                    color: AppTheme.mainBackgroud,
+                    height: _modalHeight * 0.045,
+                  ),
+                  SvgPicture.asset(
+                    (device.type == DeviceType.sensor)
+                        ? 'assets/images/sensor_icon.svg'
+                        : 'assets/images/unit_icon.svg',
+                    height: _modalHeight * 0.12,
+                    color: AppTheme.mainColor,
+                  ),
+                  Divider(
+                    color: AppTheme.mainBackgroud,
+                    height: _modalHeight * 0.06,
+                  ),
+                  Form(
+                    key: _formKey,
+                    autovalidateMode: _validationMode,
+                    child: TextFormField(
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) => value.isEmpty ? 'Device name can\'t be empty' : null,
+                      controller: _nameController,
+                      cursorColor: Colors.grey,
+                      decoration: InputDecoration(
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20.0),
+                          borderSide: BorderSide(
+                            color: AppTheme.mainColor,
+                            width: 1.0,
+                          ),
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(50.0),
+                          gapPadding: 3,
+                        ),
+                        labelText: 'Device name',
+                        contentPadding: EdgeInsets.only(
+                          left: 25,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Divider(
+                    color: AppTheme.mainBackgroud,
+                    height: _modalHeight * 0.045,
+                  ),
+                  TextField(
+                    enabled: false,
                     keyboardType: TextInputType.emailAddress,
-                    validator: (value) =>
-                        value.isEmpty ? 'Device name can\'t be empty' : null,
-                    controller: _nameController,
+                    controller: _uaddController,
                     cursorColor: Colors.grey,
+                    style: TextStyle(color: Colors.grey),
                     decoration: InputDecoration(
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20.0),
@@ -438,103 +489,61 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                           width: 1.0,
                         ),
                       ),
-                      filled: true,
-                      fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(50.0),
                         gapPadding: 3,
                       ),
-                      labelText: 'Device name',
+                      labelText: 'UADD',
                       contentPadding: EdgeInsets.only(
                         left: 25,
                       ),
                     ),
                   ),
-                ),
-                Divider(
-                  color: AppTheme.mainBackgroud,
-                  height: _modalHeight * 0.045,
-                ),
-                TextField(
-                  enabled: false,
-                  keyboardType: TextInputType.emailAddress,
-                  controller: _uaddController,
-                  cursorColor: Colors.grey,
-                  style: TextStyle(color: Colors.grey),
-                  decoration: InputDecoration(
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color: AppTheme.mainColor,
-                        width: 1.0,
-                      ),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(50.0),
-                      gapPadding: 3,
-                    ),
-                    labelText: 'UADD',
-                    contentPadding: EdgeInsets.only(
-                      left: 25,
-                    ),
+                  Divider(
+                    color: AppTheme.mainBackgroud,
+                    height: _modalHeight * 0.045,
                   ),
-                ),
-                Divider(
-                  color: AppTheme.mainBackgroud,
-                  height: _modalHeight * 0.045,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: _modalHeight * 0.02,
-                          color: AppTheme.mainColor,
-                        ),
-                      ),
-                    ),
-                    VerticalDivider(color: AppTheme.mainBackgroud),
-                    InkWell(
-                      splashColor: Colors.white.withOpacity(0.3),
-                      child: Ink(
-                        height: _modalHeight * 0.05,
-                        width: _modalWidth * 0.25,
-                        decoration: BoxDecoration(
-                          color: AppTheme.mainColor,
-                          borderRadius: BorderRadius.circular(50.0),
-                        ),
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Save',
-                            style: TextStyle(
-                              fontSize: _modalHeight * 0.025,
-                              color: Colors.white,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      InkWell(
+                        splashColor: Colors.white.withOpacity(0.3),
+                        child: Ink(
+                          height: _modalHeight * 0.05,
+                          width: _modalWidth * 0.25,
+                          decoration: BoxDecoration(
+                            color: AppTheme.mainColor,
+                            borderRadius: BorderRadius.circular(50.0),
+                          ),
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Save',
+                              style: TextStyle(
+                                fontSize: _modalHeight * 0.025,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      onTap: () {
-                        setState(() {
-                          _validationMode = AutovalidateMode.onUserInteraction;
-                        });
-                        if (_formKey.currentState.validate()) {
-                          device.name = _nameController.text;
+                        onTap: () {
                           setState(() {
-                            _devices.add(device);
+                            _validationMode = AutovalidateMode.onUserInteraction;
                           });
-                          Navigator.pop(context);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ],
+                          if (_formKey.currentState.validate()) {
+                            device.name = _nameController.text;
+                            setState(() {
+                              _devices.add(device);
+                              _waitForNewDevice = false;
+                            });
+                            Navigator.pop(context);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

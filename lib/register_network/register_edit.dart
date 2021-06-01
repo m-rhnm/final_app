@@ -39,8 +39,25 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
                   setState(() {
                     _getNUID = true;
                   });
-                  String res = await Communication(user: widget._user).getNetworkID();
-                  if (res != null) widget._onRegisterTap(res);
+                  Map res = await Communication(user: widget._user).getNetworkID();
+                  if (res != null && res['status'] == 200) {
+                    String nuid = res['data']['network']['nuid'];
+                    widget._onRegisterTap(nuid);
+                  } else {
+                    setState(() {
+                      _getNUID = false;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: Colors.red,
+                        content: Text(
+                          res['state'],
+                          style: TextStyle(fontSize: _screenHeight * 0.02),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
+                  }
                 },
                 child: Text(
                   'Register New Network.',

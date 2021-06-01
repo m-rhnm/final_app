@@ -13,8 +13,8 @@ class Communication {
   bool _isLocal;
   bool _ready;
 
-  static const server_url = '192.168.1.18';
-  static const server_uri = '/icare/public/api/v1';
+  static const server_url = 'icare.raiwan.ir';
+  static const server_uri = '/api/v1';
 
   Communication({String nuid, String url, Map user}) {
     _nuid = nuid;
@@ -30,7 +30,7 @@ class Communication {
 
     discoveryCallbacks = DiscoveryCallbacks(
       onResolved: (info) {
-        if (info.name.contains('Raiwan-Nojan123')) {
+        if (info.name.contains('Raiwan-Nojan')) {
           //Raiwan-Nojan
           _url = info.address;
           _isLocal = true;
@@ -87,7 +87,7 @@ class Communication {
     return null;
   }
 
-  Future<List<Unit>> getUnitsState(Map names) async {
+  Future<List<Unit>> getUnitsState() async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
@@ -99,12 +99,12 @@ class Communication {
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: names[responseBody[key]['UAdd']]);
+        Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: key);
         unit.setUnitStatus(
           mode: int.parse(responseBody[key]['Md']),
           fanSpeed: int.parse(responseBody[key]['FS']),
-          filter1: int.parse(responseBody[key]['Fil1']),
-          filter2: int.parse(responseBody[key]['Fil2']),
+          // filter1: int.parse(responseBody[key]['Fil1']),
+          // filter2: int.parse(responseBody[key]['Fil2']),
           sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
           boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
           uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
@@ -141,7 +141,7 @@ class Communication {
     return -1;
   }
 
-  Future<List<Sensor>> getSensorsState(Map names) async {
+  Future<List<Sensor>> getSensorsState() async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
@@ -153,7 +153,7 @@ class Communication {
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: names[responseBody[key]['UAdd']]);
+        Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: key);
         sensor.setSensorValues(
           aq: int.parse(responseBody[key]['VOC']),
           aqi: int.parse(responseBody[key]['AQI']),
@@ -264,6 +264,20 @@ class Communication {
     return null;
   }
 
+  Future<bool> registerSetSSID(String ssid, String pass, String nuid) async {
+    try {
+      Uri url = Uri.http('192.168.4.1', '/registration-process');
+      var response = await http.post(url,
+          body: jsonEncode({'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': server_url + server_uri}));
+      if (response.statusCode == 200) {
+        return true;
+      }
+    } catch (e) {
+      throw (e);
+    }
+    return false;
+  }
+
   Future<Map> sendSignUp(String username, String password, String phoneNumber) async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/signup',
@@ -285,11 +299,13 @@ class Communication {
   Future<Map> sendSignIn(String phoneNumber, String password, String fcmToken) async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/login');
+      print(url);
       var response = await http.post(url,
           headers: {'Accept': 'application/json'},
           body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
+        print(res);
         return res;
       }
     } catch (error) {
@@ -298,7 +314,7 @@ class Communication {
     return null;
   }
 
-  Future<String> getNetworkID() async {
+  Future<Map> getNetworkID() async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/network/create');
       print(url);
@@ -306,11 +322,10 @@ class Communication {
         'Accept': 'application/json',
         'Authorization': 'Bearer ' + _user['token'],
       });
-      print(response.statusCode);
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
         print(res);
-        return res['data']['network']['nuid'];
+        return res;
       }
     } catch (error) {
       // throw (error);
@@ -343,5 +358,63 @@ class Communication {
       throw (error);
     }
     return null;
+  }
+
+  Future<Map> addDevice() async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+    };
+    try {
+      Map responseBody = await getData('add-device', requestBody);
+      if (responseBody['addDeviceStatus'] == 'Device Not Found!') return null;
+      return responseBody;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<void> resetFactory(bool checkLifeSpan) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {'ts': now, 'LS': checkLifeSpan ? 1 : 0};
+    try {
+      Map responseBody = await getData('reset-factory', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      throw (e);
+    }
+  }
+
+  Future<void> setDevicesName(List<DeviceInfo> devices) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+    };
+    for (int i = 0; i < devices.length; i++) {
+      requestBody['UAdd${devices[i].uadd}'] = devices[i].name;
+    }
+    try {
+      Map responseBody = await getData('set-device-name', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      throw (e);
+    }
+  }
+
+  Future<void> sensorMapping(Map<int, int> mapping) async {
+    Map requestBody = {};
+    for (int i = 0; i < mapping.length; i++) {
+      int key = mapping.keys.elementAt(i);
+      requestBody['Unit$key'] = 'Sensor${mapping[key]}';
+    }
+    try {
+      Map responseBody = await getData('sensor-mapping', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      throw (e);
+    }
   }
 }
