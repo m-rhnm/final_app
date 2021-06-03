@@ -26,9 +26,11 @@ class _MainScreenState extends State<MainScreen> {
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
     Future.delayed(Duration.zero).then((value) async {
       await communication.checkLocalConnection();
-      setState(() {
-        communication.setReady();
-      });
+      if (mounted) {
+        setState(() {
+          communication.setReady();
+        });
+      }
     });
 
     _currentIndex = 0;

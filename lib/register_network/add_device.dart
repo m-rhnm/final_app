@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,9 +8,11 @@ import 'stepProgress.dart';
 
 class AddDeviceScreen extends StatefulWidget {
   final Function _onNext, _onBack;
-  AddDeviceScreen({Function next, Function back})
+  final String _nuid;
+  AddDeviceScreen({Function next, Function back, String nuid})
       : _onNext = next,
-        _onBack = back;
+        _onBack = back,
+        _nuid = nuid;
   @override
   _AddDeviceScreenState createState() => _AddDeviceScreenState();
 }
@@ -21,10 +21,11 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
   List<DeviceInfo> _devices = [];
 
   bool _waitForNewDevice = false;
-  Communication _com = Communication();
+  Communication _com;
 
   @override
   void initState() {
+    _com = Communication(nuid: widget._nuid);
     _com.checkLocalConnection();
     super.initState();
   }

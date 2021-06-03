@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:localstorage/localstorage.dart';
 
 import 'sensor_selector.dart';
 import '../theme.dart';
@@ -20,9 +21,20 @@ class _SensorScreenState extends State<SensorScreen> {
   ChartScale _chartScale;
   int selectedSensor;
 
+  LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
   @override
   void initState() {
+    _lastState.ready.then((value) {
+      List<Map> lastSensorsState = _lastState.getItem('sensorScreen');
+      print(lastSensorsState);
+      if (lastSensorsState != null) {
+        for (int i = 0; i < lastSensorsState.length; i++) sensors.add(Sensor().fromMap(lastSensorsState[i]));
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    });
     _chartScale = widget._com.isLocal() ? ChartScale.hourly : ChartScale.daily;
     widget._com.getSensorsState().then((value) {
       setState(() {
@@ -31,6 +43,16 @@ class _SensorScreenState extends State<SensorScreen> {
     });
     selectedSensor = 0;
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    List<Map> last = [];
+    for (int i = 0; i < sensors.length; i++) last.add(sensors[i].toMap());
+    _lastState.ready.then((value) async {
+      await _lastState.setItem('sensorScreen', last);
+    });
+    super.dispose();
   }
 
   @override

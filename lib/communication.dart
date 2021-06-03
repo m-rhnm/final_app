@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
@@ -29,11 +30,16 @@ class Communication {
     DiscoveryCallbacks discoveryCallbacks;
 
     discoveryCallbacks = DiscoveryCallbacks(
-      onResolved: (info) {
+      onResolved: (info) async {
         if (info.name.contains('Raiwan-Nojan')) {
           //Raiwan-Nojan
           _url = info.address;
           _isLocal = true;
+          getData('check-nuid', {'nuid': _nuid}).then((value) {
+            if (value['status'] != 'true' || value == null) {
+              _isLocal = false;
+            }
+          });
         }
       },
     );
@@ -54,6 +60,14 @@ class Communication {
     return _user['data']['user']['username'];
   }
 
+  String getUserPhone() {
+    return _user['data']['user']['phone'];
+  }
+
+  Map getUser() {
+    return _user;
+  }
+
   bool isLocal() {
     return _isLocal;
   }
@@ -70,7 +84,7 @@ class Communication {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http('$_url', (!_isLocal) ? server_uri + '/$uri' : '/$uri');
+      Uri url = Uri.http((!_isLocal) ? server_url : '$_url', (!_isLocal) ? server_uri + '/$uri' : '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
@@ -82,7 +96,14 @@ class Communication {
         return decode;
       }
     } catch (error) {
-      throw (error);
+      if (error is SocketException) {
+        if (_isLocal)
+          _isLocal = false;
+        else {
+          throw ('No internet connection');
+        }
+      }
+      print(error);
     }
     return null;
   }
@@ -91,7 +112,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
-      'NUID': _nuid,
+      'nuid': _nuid,
     };
     List<Unit> units = [];
     try {
@@ -99,17 +120,19 @@ class Communication {
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: key);
-        unit.setUnitStatus(
-          mode: int.parse(responseBody[key]['Md']),
-          fanSpeed: int.parse(responseBody[key]['FS']),
-          // filter1: int.parse(responseBody[key]['Fil1']),
-          // filter2: int.parse(responseBody[key]['Fil2']),
-          sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
-          boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
-          uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
-        );
-        units.add(unit);
+        if (key != 'nuid') {
+          Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: key);
+          unit.setUnitStatus(
+            mode: int.parse(responseBody[key]['Md']),
+            fanSpeed: int.parse(responseBody[key]['FS']),
+            // filter1: int.parse(responseBody[key]['Fil1']),
+            // filter2: int.parse(responseBody[key]['Fil2']),
+            sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
+            boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
+            uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
+          );
+          units.add(unit);
+        }
       }
       return units;
     } catch (e) {
@@ -122,6 +145,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map _requestBody = {
       'ts': now,
+      'nuid': _nuid,
       'UAdd': unit.getUnitID(),
       'Md': unit.mode,
       if (unit.sleep == Duration.zero && unit.boost == Duration.zero && unit.mode == 2) 'FS': unit.fanSpeed,
@@ -145,7 +169,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
-      'NUID': _nuid,
+      'nuid': _nuid,
     };
     List<Sensor> sensors = [];
     try {
@@ -153,19 +177,21 @@ class Communication {
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: key);
-        sensor.setSensorValues(
-          aq: int.parse(responseBody[key]['VOC']),
-          aqi: int.parse(responseBody[key]['AQI']),
-          co2: int.parse(responseBody[key]['Co2']),
-          hum: int.parse(responseBody[key]['Hum']),
-          pm10: int.parse(responseBody[key]['Pm10']),
-          pm1: int.parse(responseBody[key]['Pm1']),
-          pm25: int.parse(responseBody[key]['Pm2.5']),
-          temp: int.parse(responseBody[key]['Temp']),
-          mainPollutant: responseBody[key]['AQIRef'],
-        );
-        sensors.add(sensor);
+        if (key != 'nuid') {
+          Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: key);
+          sensor.setSensorValues(
+            aq: int.parse(responseBody[key]['VOC']),
+            aqi: int.parse(responseBody[key]['AQI']),
+            co2: int.parse(responseBody[key]['Co2']),
+            hum: int.parse(responseBody[key]['Hum']),
+            pm10: int.parse(responseBody[key]['Pm10']),
+            pm1: int.parse(responseBody[key]['Pm1']),
+            pm25: int.parse(responseBody[key]['Pm2.5']),
+            temp: int.parse(responseBody[key]['Temp']),
+            mainPollutant: responseBody[key]['AQIRef'],
+          );
+          sensors.add(sensor);
+        }
       }
       return sensors;
     } catch (e) {
@@ -178,7 +204,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
-      'NUID': _nuid,
+      'nuid': _nuid,
     };
     try {
       Map responseBody = await getData('get-home-page-data', requestBody);
@@ -211,7 +237,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
-      'NUID': _nuid,
+      'nuid': _nuid,
       if (_isLocal) 'UAdd': 0,
       if (tag.contains('onOff') && _isLocal) 'Md': data.systemOn ? 1 : 0,
       if (tag.contains('onOff') && !_isLocal) 'state': data.systemOn ? 1 : 0,
@@ -232,7 +258,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
-      'NUID': _nuid,
+      'nuid': _nuid,
       type: (start == Duration.zero && stop == Duration.zero) ? 0 : 1,
       if (type == 'SLC') 'SStart': start.inSeconds,
       if (type == 'SLC') 'SStop': stop.inSeconds,
@@ -265,10 +291,11 @@ class Communication {
   }
 
   Future<bool> registerSetSSID(String ssid, String pass, String nuid) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     try {
       Uri url = Uri.http('192.168.4.1', '/registration-process');
       var response = await http.post(url,
-          body: jsonEncode({'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': server_url + server_uri}));
+          body: jsonEncode({'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': server_url + server_uri}));
       if (response.statusCode == 200) {
         return true;
       }
@@ -364,6 +391,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
+      'nuid': _nuid,
     };
     try {
       Map responseBody = await getData('add-device', requestBody);
@@ -376,7 +404,7 @@ class Communication {
 
   Future<void> resetFactory(bool checkLifeSpan) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
-    Map requestBody = {'ts': now, 'LS': checkLifeSpan ? 1 : 0};
+    Map requestBody = {'ts': now, 'nuid': _nuid, 'LS': checkLifeSpan ? 1 : 0};
     try {
       Map responseBody = await getData('reset-factory', requestBody);
       print(responseBody);
@@ -390,6 +418,7 @@ class Communication {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {
       'ts': now,
+      'nuid': _nuid,
     };
     for (int i = 0; i < devices.length; i++) {
       requestBody['UAdd${devices[i].uadd}'] = devices[i].name;
@@ -404,7 +433,11 @@ class Communication {
   }
 
   Future<void> sensorMapping(Map<int, int> mapping) async {
-    Map requestBody = {};
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'nuid': _nuid,
+    };
     for (int i = 0; i < mapping.length; i++) {
       int key = mapping.keys.elementAt(i);
       requestBody['Unit$key'] = 'Sensor${mapping[key]}';
@@ -416,5 +449,55 @@ class Communication {
     } catch (e) {
       throw (e);
     }
+  }
+
+  Future<Map> getRegisteredUser() async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/network/get');
+      print(url);
+      var response = await http.post(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ' + _user['token'],
+        },
+      );
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+        print(res);
+        return res;
+      }
+    } catch (e) {
+      print(e);
+      return null;
+    }
+    return null;
+  }
+
+  Future<bool> manageRegisteredUser(String phone, String type) async {
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/network/manage-users');
+      print(url);
+      var response = await http.post(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ' + _user['token'],
+        },
+        body: {
+          'phone': phone,
+          'type': type,
+        },
+      );
+      if (response.statusCode == 200) {
+        Map res = jsonDecode(response.body);
+        print(res);
+        return true;
+      }
+    } catch (e) {
+      print(e);
+      return false;
+    }
+    return false;
   }
 }

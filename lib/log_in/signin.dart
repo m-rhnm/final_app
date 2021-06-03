@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../defines.dart';
 import '../communication.dart';
 import '../main_screen.dart';
+import '../no_network.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -185,9 +186,11 @@ class _SignInState extends State<SignIn> {
                                         .sendSignIn(_phoneNumberController.text, _passwordController.text, '123456789');
 
                                     if (response['status'] == 200) {
-                                      var storage = LocalStorage('userAuth.json');
-                                      await storage.ready;
-                                      await storage.setItem('user', response);
+                                      if (response['data']['network']['nuid'] != '') {
+                                        var storage = LocalStorage('userAuth.json');
+                                        await storage.ready;
+                                        await storage.setItem('user', response);
+                                      }
                                       Navigator.pushReplacement(
                                         context,
                                         MaterialPageRoute(builder: (context) {
@@ -195,8 +198,12 @@ class _SignInState extends State<SignIn> {
                                             return RegisterNetwork(
                                               user: response,
                                             );
-                                          else
-                                            return MainScreen(response);
+                                          else {
+                                            if (response['data']['network']['nuid'] != '')
+                                              return MainScreen(response);
+                                            else
+                                              return NoNetwork();
+                                          }
                                         }),
                                       );
                                     } else {

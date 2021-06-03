@@ -1,11 +1,11 @@
+import 'package:final_app/register_network/register_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:multi_image_picker/multi_image_picker.dart';
+import 'package:localstorage/localstorage.dart';
 
 import '../theme.dart';
 import '../log_in/signup.dart';
 import '../log_in/signin.dart';
-import '../register_network/register_network.dart';
 import '../register_network/register_users.dart';
 import '../communication.dart';
 
@@ -17,8 +17,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  List<Asset> _images = <Asset>[];
-
   @override
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
@@ -27,13 +25,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: EdgeInsets.only(
         top: _notificationHeight,
+        left: _screenWidth * 0.05,
+        right: _screenWidth * 0.05,
       ),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(
-            top: 20, left: _screenWidth * 0.05, right: _screenWidth * 0.05, bottom: _screenHeight * 0.1),
+      child: Container(
+        height: _screenHeight - _notificationHeight,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             InkWell(
               onTap: () {
@@ -42,34 +41,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   MaterialPageRoute(
                     builder: (context) => SignUp(
                       isNew: false,
+                      communication: widget.com,
                     ),
                   ),
                 );
               },
               child: Column(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.white,
-                    radius: _screenWidth * 0.16,
-                    child: (_images.length > 0)
-                        ? ClipOval(
-                            child: AssetThumb(
-                                asset: _images[0],
-                                width: (_screenWidth * 0.37).toInt(),
-                                height: (_screenWidth * 0.37).toInt()),
-                          )
-                        : Icon(
-                            CupertinoIcons.person_alt,
-                            color: AppTheme.deactive,
-                            size: _screenWidth * 0.25,
-                          ),
-                  ),
                   Text(
                     widget.com.getUsername(),
                     style: TextStyle(
                       fontFamily: 'WorkSans',
-                      fontSize: _screenWidth * 0.08,
-                      fontWeight: FontWeight.w500,
+                      fontSize: _screenWidth * 0.15,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   Text(
@@ -84,54 +68,83 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-            Divider(
-              height: _screenHeight * 0.01,
-              color: AppTheme.mainBackgroud,
-            ),
+            // Divider(
+            //   height: _screenHeight * 0.01,
+            //   color: AppTheme.mainBackgroud,
+            // ),
             // profileItem(
             //     height: _screenHeight,
             //     width: _screenWidth,
             //     title: 'Network ID',
             //     onPressed: null,
             //     icon: CupertinoIcons.antenna_radiowaves_left_right),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'Registered User',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RegisredUsers(),
-                    ),
-                  );
-                },
-                icon: CupertinoIcons.person_alt),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'About us',
-                onPressed: null,
-                icon: CupertinoIcons.info),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'Contact us',
-                onPressed: null,
-                icon: CupertinoIcons.phone_fill),
-            profileItem(
-                height: _screenHeight,
-                width: _screenWidth,
-                title: 'Log out',
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SignIn(),
-                    ),
-                  );
-                },
-                icon: Icons.logout),
+            Column(
+              children: [
+                profileItem(
+                    height: _screenHeight,
+                    width: _screenWidth,
+                    title: 'Registered User',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisredUsers(
+                            communication: widget.com,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: CupertinoIcons.person_alt),
+                profileItem(
+                    height: _screenHeight,
+                    width: _screenWidth,
+                    title: 'About us',
+                    onPressed: null,
+                    icon: CupertinoIcons.info),
+                profileItem(
+                    height: _screenHeight,
+                    width: _screenWidth,
+                    title: 'Contact us',
+                    onPressed: null,
+                    icon: CupertinoIcons.phone_fill),
+                profileItem(
+                    height: _screenHeight,
+                    width: _screenWidth,
+                    title: 'Log out',
+                    onPressed: () {
+                      LocalStorage storage = LocalStorage('userAuth.json');
+                      storage.ready.then((value) {
+                        storage.setItem('user', null).then((value) => Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => SignIn(),
+                              ),
+                            ));
+                      });
+                    },
+                    icon: Icons.logout),
+                if (widget.com.getUserRole() == 'setup')
+                  profileItem(
+                      height: _screenHeight,
+                      width: _screenWidth,
+                      title: 'Reset factory',
+                      onPressed: () {
+                        widget.com.resetFactory(true).then((value) => Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => RegisterNetwork(
+                                  user: widget.com.getUser(),
+                                ),
+                              ),
+                            ));
+                      },
+                      icon: Icons.settings_backup_restore),
+                Divider(
+                  height: _screenHeight * 0.1,
+                  color: AppTheme.mainBackgroud,
+                ),
+              ],
+            ),
           ],
         ),
       ),

@@ -7,8 +7,7 @@ class ChartScaleKey extends StatelessWidget {
   final bool _value;
   final Function() _onTap;
 
-  ChartScaleKey(
-      {String title, @required bool value, @required Function() onTap})
+  ChartScaleKey({String title, @required bool value, @required Function() onTap})
       : _title = title,
         _value = value,
         _onTap = onTap;

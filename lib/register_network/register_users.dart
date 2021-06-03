@@ -1,21 +1,29 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'dart:async';
 
 import '../theme.dart';
+import '../communication.dart';
 
 class RegisredUsers extends StatefulWidget {
+  final Communication com;
+  RegisredUsers({Communication communication}) : com = communication;
   @override
   _RegisredUsersState createState() => _RegisredUsersState();
 }
 
 class _RegisredUsersState extends State<RegisredUsers> {
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
-  final _userEmailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _waitForAddUser = false;
+  bool _waitForAddUser = true;
 
-  List<String> _users = ['Mohsen', 'Milad', 'Farahi'];
+  List<dynamic> _users = [];
+
+  @override
+  void initState() {
+    getRegisteredUser();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +62,9 @@ class _RegisredUsersState extends State<RegisredUsers> {
                     autovalidateMode: _validationMode,
                     key: _formKey,
                     child: TextFormField(
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) =>
-                          value.isEmpty ? 'Email can\'t be empty' : null,
-                      controller: _userEmailController,
+                      keyboardType: TextInputType.phone,
+                      validator: (value) => value.isEmpty ? 'Phone number can\'t be empty' : null,
+                      controller: _phoneController,
                       cursorColor: Colors.grey,
                       decoration: InputDecoration(
                         enabledBorder: OutlineInputBorder(
@@ -73,10 +80,8 @@ class _RegisredUsersState extends State<RegisredUsers> {
                           borderRadius: BorderRadius.circular(50.0),
                           gapPadding: 3,
                         ),
-                        errorStyle: TextStyle(
-                            fontSize:
-                                (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
-                        labelText: 'Email',
+                        errorStyle: TextStyle(fontSize: (_screenHeight / _screenWidth > 1.8) ? 10 : 0),
+                        labelText: 'Phone number',
                         contentPadding: EdgeInsets.only(
                           left: 25,
                         ),
@@ -100,16 +105,25 @@ class _RegisredUsersState extends State<RegisredUsers> {
                         setState(() {
                           _waitForAddUser = true;
                         });
-                        Timer.periodic(
-                          Duration(seconds: 5),
-                          (timer) {
+                        widget.com.manageRegisteredUser(_phoneController.text, 'attach').then((value) {
+                          if (value) {
+                            getRegisteredUser();
+                          } else {
                             setState(() {
                               _waitForAddUser = false;
-                              _users.add(_userEmailController.text);
                             });
-                            timer.cancel();
-                          },
-                        );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: Colors.red[700],
+                                content: Text(
+                                  'Add user failed!',
+                                  style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.02),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            );
+                          }
+                        });
                       }
                     }
                   },
@@ -128,8 +142,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                               width: _screenHeight * 0.03,
                               child: CircularProgressIndicator(
                                 strokeWidth: 3.0,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : Text(
@@ -179,8 +192,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                           padding: EdgeInsets.all(_screenHeight * 0.015),
                           decoration: BoxDecoration(
                             border: Border(
-                              bottom: BorderSide(
-                                  width: 1.0, color: Colors.grey[300]),
+                              bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
                             ),
                           ),
                           child: Row(
@@ -188,17 +200,22 @@ class _RegisredUsersState extends State<RegisredUsers> {
                               Icon(CupertinoIcons.person),
                               // Text('${ssidList[index].level} '),
                               Text(
-                                '   ${_users[index]}',
+                                '   ${_users[index]['username']}',
+                              ),
+                              Text(
+                                '  ${_users[index]['phone']}',
+                                style: TextStyle(color: Colors.grey),
                               ),
                               Expanded(
                                 child: VerticalDivider(
                                   color: Colors.white,
                                 ),
                               ),
-                              InkWell(
-                                child: Ink(child: Icon(Icons.remove)),
-                                onTap: () => removeUser(index),
-                              ),
+                              if (_users[index]['is_locked'] == 0)
+                                InkWell(
+                                  child: Ink(child: Icon(Icons.remove)),
+                                  onTap: () => removeUser(index),
+                                ),
                             ],
                           ),
                         );
@@ -213,22 +230,22 @@ class _RegisredUsersState extends State<RegisredUsers> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: _screenHeight * 0.02,
-                          color: AppTheme.mainColor,
-                        ),
-                      ),
-                    ),
-                    VerticalDivider(color: AppTheme.mainBackgroud),
+                    // TextButton(
+                    //   onPressed: () => Navigator.pop(context),
+                    //   child: Text(
+                    //     'Cancel',
+                    //     style: TextStyle(
+                    //       fontSize: _screenHeight * 0.02,
+                    //       color: AppTheme.mainColor,
+                    //     ),
+                    //   ),
+                    // ),
+                    // VerticalDivider(color: AppTheme.mainBackgroud),
                     InkWell(
                       splashColor: Colors.white.withOpacity(0.3),
                       child: Ink(
                         height: _screenHeight * 0.05,
-                        width: _screenWidth * 0.25,
+                        width: _screenWidth * 0.35,
                         decoration: BoxDecoration(
                           color: AppTheme.mainColor,
                           borderRadius: BorderRadius.circular(50.0),
@@ -236,7 +253,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                         child: Align(
                           alignment: Alignment.center,
                           child: Text(
-                            'Save',
+                            'OK',
                             style: TextStyle(
                               fontSize: _screenHeight * 0.025,
                               color: Colors.white,
@@ -286,7 +303,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                   children: <TextSpan>[
                     TextSpan(text: 'Are you sure you want to delete\n'),
                     TextSpan(
-                      text: _users[index],
+                      text: _users[index]['username'],
                       style: TextStyle(color: AppTheme.mainColor),
                     ),
                     TextSpan(text: '?'),
@@ -306,8 +323,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                       height: _modalHeight * 0.05,
                       width: _modalWidth * 0.35,
                       decoration: BoxDecoration(
-                        border:
-                            Border.all(color: AppTheme.mainColor, width: 1.5),
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
                         borderRadius: BorderRadius.circular(50.0),
                       ),
                       child: Align(
@@ -344,9 +360,25 @@ class _RegisredUsersState extends State<RegisredUsers> {
                       ),
                     ),
                     onTap: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        _users.removeAt(index);
+                      widget.com.manageRegisteredUser(_users[index]['phone'], 'detach').then((value) {
+                        if (value) {
+                          getRegisteredUser();
+                          Navigator.pop(context);
+                        } else {
+                          setState(() {
+                            _waitForAddUser = false;
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.red[700],
+                              content: Text(
+                                'Remove user failed!',
+                                style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.02),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        }
                       });
                     },
                   ),
@@ -357,5 +389,40 @@ class _RegisredUsersState extends State<RegisredUsers> {
         );
       },
     );
+  }
+
+  void getRegisteredUser() {
+    widget.com.getRegisteredUser().then((value) {
+      if (value == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red[700],
+            content: Text(
+              'network problem!',
+              style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.02),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+      } else if (value['status'] != 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red[700],
+            content: Text(
+              value['state'],
+              style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.02),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+      } else {
+        setState(() {
+          _users = value['data']['network']['users'];
+          _waitForAddUser = false;
+          _phoneController.text = '';
+          _validationMode = AutovalidateMode.disabled;
+        });
+      }
+    });
   }
 }

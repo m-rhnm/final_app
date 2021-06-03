@@ -9,6 +9,7 @@ import 'wifi_connection.dart';
 import 'connect_to_hub.dart';
 import '../theme.dart';
 import '../device_info.dart';
+import '../main_screen.dart';
 
 class RegisterNetwork extends StatefulWidget {
   final Map _user;
@@ -68,11 +69,13 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
                             ? AddDeviceScreen(
                                 next: addDeviceNext,
                                 back: addDeviceBack,
+                                nuid: _nuid,
                               )
                             : SystemConfig(
                                 next: sysConfNext,
                                 back: sysConfBack,
                                 devices: _devices,
+                                nuid: _nuid,
                               ),
           ),
         ),
@@ -88,10 +91,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void onNUIDEnterTap() {
-    // Navigator.pushAndRemoveUntil(
-    //     context,
-    //     MaterialPageRoute(builder: (context) => MainScreen()),
-    //     (route) => false);
+    Navigator.pushAndRemoveUntil(
+        context, MaterialPageRoute(builder: (context) => MainScreen(widget._user)), (route) => false);
   }
 
   void selectWifiNext(Map selectedNetwork) {

@@ -5,8 +5,7 @@ class BottomNavigation extends StatefulWidget {
   final int currentIndex;
   final Function onTap;
 
-  BottomNavigation(
-      {@required this.currentIndex, @required this.onTap(int idx)});
+  BottomNavigation({@required this.currentIndex, @required this.onTap(int idx)});
 
   @override
   _BottomNavigationState createState() => _BottomNavigationState();
@@ -40,34 +39,21 @@ class _BottomNavigationState extends State<BottomNavigation> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             bottomNavogationButton(
-                title: 'My Air',
-                iconPath: 'assets/images/home_icon.svg',
-                index: 0,
-                height: _screenHeight),
+                title: 'My Air', iconPath: 'assets/images/home_icon.svg', index: 0, height: _screenHeight),
             bottomNavogationButton(
-                title: 'Sensor',
-                iconPath: 'assets/images/sensor_icon.svg',
-                index: 1,
-                height: _screenHeight),
+                title: 'Sensor', iconPath: 'assets/images/sensor_icon.svg', index: 1, height: _screenHeight),
             bottomNavogationButton(
-                title: 'Unit',
-                iconPath: 'assets/images/unit_icon.svg',
-                index: 2,
-                height: _screenHeight),
+                title: 'Unit', iconPath: 'assets/images/unit_icon.svg', index: 2, height: _screenHeight),
             bottomNavogationButton(
-                title: 'Profile',
-                iconPath: 'assets/images/profile_icon.svg',
-                index: 3,
-                height: _screenHeight),
+                title: 'Profile', iconPath: 'assets/images/profile_icon.svg', index: 3, height: _screenHeight),
           ],
         ),
       ),
     );
   }
 
-  Widget bottomNavogationButton(
-      {String title, String iconPath, int index, double height}) {
-    bool showTitle = (height > 600);
+  Widget bottomNavogationButton({String title, String iconPath, int index, double height}) {
+    bool showTitle = (height > 650);
     return IconButton(
       icon: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -84,10 +70,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
           if (widget.currentIndex == index && showTitle)
             Text(
               title,
-              style: TextStyle(
-                  fontSize: height * 0.015,
-                  fontFamily: 'WorkSans',
-                  fontWeight: FontWeight.w800),
+              style: TextStyle(fontSize: height * 0.015, fontFamily: 'WorkSans', fontWeight: FontWeight.w800),
             ),
         ],
       ),

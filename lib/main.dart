@@ -35,7 +35,6 @@ class MyApp extends StatelessWidget {
             if (snapshot.data == true) {
               try {
                 Map user = storage.getItem('user');
-                print(user);
                 if (user != null) {
                   if (user['role'] == 'setup')
                     return RegisterNetwork(

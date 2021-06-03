@@ -9,16 +9,18 @@ import '../communication.dart';
 class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
   final List<DeviceInfo> _devices;
-  SystemConfig({Function next, Function back, List<DeviceInfo> devices})
+  final String _nuid;
+  SystemConfig({Function next, Function back, List<DeviceInfo> devices, String nuid})
       : _onNext = next,
         _onBack = back,
-        _devices = devices;
+        _devices = devices,
+        _nuid = nuid;
   @override
   _SystemConfigState createState() => _SystemConfigState();
 }
 
 class _SystemConfigState extends State<SystemConfig> {
-  Communication _com = Communication();
+  Communication _com;
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
   final _adminUsernameController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -30,6 +32,7 @@ class _SystemConfigState extends State<SystemConfig> {
   bool _isSending = false;
   @override
   void initState() {
+    _com = Communication(nuid: widget._nuid);
     for (int i = 0; i < widget._devices.length; i++) {
       if (widget._devices[i].type == DeviceType.sensor) {
         _sensors.add(widget._devices[i]);
@@ -173,7 +176,7 @@ class _SystemConfigState extends State<SystemConfig> {
                   splashColor: Colors.white.withOpacity(0.3),
                   child: Ink(
                     height: _screenHeight * 0.05,
-                    width: _screenWidth * 0.3,
+                    width: _screenWidth * 0.25,
                     decoration: BoxDecoration(
                       color: AppTheme.mainColor,
                       borderRadius: BorderRadius.circular(50.0),

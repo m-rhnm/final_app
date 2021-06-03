@@ -1,5 +1,6 @@
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
+import 'package:localstorage/localstorage.dart';
 
 import '../theme.dart';
 import 'unit_status.dart';
@@ -13,15 +14,36 @@ class UnitScreen extends StatefulWidget {
 }
 
 class _UnitScreenState extends State<UnitScreen> {
+  LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Unit> units = [];
   @override
   void initState() {
+    _lastState.ready.then((value) {
+      List<Map> lastSensorsState = _lastState.getItem('unitScreen');
+      print(lastSensorsState);
+      if (lastSensorsState != null) {
+        for (int i = 0; i < lastSensorsState.length; i++) units.add(Unit().fromMap(lastSensorsState[i]));
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    });
     widget._com.getUnitsState().then((value) {
       setState(() {
         units = value;
       });
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    List<Map> last = [];
+    for (int i = 0; i < units.length; i++) last.add(units[i].toMap());
+    _lastState.ready.then((value) async {
+      await _lastState.setItem('unitScreen', last);
+    });
+    super.dispose();
   }
 
   @override

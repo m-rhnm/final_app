@@ -20,23 +20,24 @@ class _ControlKeysState extends State<ControlKeys> {
 
   final List buttons = <Button>[
     Button(
-      title: 'Sleep Mode',
+      title: 'Sleep',
       image: 'assets/images/sleep.svg',
     ),
     Button(
-      title: 'Boost Mode',
+      title: 'Boost',
       image: 'assets/images/boost.svg',
     ),
     Button(
-      title: 'Power Save',
-      image: 'assets/images/save-energy.svg',
+      title: 'UV',
+      image: 'assets/images/uv_lamp.svg',
     ),
     Button(
-      title: 'UV Lamp',
-      image: 'assets/images/uv_lamp.svg',
+      title: 'Power',
+      image: 'assets/images/save-energy.svg',
     ),
   ];
 
+  bool forceBoostZero = false, forceSleepZero = false;
   @override
   void didUpdateWidget(covariant ControlKeys oldWidget) {
     setState(() {
@@ -51,64 +52,63 @@ class _ControlKeysState extends State<ControlKeys> {
     double _screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding: EdgeInsets.only(
-        top: _screenHeight * 0.56,
+        top: _screenHeight * 0.55,
       ),
       child: Stack(
         children: [
-          if (_screenHeight / _screenWidth > 1.8)
-            Padding(
-              padding: EdgeInsets.only(
-                top: _screenHeight * 0.005,
-                left: _screenWidth * 0.07,
-                right: _screenWidth * 0.07,
+          Padding(
+            padding: EdgeInsets.only(
+              top: _screenHeight * 0.018,
+              left: _screenWidth * 0.07,
+              right: _screenWidth * 0.07,
+            ),
+            child: Container(
+              height: 20,
+              width: (widget._com.isLocal()) ? 140 : 150,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10.0),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                  ),
+                ],
               ),
-              child: Container(
-                height: 20,
-                width: (widget._com.isLocal()) ? 140 : 150,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10.0),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: (widget._com.isLocal()) ? AppTheme.mainColor : AppTheme.deactive,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: (widget._com.isLocal()) ? AppTheme.mainColor : AppTheme.deactive,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                  ),
+                  Text(
+                    (widget._com.isLocal()) ? 'Local Connection' : 'Internet Connection',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontSize: 13,
                     ),
-                    Text(
-                      (widget._com.isLocal()) ? 'Local Connection' : 'Internet Connection',
-                      style: TextStyle(
-                        fontFamily: 'WorkSans',
-                        fontSize: 13,
-                      ),
-                    )
-                  ],
-                ),
+                  )
+                ],
               ),
             ),
+          ),
           GridView.count(
             physics: NeverScrollableScrollPhysics(),
             padding: EdgeInsets.only(
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
-              top: (_screenHeight / _screenWidth > 1.8) ? _screenHeight * 0.05 : _screenHeight * 0.01,
+              top: _screenHeight * 0.073,
             ),
             mainAxisSpacing: _screenHeight * 0.02,
-            crossAxisSpacing: _screenWidth * 0.09,
-            crossAxisCount: 2,
-            childAspectRatio: 2.13,
-            children: List.generate(4, (index) {
+            crossAxisSpacing: _screenWidth * 0.05,
+            crossAxisCount: 3,
+            childAspectRatio: (_screenHeight / _screenWidth < 1.8) ? 0.85 : 0.75,
+            children: List.generate(3, (index) {
               return LayoutBuilder(builder: (context, constraints) {
                 return ControlKey(
                   constraint: constraints,
@@ -119,47 +119,52 @@ class _ControlKeysState extends State<ControlKeys> {
                       : (index == 1)
                           ? boostTap
                           : (index == 2)
-                              ? homeTap
-                              : uvTap,
-                  active: widget._com.isLocal(),
+                              ? uvTap
+                              : homeTap,
+                  active: true, //widget._com.isLocal() & _homeData.systemOn,
                   duration: (index == 0)
                       ? _homeData.sleepDuration
                       : (index == 1)
                           ? _homeData.boostDuration
                           : (index == 2)
-                              ? _homeData.powerSaveDuration
-                              : _homeData.uvDuration,
+                              ? _homeData.uvDuration
+                              : _homeData.powerSaveDuration,
                   isCalender: (index == 0)
                       ? _homeData.sleepCalender
                       : (index == 1)
                           ? false
                           : (index == 2)
-                              ? false
-                              : _homeData.uvCalender,
+                              ? _homeData.uvCalender
+                              : false,
                   onCalenderSet: (index == 0)
                       ? sleepCalender
                       : (index == 1)
                           ? null
                           : (index == 2)
-                              ? null
-                              : uvCalender,
+                              ? uvCalender
+                              : null,
                   calenderStart: (index == 0)
                       ? _homeData.sleepStart
-                      : (index == 3)
+                      : (index == 2)
                           ? _homeData.uvStart
                           : Duration.zero,
                   calenderStop: (index == 0)
                       ? _homeData.sleepStop
-                      : (index == 3)
+                      : (index == 2)
                           ? _homeData.uvStop
                           : Duration.zero,
+                  forceZero: (index == 0)
+                      ? forceSleepZero
+                      : (index == 1)
+                          ? forceBoostZero
+                          : false,
                 );
               });
             }),
           ),
           Padding(
             padding: EdgeInsets.only(
-              top: (_screenHeight / _screenWidth > 1.8) ? _screenHeight * 0.27 : _screenHeight * 0.265,
+              top: _screenHeight * 0.27,
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
               bottom: _screenHeight * 0.11,
@@ -183,6 +188,10 @@ class _ControlKeysState extends State<ControlKeys> {
   }
 
   void sleepTap(Duration dur) {
+    setState(() {
+      forceBoostZero = true;
+      forceSleepZero = false;
+    });
     _homeData.sleepDuration = dur;
     _homeData.boostDuration = Duration.zero;
     widget.onChange(_homeData, 'sleep');
@@ -197,6 +206,10 @@ class _ControlKeysState extends State<ControlKeys> {
   }
 
   void boostTap(Duration dur) {
+    setState(() {
+      forceSleepZero = true;
+      forceBoostZero = false;
+    });
     _homeData.boostDuration = dur;
     _homeData.sleepDuration = Duration.zero;
     widget.onChange(_homeData, 'boost');

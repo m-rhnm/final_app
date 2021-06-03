@@ -217,7 +217,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                               Future.delayed(Duration(seconds: 3)).then((value) {
                                 Communication()
                                     .registerSetSSID(
-                                        widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], '123456')
+                                        widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
                                     .then((value) async {
                                   if (value) {
                                     await Future.delayed(Duration(seconds: 5));
@@ -232,11 +232,31 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                               setState(() {
                                 _loading = false;
                               });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: Colors.red[700],
+                                  content: Text(
+                                    'Failed send packet. Try agian!',
+                                    style: TextStyle(fontSize: _screenHeight * 0.02),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              );
                             }
                           } else {
                             setState(() {
                               _loading = false;
                             });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: Colors.red[700],
+                                content: Text(
+                                  'Failed to connect. Try agian!',
+                                  style: TextStyle(fontSize: _screenHeight * 0.02),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            );
                           }
                         });
                         // await WiFiForIoTPlugin.connect(ssid);
