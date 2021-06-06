@@ -37,7 +37,7 @@ class _OnOffButtonState extends State<OnOffButton> {
             content: Container(
               height: 18,
               alignment: Alignment.center,
-              child: Text("Can't change system state through internet"),
+              child: Text("Can't change system state"),
             ),
           ));
         }

@@ -23,7 +23,10 @@ class Sensor {
         aq = 0,
         pm1 = 0,
         pm25 = 0,
-        pm10 = 0;
+        pm10 = 0,
+        pmxLife = 0,
+        vocLife = 0,
+        co2Life = 0;
 
   void setSensorValues({
     temp = 0,
@@ -111,7 +114,12 @@ class Unit {
         fanSpeed = 0,
         filter1 = 0,
         filter2 = 0,
-        filter3 = 0;
+        filter3 = 0,
+        uvLife = 0,
+        mode = 0,
+        sleep = Duration.zero,
+        boost = Duration.zero,
+        uv = Duration.zero;
 
   void setUnitStatus(
       {int fanSpeed = 0,

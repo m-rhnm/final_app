@@ -22,11 +22,12 @@ class _SensorScreenState extends State<SensorScreen> {
   int selectedSensor;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
-  List<Sensor> sensors = [];
+  List<Sensor> sensors = [Sensor(title: 'fuck', id: 1)];
   @override
   void initState() {
     _lastState.ready.then((value) {
-      List<Map> lastSensorsState = _lastState.getItem('sensorScreen');
+      sensors = [];
+      List<dynamic> lastSensorsState = _lastState.getItem('sensorScreen');
       print(lastSensorsState);
       if (lastSensorsState != null) {
         for (int i = 0; i < lastSensorsState.length; i++) sensors.add(Sensor().fromMap(lastSensorsState[i]));
@@ -35,11 +36,13 @@ class _SensorScreenState extends State<SensorScreen> {
         }
       }
     });
-    _chartScale = widget._com.isLocal() ? ChartScale.hourly : ChartScale.daily;
+    _chartScale = (widget._com.getConnectionType() == Connection.local) ? ChartScale.hourly : ChartScale.daily;
     widget._com.getSensorsState().then((value) {
-      setState(() {
-        sensors = value;
-      });
+      if (value.length > 0) {
+        setState(() {
+          sensors = value;
+        });
+      }
     });
     selectedSensor = 0;
     super.initState();
@@ -91,6 +94,7 @@ class _SensorScreenState extends State<SensorScreen> {
                     SensorSelector(
                       indexChanged: sensorSelectorChanged,
                       sensor: sensors,
+                      communication: widget._com,
                     ),
                     if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
                     if (sensors.isNotEmpty) Chart(_chartScale),

@@ -115,19 +115,62 @@ class _UnitStatusState extends State<UnitStatus> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      AutoSizeText(
-                        widget._unit.getUnitTitle(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontSize: _screenWidth * 0.045,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      (widget._com.getUserRole() != 'user')
+                          ? PopupMenuButton(
+                              child: AutoSizeText(
+                                widget._unit.getUnitTitle(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'WorkSans',
+                                  fontSize: _screenWidth * 0.045,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              icon: null,
+                              onSelected: (value) {
+                                if (widget._com.getConnectionType() == Connection.local)
+                                  widget._com.resetUnitfilter(value);
+                                else
+                                  isNotLocalMassage();
+                              },
+                              itemBuilder: (BuildContext context) => [
+                                PopupMenuItem(
+                                  padding: EdgeInsets.all(5),
+                                  value: 'Filter1',
+                                  child: Text('Reset Filter1'),
+                                ),
+                                PopupMenuItem(
+                                  padding: EdgeInsets.all(5),
+                                  value: 'Filter2',
+                                  child: Text('Reset Filter2'),
+                                ),
+                                PopupMenuItem(
+                                  padding: EdgeInsets.all(5),
+                                  value: 'Filter3',
+                                  child: Text('Reset Filter3'),
+                                ),
+                                PopupMenuItem(
+                                  padding: EdgeInsets.all(5),
+                                  value: 'UV',
+                                  child: Text('Reset UV'),
+                                ),
+                              ],
+                            )
+                          : AutoSizeText(
+                              widget._unit.getUnitTitle(),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'WorkSans',
+                                fontSize: _screenWidth * 0.045,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                       Column(
                         children: [
-                          filterContainer(_screenWidth, 'Filter1', widget._unit.filter1),
+                          filterContainer(_screenWidth, 'PMx Fil', widget._unit.filter1),
                           filterContainer(_screenWidth, 'Filter2', widget._unit.filter2),
+                          filterContainer(_screenWidth, 'Filter3', widget._unit.filter3),
+                          filterContainer(_screenWidth, 'UV Life', widget._unit.uvLife),
                         ],
                       ),
                     ],
@@ -155,37 +198,44 @@ class _UnitStatusState extends State<UnitStatus> {
   }
 
   Widget filterContainer(double width, String name, int value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20.0),
-      child: Container(
-        width: width * 0.9 * 0.3 * 0.7,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(5.0),
-        ),
-        child: AspectRatio(
-          aspectRatio: 4,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 5.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  width: width * 0.9 * 0.3 * 0.8 * 0.13,
-                  height: width * 0.9 * 0.3 * 0.8 * 0.13,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50.0),
-                    color: Color(0xFF000000 + (((100 - value) * 2.55).toInt() << 16) + ((value * 2.55).toInt() << 8)),
+    return Tooltip(
+      message: name + ': $value%',
+      verticalOffset: 0,
+      margin: EdgeInsets.only(left: width * 0.9 * 0.3 * 0.8),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10.0),
+        child: Container(
+          width: width * 0.9 * 0.3 * 0.8,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(5.0),
+          ),
+          child: AspectRatio(
+            aspectRatio: 4.5,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 5.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: width * 0.9 * 0.3 * 0.8 * 0.13,
+                    height: width * 0.9 * 0.3 * 0.8 * 0.13,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50.0),
+                      color: (value > 50)
+                          ? Color.fromARGB(255, (255 / 50 * (100 - value)).toInt(), 255, 0)
+                          : Color.fromARGB(255, 255, (255 / 50 * value).toInt(), 0),
+                    ),
                   ),
-                ),
-                Text(
-                  '$name',
-                  style: TextStyle(
-                    fontFamily: 'WorkSans',
-                    fontSize: width * 0.035,
+                  Text(
+                    '$name',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontSize: width * 0.035,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -224,13 +274,18 @@ class _UnitStatusState extends State<UnitStatus> {
           InkWell(
             splashColor: Colors.grey,
             onTap: () {
-              if (!_auto && _fanSpeed < 11) {
-                setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  tags = tags + 'manual';
-                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                  _fanSpeed++;
-                });
+              if (_isOn) {
+                if (widget._com.getConnectionType() == Connection.local) {
+                  if (!_auto && _fanSpeed < 11) {
+                    setState(() {
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'manual';
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                      _fanSpeed++;
+                    });
+                  }
+                } else
+                  isNotLocalMassage();
               }
             },
             child: Ink(
@@ -254,26 +309,29 @@ class _UnitStatusState extends State<UnitStatus> {
           ),
           TextButton(
             style: ButtonStyle(
-              overlayColor: MaterialStateColor.resolveWith((states) => AppTheme.mainColor),
+              overlayColor: MaterialStateColor.resolveWith((states) => _isOn ? AppTheme.mainColor : Colors.transparent),
             ),
-            onPressed: _isOn
-                ? () {
-                    setState(() {
-                      if (_updateTimer != null) _updateTimer.cancel();
-                      tags = tags + 'manual' + 'sleep' + 'boost';
-                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                      if (_auto) {
-                        _auto = false;
-                        _sleep = false;
-                        _boost = false;
-                        _sleepDuration = Duration.zero;
-                        _boostDuration = Duration.zero;
-                      } else {
-                        _auto = true;
-                      }
-                    });
-                  }
-                : null,
+            onPressed: () {
+              if (_isOn) {
+                if (widget._com.getConnectionType() == Connection.local) {
+                  setState(() {
+                    if (_updateTimer != null) _updateTimer.cancel();
+                    tags = tags + 'manual' + 'sleep' + 'boost';
+                    _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                    if (_auto) {
+                      _auto = false;
+                      _sleep = false;
+                      _boost = false;
+                      _sleepDuration = Duration.zero;
+                      _boostDuration = Duration.zero;
+                    } else {
+                      _auto = true;
+                    }
+                  });
+                } else
+                  isNotLocalMassage();
+              }
+            },
             child: Text(
               _auto ? 'A' : 'M',
               textAlign: TextAlign.center,
@@ -290,14 +348,19 @@ class _UnitStatusState extends State<UnitStatus> {
           InkWell(
             splashColor: Colors.grey,
             onTap: () {
-              if (!_auto && _fanSpeed > 1) {
-                setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  tags = tags + 'manual';
-                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                  _fanSpeed--;
-                  print(_fanSpeed);
-                });
+              if (_isOn) {
+                if (widget._com.getConnectionType() == Connection.local) {
+                  if (!_auto && _fanSpeed > 1) {
+                    setState(() {
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'manual';
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                      _fanSpeed--;
+                      print(_fanSpeed);
+                    });
+                  }
+                } else
+                  isNotLocalMassage();
               }
             },
             child: Ink(
@@ -328,28 +391,34 @@ class _UnitStatusState extends State<UnitStatus> {
         InkWell(
           onTap: () {
             if (_isOn) {
-              setState(() {
-                if (_updateTimer != null) _updateTimer.cancel();
-                tags = tags + 'sleep';
-                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                if (_sleep) {
-                  _sleep = false;
-                  _sleepDuration = Duration.zero;
-                } else {
-                  _boost = false;
-                  _sleepDuration = Duration(hours: 8);
-                  _boostDuration = Duration.zero;
-                  _sleep = true;
-                  _auto = true;
-                  handleSleepTimer();
-                  handleBoostTimer();
-                }
-              });
+              if (widget._com.getConnectionType() == Connection.local) {
+                setState(() {
+                  if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'sleep';
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                  if (_sleep) {
+                    _sleep = false;
+                    _sleepDuration = Duration.zero;
+                  } else {
+                    _boost = false;
+                    _sleepDuration = Duration(hours: 8);
+                    _boostDuration = Duration.zero;
+                    _sleep = true;
+                    _auto = true;
+                    handleSleepTimer();
+                    handleBoostTimer();
+                  }
+                });
+              } else
+                isNotLocalMassage();
             }
           },
           onLongPress: () {
             if (_isOn) {
-              pickSleepDuration();
+              if (widget._com.getConnectionType() == Connection.local) {
+                pickSleepDuration();
+              } else
+                isNotLocalMassage();
             }
           },
           child: Container(
@@ -379,28 +448,34 @@ class _UnitStatusState extends State<UnitStatus> {
         InkWell(
           onTap: () {
             if (_isOn) {
-              setState(() {
-                if (_updateTimer != null) _updateTimer.cancel();
-                tags = tags + 'boost';
-                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                if (_boost) {
-                  _boost = false;
-                  _boostDuration = Duration.zero;
-                } else {
-                  _boostDuration = Duration(hours: 8);
-                  _sleepDuration = Duration.zero;
-                  _sleep = false;
-                  _boost = true;
-                  _auto = true;
-                  handleSleepTimer();
-                  handleBoostTimer();
-                }
-              });
+              if (widget._com.getConnectionType() == Connection.local) {
+                setState(() {
+                  if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'boost';
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                  if (_boost) {
+                    _boost = false;
+                    _boostDuration = Duration.zero;
+                  } else {
+                    _boostDuration = Duration(hours: 8);
+                    _sleepDuration = Duration.zero;
+                    _sleep = false;
+                    _boost = true;
+                    _auto = true;
+                    handleSleepTimer();
+                    handleBoostTimer();
+                  }
+                });
+              } else
+                isNotLocalMassage();
             }
           },
           onLongPress: () {
             if (_isOn) {
-              pickBoostDuration();
+              if (widget._com.getConnectionType() == Connection.local) {
+                pickBoostDuration();
+              } else
+                isNotLocalMassage();
             }
           },
           child: Container(
@@ -430,25 +505,31 @@ class _UnitStatusState extends State<UnitStatus> {
         InkWell(
           onTap: () {
             if (_isOn) {
-              setState(() {
-                if (_updateTimer != null) _updateTimer.cancel();
-                tags = tags + 'uv';
-                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+              if (widget._com.getConnectionType() == Connection.local) {
+                setState(() {
+                  if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'uv';
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
 
-                if (_uv) {
-                  _uv = false;
-                  _uvDuration = Duration.zero;
-                } else {
-                  _uvDuration = Duration(minutes: 8);
-                  _uv = true;
-                }
-              });
-              handleUvTimer();
+                  if (_uv) {
+                    _uv = false;
+                    _uvDuration = Duration.zero;
+                  } else {
+                    _uvDuration = Duration(minutes: 8);
+                    _uv = true;
+                  }
+                });
+                handleUvTimer();
+              } else
+                isNotLocalMassage();
             }
           },
           onLongPress: () {
             if (_isOn) {
-              pickUVDuration();
+              if (widget._com.getConnectionType() == Connection.local) {
+                pickUVDuration();
+              } else
+                isNotLocalMassage();
             }
           },
           child: Container(
@@ -522,23 +603,26 @@ class _UnitStatusState extends State<UnitStatus> {
           Center(
             child: InkWell(
               onTap: () {
-                if (_updateTimer != null) _updateTimer.cancel();
-                tags = tags + 'onOff' + 'uv' + 'boost' + 'sleep';
-                _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                setState(() {
-                  _isOn ? _isOn = false : _isOn = true;
-                  _isOn ? _fanSpeed = 1 : _fanSpeed = 0;
-                  _boost = false;
-                  _sleep = false;
-                  _uv = false;
-                  _auto = true;
-                  _sleepDuration = Duration.zero;
-                  _boostDuration = Duration.zero;
-                  _uvDuration = Duration.zero;
-                });
-                handleSleepTimer();
-                handleBoostTimer();
-                handleUvTimer();
+                if (widget._com.getConnectionType() == Connection.local) {
+                  if (_updateTimer != null) _updateTimer.cancel();
+                  tags = tags + 'onOff' + 'uv' + 'boost' + 'sleep';
+                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                  setState(() {
+                    _isOn ? _isOn = false : _isOn = true;
+                    _isOn ? _fanSpeed = 1 : _fanSpeed = 0;
+                    _boost = false;
+                    _sleep = false;
+                    _uv = false;
+                    _auto = true;
+                    _sleepDuration = Duration.zero;
+                    _boostDuration = Duration.zero;
+                    _uvDuration = Duration.zero;
+                  });
+                  handleSleepTimer();
+                  handleBoostTimer();
+                  handleUvTimer();
+                } else
+                  isNotLocalMassage();
               },
               child: Icon(
                 Icons.power_settings_new_outlined,
@@ -867,5 +951,17 @@ class _UnitStatusState extends State<UnitStatus> {
         timer.cancel();
       });
     }
+  }
+
+  void isNotLocalMassage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Container(
+          height: 18,
+          alignment: Alignment.center,
+          child: Text("Can't change system state"),
+        ),
+      ),
+    );
   }
 }

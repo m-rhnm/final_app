@@ -96,7 +96,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               splashColor: Colors.white30,
               onTap: () {
                 if (_devices.length > 0) {
-                  if (!_waitForNewDevice && _com.isLocal()) {
+                  if (!_waitForNewDevice && (_com.getConnectionType() == Connection.local)) {
                     setState(() {
                       _waitForNewDevice = true;
                     });
@@ -123,7 +123,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                         );
                       }
                     });
-                  } else if (!_com.isLocal()) {
+                  } else if (_com.getConnectionType() == Connection.internet) {
                     _com.checkLocalConnection();
                   }
                 } else if (_devices.length == 0) {

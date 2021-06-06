@@ -56,7 +56,7 @@ class _MainScreenState extends State<MainScreen> {
           body: Stack(
             children: [
               (_currentIndex == 0)
-                  ? HomeScreen(communication)
+                  ? HomeScreen(communication, update)
                   : (_currentIndex == 1)
                       ? SensorScreen(communication)
                       : (_currentIndex == 2)
@@ -79,6 +79,12 @@ class _MainScreenState extends State<MainScreen> {
   void _bottomNavTapped(int idx) async {
     setState(() {
       _currentIndex = idx;
+    });
+  }
+
+  void update() {
+    setState(() {
+      communication.update();
     });
   }
 }

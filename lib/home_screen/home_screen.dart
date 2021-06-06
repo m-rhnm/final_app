@@ -9,7 +9,8 @@ import '../communication.dart';
 
 class HomeScreen extends StatefulWidget {
   final Communication _com;
-  HomeScreen(this._com);
+  final Function update;
+  HomeScreen(this._com, this.update);
 
   @override
   _HomeScreenState createState() => _HomeScreenState();
@@ -19,28 +20,42 @@ class _HomeScreenState extends State<HomeScreen> {
   HomeScreenData _homeData = HomeScreenData();
   Timer _updateInterval;
   String tags = '';
+  Map city;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
   void initState() {
     _lastState.ready.then((value) {
       Map lastHomeState = _lastState.getItem('homeScreen');
-      print(lastHomeState);
-      if (lastHomeState != null) {
+      if (lastHomeState != null && mounted) {
         setState(() {
           _homeData = HomeScreenData().fromMap(lastHomeState);
+        });
+      }
+      Map lastCity = _lastState.getItem('cityCondition');
+      print(lastCity);
+      if (lastCity != null && mounted) {
+        setState(() {
+          city = lastCity;
         });
       }
     });
     if (widget._com.isReady()) {
       widget._com.getHomePageState().then((value) {
-        if (value != null) {
+        if (value != null && mounted) {
           setState(() {
             _homeData = value;
           });
         }
       });
     }
+    widget._com.getCityCondition().then((value) {
+      if (value != null && mounted) {
+        setState(() {
+          city = value;
+        });
+      }
+    });
     super.initState();
   }
 
@@ -48,13 +63,20 @@ class _HomeScreenState extends State<HomeScreen> {
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     if (widget._com.isReady()) {
       widget._com.getHomePageState().then((value) {
-        if (value != null) {
+        if (value != null && mounted) {
           setState(() {
             _homeData = value;
           });
         }
       });
     }
+    widget._com.getCityCondition().then((value) {
+      if (value != null && mounted) {
+        setState(() {
+          city = value;
+        });
+      }
+    });
     super.didUpdateWidget(oldWidget);
   }
 
@@ -62,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _lastState.ready.then((value) async {
       await _lastState.setItem('homeScreen', _homeData.toMap());
+      await _lastState.setItem('cityCondition', city);
     });
     super.dispose();
   }
@@ -72,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onRefresh: () async {
         if (widget._com.isReady()) {
           HomeScreenData res = await widget._com.getHomePageState();
+          widget.update();
           if (res != null) {
             setState(() {
               _homeData = res;
@@ -87,9 +111,11 @@ class _HomeScreenState extends State<HomeScreen> {
           width: MediaQuery.of(context).size.width,
           child: Stack(
             children: [
-              AqiComparison(widget._com, _homeData),
+              AqiComparison(_homeData, city),
               ControlKeys(widget._com, _homeData, changeHappen),
-              HealthRecommendation(),
+              HealthRecommendation(
+                aqi: (city == null) ? 102 : city['data']['current']['pollution']['aqius'],
+              ),
             ],
           ),
         ),
@@ -107,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void intervalCallback(HomeScreenData data) {
-    widget._com.setHomePageState(data, tags);
+    widget._com.setHomePageState(data, tags).then((value) => widget.update());
     tags = '';
   }
 }

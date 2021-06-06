@@ -15,11 +15,14 @@ class UnitScreen extends StatefulWidget {
 
 class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
-  List<Unit> units = [];
+  List<Unit> units = [
+    Unit(title: 'fuck', id: 1),
+  ];
   @override
   void initState() {
+    units = [];
     _lastState.ready.then((value) {
-      List<Map> lastSensorsState = _lastState.getItem('unitScreen');
+      List<dynamic> lastSensorsState = _lastState.getItem('unitScreen');
       print(lastSensorsState);
       if (lastSensorsState != null) {
         for (int i = 0; i < lastSensorsState.length; i++) units.add(Unit().fromMap(lastSensorsState[i]));
@@ -29,9 +32,11 @@ class _UnitScreenState extends State<UnitScreen> {
       }
     });
     widget._com.getUnitsState().then((value) {
-      setState(() {
-        units = value;
-      });
+      if (mounted && value.length > 0) {
+        setState(() {
+          units = value;
+        });
+      }
     });
     super.initState();
   }

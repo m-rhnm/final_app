@@ -3,11 +3,13 @@ import 'package:flutter_swiper/flutter_swiper.dart';
 
 import '../theme.dart';
 import '../device_info.dart';
+import '../communication.dart';
 
 class SensorSelector extends StatefulWidget {
   final Function indexChanged;
   final List<Sensor> sensor;
-  SensorSelector({this.indexChanged, this.sensor});
+  final Communication com;
+  SensorSelector({this.indexChanged, this.sensor, Communication communication}) : com = communication;
   @override
   _SensorSelectorState createState() => _SensorSelectorState();
 }
@@ -60,32 +62,72 @@ class _SensorSelectorState extends State<SensorSelector> {
                             ),
                             color: AppTheme.mainColor,
                           ),
-                          child: Text(
-                            widget.sensor[index].getSensorTitle(),
-                            style: TextStyle(
-                              fontFamily: 'WorkSans',
-                              fontSize: _screenHeight * 0.02,
-                            ),
-                          ),
+                          child: (widget.com.getUserRole() != 'user')
+                              ? PopupMenuButton(
+                                  child: Text(
+                                    widget.sensor[index].getSensorTitle(),
+                                    style: TextStyle(
+                                      fontFamily: 'WorkSans',
+                                      fontSize: _screenHeight * 0.02,
+                                    ),
+                                  ),
+                                  icon: null,
+                                  onSelected: (value) {
+                                    if (widget.com.getConnectionType() == Connection.local)
+                                      widget.com.resetSensorLife(value);
+                                    else
+                                      isNotLocalMassage();
+                                  },
+                                  itemBuilder: (BuildContext context) => [
+                                    PopupMenuItem(
+                                      padding: EdgeInsets.all(5),
+                                      value: 'PMx',
+                                      child: Text('Reset PMx'),
+                                    ),
+                                    PopupMenuItem(
+                                      padding: EdgeInsets.all(5),
+                                      value: 'VOC',
+                                      child: Text('Reset VOC'),
+                                    ),
+                                    PopupMenuItem(
+                                      padding: EdgeInsets.all(5),
+                                      value: 'CO2',
+                                      child: Text('Reset CO2'),
+                                    ),
+                                  ],
+                                )
+                              : Text(
+                                  widget.sensor[index].getSensorTitle(),
+                                  style: TextStyle(
+                                    fontFamily: 'WorkSans',
+                                    fontSize: _screenHeight * 0.02,
+                                  ),
+                                ),
                         ),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              'US AQI',
-                              style: TextStyle(
-                                fontFamily: 'WorkSans',
-                                fontSize: _screenHeight * 0.013,
+                        Tooltip(
+                          verticalOffset: -20,
+                          margin: EdgeInsets.only(left: 175),
+                          message:
+                              'PMx: ${widget.sensor[index].pmxLife}%\nVOC: ${widget.sensor[index].vocLife}%\nCO2: ${widget.sensor[index].co2Life}%',
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                'US AQI',
+                                style: TextStyle(
+                                  fontFamily: 'WorkSans',
+                                  fontSize: _screenHeight * 0.013,
+                                ),
                               ),
-                            ),
-                            Text(
-                              widget.sensor[index].aqi.toString(),
-                              style: TextStyle(
-                                fontFamily: 'WorkSans',
-                                fontSize: _screenHeight * 0.038,
+                              Text(
+                                widget.sensor[index].aqi.toString(),
+                                style: TextStyle(
+                                  fontFamily: 'WorkSans',
+                                  fontSize: _screenHeight * 0.038,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     )
@@ -105,6 +147,18 @@ class _SensorSelectorState extends State<SensorSelector> {
           _swiperIndex = index;
           widget.indexChanged(index);
         },
+      ),
+    );
+  }
+
+  void isNotLocalMassage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Container(
+          height: 18,
+          alignment: Alignment.center,
+          child: Text("Can't change system state"),
+        ),
       ),
     );
   }

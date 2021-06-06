@@ -11,33 +11,34 @@ class Communication {
   String _nuid;
   String _url;
   Map _user;
-  bool _isLocal;
+  Connection connection;
   bool _ready;
+  int _cnt;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
 
   Communication({String nuid, String url, Map user}) {
     _nuid = nuid;
-    _isLocal = false;
+    connection = Connection.internet;
     _ready = false;
     _url = url;
     _user = user;
+    _cnt = 0;
   }
 
-  Future<bool> checkLocalConnection() async {
+  Future<void> checkLocalConnection() async {
     FlutterMdnsPlugin _mdnsPlugin;
     DiscoveryCallbacks discoveryCallbacks;
 
     discoveryCallbacks = DiscoveryCallbacks(
       onResolved: (info) async {
         if (info.name.contains('Raiwan-Nojan')) {
-          //Raiwan-Nojan
           _url = info.address;
-          _isLocal = true;
+          connection = Connection.local;
           getData('check-nuid', {'nuid': _nuid}).then((value) {
             if (value['status'] != 'true' || value == null) {
-              _isLocal = false;
+              connection = Connection.internet;
             }
           });
         }
@@ -48,8 +49,14 @@ class Communication {
     _mdnsPlugin.startDiscovery('_http._tcp');
     await Future.delayed(Duration(seconds: 5));
     _mdnsPlugin.stopDiscovery();
-    if (!_isLocal) _url = server_url;
-    return _isLocal;
+    if (connection == Connection.internet) {
+      await getHomePageState();
+      print(connection);
+      if (connection == Connection.internet) {
+        _url = server_url;
+      }
+    }
+    return;
   }
 
   String getUserRole() {
@@ -68,8 +75,8 @@ class Communication {
     return _user;
   }
 
-  bool isLocal() {
-    return _isLocal;
+  Connection getConnectionType() {
+    return connection;
   }
 
   void setReady() {
@@ -80,16 +87,21 @@ class Communication {
     return _ready;
   }
 
+  void update() {
+    _cnt++;
+  }
+
   Future<Map> getData(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http((!_isLocal) ? server_url : '$_url', (!_isLocal) ? server_uri + '/$uri' : '/$uri');
+      Uri url = Uri.http((connection == Connection.internet) ? server_url : '$_url',
+          (connection == Connection.internet) ? server_uri + '/$uri' : '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        if (!_isLocal) 'Authorization': 'Bearer ' + _user['token'],
+        if (connection == Connection.internet) 'Authorization': 'Bearer ' + _user['token'],
       });
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
@@ -97,13 +109,11 @@ class Communication {
       }
     } catch (error) {
       if (error is SocketException) {
-        if (_isLocal)
-          _isLocal = false;
-        else {
-          throw ('No internet connection');
-        }
+        if (connection == Connection.local)
+          connection = Connection.internet;
+        else
+          connection = Connection.noConnection;
       }
-      print(error);
     }
     return null;
   }
@@ -209,7 +219,7 @@ class Communication {
     try {
       Map responseBody = await getData('get-home-page-data', requestBody);
       print(responseBody);
-      if (!_isLocal) responseBody = responseBody['data']['home'];
+      if (connection == Connection.internet) responseBody = responseBody['data']['home'];
 
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
@@ -238,15 +248,18 @@ class Communication {
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
-      if (_isLocal) 'UAdd': 0,
-      if (tag.contains('onOff') && _isLocal) 'Md': data.systemOn ? 1 : 0,
-      if (tag.contains('onOff') && !_isLocal) 'state': data.systemOn ? 1 : 0,
-      if (tag.contains('sleep') || tag.contains('boost') && _isLocal) 'SLT': data.sleepDuration.inSeconds.toString(),
-      if (tag.contains('sleep') || tag.contains('boost') && _isLocal) 'BST': data.boostDuration.inSeconds.toString(),
-      if (tag.contains('uv') && _isLocal) 'UVT': data.uvDuration.inSeconds.toString(),
+      if (connection == Connection.local) 'UAdd': 0,
+      if (tag.contains('onOff') && connection == Connection.local) 'Md': data.systemOn ? 1 : 0,
+      if (tag.contains('onOff') && connection == Connection.internet) 'state': data.systemOn ? 1 : 0,
+      if (tag.contains('sleep') || tag.contains('boost') && connection == Connection.local)
+        'SLT': data.sleepDuration.inSeconds.toString(),
+      if (tag.contains('sleep') || tag.contains('boost') && connection == Connection.local)
+        'BST': data.boostDuration.inSeconds.toString(),
+      if (tag.contains('uv') && connection == Connection.local) 'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
-      Map responseBody = await getData((_isLocal) ? 'set-unit-data' : 'network/state', requestBody);
+      Map responseBody =
+          await getData((connection == Connection.local) ? 'set-unit-data' : 'network/state', requestBody);
       print(responseBody);
       return;
     } catch (e) {
@@ -285,7 +298,8 @@ class Communication {
         return decode;
       }
     } catch (error) {
-      throw (error);
+      print(error);
+      return null;
     }
     return null;
   }
@@ -500,4 +514,20 @@ class Communication {
     }
     return false;
   }
+
+  Future<void> resetUnitfilter(String tag) async {
+    print(tag);
+    return;
+  }
+
+  Future<void> resetSensorLife(String tag) async {
+    print(tag);
+    return;
+  }
+}
+
+enum Connection {
+  local,
+  internet,
+  noConnection,
 }

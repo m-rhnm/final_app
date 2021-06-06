@@ -64,7 +64,7 @@ class _ControlKeysState extends State<ControlKeys> {
             ),
             child: Container(
               height: 20,
-              width: (widget._com.isLocal()) ? 140 : 150,
+              width: (widget._com.getConnectionType() == Connection.internet) ? 150 : 140,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10.0),
@@ -82,12 +82,20 @@ class _ControlKeysState extends State<ControlKeys> {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: (widget._com.isLocal()) ? AppTheme.mainColor : AppTheme.deactive,
+                      color: (widget._com.getConnectionType() == Connection.local)
+                          ? AppTheme.mainColor
+                          : (widget._com.getConnectionType() == Connection.internet)
+                              ? AppTheme.deactive
+                              : Color(0xFFF73A61),
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   Text(
-                    (widget._com.isLocal()) ? 'Local Connection' : 'Internet Connection',
+                    (widget._com.getConnectionType() == Connection.local)
+                        ? 'Local Connection'
+                        : (widget._com.getConnectionType() == Connection.internet)
+                            ? 'Internet Connection'
+                            : 'No Connection',
                     style: TextStyle(
                       fontFamily: 'WorkSans',
                       fontSize: 13,
@@ -121,7 +129,7 @@ class _ControlKeysState extends State<ControlKeys> {
                           : (index == 2)
                               ? uvTap
                               : homeTap,
-                  active: true, //widget._com.isLocal() & _homeData.systemOn,
+                  active: (widget._com.getConnectionType() == Connection.local) & _homeData.systemOn,
                   duration: (index == 0)
                       ? _homeData.sleepDuration
                       : (index == 1)
@@ -170,7 +178,7 @@ class _ControlKeysState extends State<ControlKeys> {
               bottom: _screenHeight * 0.11,
             ),
             child: OnOffButton(
-              isActive: true,
+              isActive: (widget._com.getConnectionType() != Connection.noConnection),
               value: _homeData.systemOn,
               onTap: turnOnOffTap,
             ),

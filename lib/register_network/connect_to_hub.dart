@@ -104,41 +104,49 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                 ),
                 color: Colors.white,
               ),
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: List.generate(ssidList.length, (index) {
-                  return InkWell(
-                    child: Container(
-                      padding: EdgeInsets.all(_screenHeight * 0.015),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.wifi,
-                            color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
-                          ),
-                          // Text('${ssidList[index].level} '),
-                          Text(
-                            '   ${ssidList[index].ssid}',
-                            style: TextStyle(
-                              color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
+              child: Stack(
+                children: [
+                  ListView(
+                    padding: EdgeInsets.zero,
+                    children: List.generate(ssidList.length, (index) {
+                      return InkWell(
+                        child: Container(
+                          padding: EdgeInsets.all(_screenHeight * 0.015),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    onTap: () {
-                      setState(() {
-                        _selectedSSID = index;
-                        _isNetworkSelected = true;
-                      });
-                    },
-                  );
-                }),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.wifi,
+                                color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
+                              ),
+                              // Text('${ssidList[index].level} '),
+                              Text(
+                                '   ${ssidList[index].ssid}',
+                                style: TextStyle(
+                                  color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        onTap: () {
+                          setState(() {
+                            _selectedSSID = index;
+                            _isNetworkSelected = true;
+                          });
+                        },
+                      );
+                    }),
+                  ),
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(onPressed: scanWiFi, icon: Icon(Icons.refresh)),
+                  ),
+                ],
               ),
             ),
             if (!_isNetworkSelected)
@@ -179,11 +187,12 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                     child: Align(
                       alignment: Alignment.center,
                       child: _loading
-                          ? Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 33),
+                          ? Container(
+                              height: _screenHeight * 0.03,
+                              width: _screenHeight * 0.03,
                               child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                 strokeWidth: 3.0,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : Text(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class HealthRecommendation extends StatefulWidget {
+  final int aqi;
+  HealthRecommendation({this.aqi});
   @override
   _HealthRecommendationState createState() => _HealthRecommendationState();
 }
@@ -43,10 +45,24 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    healthRecomItem(_containerHeight),
-                    healthRecomItem(_containerHeight),
-                  ],
+                  children: List.generate(
+                      (widget.aqi < 50)
+                          ? goodRecom.length
+                          : (widget.aqi < 100)
+                              ? moderateRecom.length
+                              : (widget.aqi < 150)
+                                  ? sensitiveRecom.length
+                                  : unhealthyRecom.length, (index) {
+                    return healthRecomItem(
+                        _containerHeight,
+                        (widget.aqi < 50)
+                            ? goodRecom[index]
+                            : (widget.aqi < 100)
+                                ? moderateRecom[index]
+                                : (widget.aqi < 150)
+                                    ? sensitiveRecom[index]
+                                    : unhealthyRecom[index]);
+                  }),
                 ),
               ),
             ],
@@ -56,7 +72,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
     );
   }
 
-  Widget healthRecomItem(double totalHeight) {
+  Widget healthRecomItem(double totalHeight, Map data) {
     return Padding(
       padding: const EdgeInsets.only(
         left: 5,
@@ -75,10 +91,11 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
             child: Row(
               children: [
                 Container(
+                  padding: EdgeInsets.all((data['image'] == 'assets/images/unit_icon.svg') ? 5 : 0),
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: SvgPicture.asset(
-                      'assets/images/health_sport.svg',
+                      data['image'],
                       color: Colors.black,
                     ),
                   ),
@@ -91,7 +108,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                   padding: EdgeInsets.only(left: totalHeight * 0.05),
                   child: FittedBox(
                     child: Text(
-                      'Sensitive Group\nshould reduce\noutdoor exercise.',
+                      data['text'],
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: totalHeight / 2.75 / 3.6,
@@ -107,3 +124,27 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
     );
   }
 }
+
+List<Map> unhealthyRecom = [
+  {'image': 'assets/images/health_mask.svg', 'text': 'Wear a mask\noutdoors.'},
+  {'image': 'assets/images/unit_icon.svg', 'text': 'Run an\nair purifier.'},
+  {'image': 'assets/images/close_window.svg', 'text': 'Close your\nwindows to avoid\ndirty outdoor air.'},
+  {'image': 'assets/images/no_excercise.svg', 'text': 'Avoid outdoor\nexercise.'},
+];
+
+List<Map> sensitiveRecom = [
+  {'image': 'assets/images/health_mask.svg', 'text': 'Sensitive groups\nshould wear\na mask outdoors.'},
+  {'image': 'assets/images/unit_icon.svg', 'text': 'Run an\nair purifier.'},
+  {'image': 'assets/images/close_window.svg', 'text': 'Close your\nwindows to avoid\ndirty outdoor air.'},
+  {'image': 'assets/images/no_excercise.svg', 'text': 'Everyone should\nreduce outdoor\nexercise.'},
+];
+
+List<Map> moderateRecom = [
+  {'image': 'assets/images/close_window.svg', 'text': 'Close your\nwindows to avoid\ndirty outdoor air.'},
+  {'image': 'assets/images/health_sport.svg', 'text': 'Sensitive groups\nshould reduce\noutdoor exercise.'},
+];
+
+List<Map> goodRecom = [
+  {'image': 'assets/images/open_window.svg', 'text': 'Open windows\nto bring clean,\nfresh air indoors.'},
+  {'image': 'assets/images/health_sport.svg', 'text': 'Enjoy outdoor\nactivities'},
+];

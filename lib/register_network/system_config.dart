@@ -184,11 +184,12 @@ class _SystemConfigState extends State<SystemConfig> {
                     child: Align(
                       alignment: Alignment.center,
                       child: (_isSending)
-                          ? Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 33),
+                          ? Container(
+                              height: _screenHeight * 0.03,
+                              width: _screenHeight * 0.03,
                               child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                 strokeWidth: 3.0,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : Text(
