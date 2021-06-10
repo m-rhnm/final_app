@@ -34,7 +34,9 @@ dependencies:
   multi_image_picker: ^4.8.0
   http: ^0.13.3
   flutter_mdns_plugin: ^0.0.2
-  localstorage: ^3.0.6
+  localstorage: ^4.0.0+1
+  downloads_path_provider: ^0.1.0
+  permission_handler: ^8.0.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -43,6 +45,14 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # flutter_launcher_icons: "^0.9.0"
+  flutter_native_splash: ^1.2.0
+
+# flutter_icons:
+#   android: "launcher_icon"
+#   ios: true
+#   image_path: "assets/images/nojaan.png"
+#   remove_alpha_ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

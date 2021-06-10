@@ -5,7 +5,8 @@ import '../device_info.dart';
 
 class SensorsData extends StatefulWidget {
   final Sensor sensor;
-  SensorsData({this.sensor});
+  final Function selectionCallback;
+  SensorsData({this.sensor, this.selectionCallback});
   @override
   _SensorsDataState createState() => _SensorsDataState();
 }
@@ -64,6 +65,21 @@ class _SensorsDataState extends State<SensorsData> {
                 onTap: () {
                   setState(() {
                     _selectedSensor = index;
+                    widget.selectionCallback((_selectedSensor == 0)
+                        ? 'AQI'
+                        : (_selectedSensor == 1)
+                            ? 'Pm2.5'
+                            : (_selectedSensor == 2)
+                                ? 'Pm10'
+                                : (_selectedSensor == 3)
+                                    ? 'Pm1'
+                                    : (_selectedSensor == 4)
+                                        ? 'Temp'
+                                        : (_selectedSensor == 5)
+                                            ? 'Hum'
+                                            : (_selectedSensor == 6)
+                                                ? 'Co2'
+                                                : 'VOC');
                   });
                 },
               ),

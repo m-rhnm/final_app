@@ -20,13 +20,15 @@ class SensorScreen extends StatefulWidget {
 class _SensorScreenState extends State<SensorScreen> {
   ChartScale _chartScale;
   int selectedSensor;
+  List<ChartData> _chartData = [];
+  String sensorType = 'AQI';
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
-  List<Sensor> sensors = [Sensor(title: 'fuck', id: 1)];
+  List<Sensor> sensors = [];
   @override
   void initState() {
+    selectedSensor = 0;
     _lastState.ready.then((value) {
-      sensors = [];
       List<dynamic> lastSensorsState = _lastState.getItem('sensorScreen');
       print(lastSensorsState);
       if (lastSensorsState != null) {
@@ -38,13 +40,13 @@ class _SensorScreenState extends State<SensorScreen> {
     });
     _chartScale = (widget._com.getConnectionType() == Connection.local) ? ChartScale.hourly : ChartScale.daily;
     widget._com.getSensorsState().then((value) {
-      if (value.length > 0) {
+      if (value.length > 0 && mounted) {
         setState(() {
           sensors = value;
         });
       }
+      updateChartData();
     });
-    selectedSensor = 0;
     super.initState();
   }
 
@@ -97,10 +99,11 @@ class _SensorScreenState extends State<SensorScreen> {
                       communication: widget._com,
                     ),
                     if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
-                    if (sensors.isNotEmpty) Chart(_chartScale),
+                    if (sensors.isNotEmpty) Chart(_chartScale, _chartData),
                     if (sensors.isNotEmpty)
                       SensorsData(
                         sensor: sensors[selectedSensor],
+                        selectionCallback: sensorSelectionCallback,
                       ),
                   ],
                 ),
@@ -125,6 +128,7 @@ class _SensorScreenState extends State<SensorScreen> {
               setState(() {
                 _chartScale = ChartScale.weekly;
               });
+              updateChartData();
             },
           ),
           ChartScaleKey(
@@ -134,6 +138,7 @@ class _SensorScreenState extends State<SensorScreen> {
               setState(() {
                 _chartScale = ChartScale.daily;
               });
+              updateChartData();
             },
           ),
           ChartScaleKey(
@@ -143,6 +148,7 @@ class _SensorScreenState extends State<SensorScreen> {
               setState(() {
                 _chartScale = ChartScale.hourly;
               });
+              updateChartData();
             },
           ),
         ],
@@ -152,6 +158,25 @@ class _SensorScreenState extends State<SensorScreen> {
 
   void sensorSelectorChanged(int idx) {
     print(idx);
+    selectedSensor = idx;
+    updateChartData();
+  }
+
+  void sensorSelectionCallback(String sen) {
+    sensorType = sen;
+    updateChartData();
+  }
+
+  void updateChartData() {
+    if (sensors.length > 0) {
+      widget._com.getChartData(sensors[selectedSensor], _chartScale, sensorType).then((value) {
+        if (mounted) {
+          setState(() {
+            _chartData = value;
+          });
+        }
+      });
+    }
   }
 }
 

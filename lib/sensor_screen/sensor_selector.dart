@@ -16,6 +16,7 @@ class SensorSelector extends StatefulWidget {
 
 class _SensorSelectorState extends State<SensorSelector> {
   int _swiperIndex = 0;
+  bool _download = false;
 
   @override
   Widget build(BuildContext context) {
@@ -64,18 +65,44 @@ class _SensorSelectorState extends State<SensorSelector> {
                           ),
                           child: (widget.com.getUserRole() != 'user')
                               ? PopupMenuButton(
-                                  child: Text(
-                                    widget.sensor[index].getSensorTitle(),
-                                    style: TextStyle(
-                                      fontFamily: 'WorkSans',
-                                      fontSize: _screenHeight * 0.02,
-                                    ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      if (_download)
+                                        Container(
+                                          height: _screenHeight * 0.1 * 0.2,
+                                          width: _screenHeight * 0.1 * 0.2,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.0,
+                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                                          ),
+                                        ),
+                                      Text(
+                                        widget.sensor[index].getSensorTitle(),
+                                        style: TextStyle(
+                                          fontFamily: 'WorkSans',
+                                          fontSize: _screenHeight * 0.02,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   icon: null,
                                   onSelected: (value) {
-                                    if (widget.com.getConnectionType() == Connection.local)
-                                      widget.com.resetSensorLife(value);
-                                    else
+                                    if (widget.com.getConnectionType() == Connection.local) {
+                                      if (value == 'log') {
+                                        setState(() {
+                                          _download = true;
+                                        });
+                                        widget.com.downloadLog(widget.sensor[index]).then((value) {
+                                          if (mounted) {
+                                            setState(() {
+                                              _download = false;
+                                            });
+                                          }
+                                        });
+                                      } else
+                                        widget.com.resetSensorLife(widget.sensor[index], value);
+                                    } else
                                       isNotLocalMassage();
                                   },
                                   itemBuilder: (BuildContext context) => [
@@ -93,6 +120,11 @@ class _SensorSelectorState extends State<SensorSelector> {
                                       padding: EdgeInsets.all(5),
                                       value: 'CO2',
                                       child: Text('Reset CO2'),
+                                    ),
+                                    PopupMenuItem(
+                                      padding: EdgeInsets.all(5),
+                                      value: 'log',
+                                      child: Text('Download sensor log'),
                                     ),
                                   ],
                                 )

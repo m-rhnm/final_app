@@ -15,12 +15,9 @@ class UnitScreen extends StatefulWidget {
 
 class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
-  List<Unit> units = [
-    Unit(title: 'fuck', id: 1),
-  ];
+  List<Unit> units = [];
   @override
   void initState() {
-    units = [];
     _lastState.ready.then((value) {
       List<dynamic> lastSensorsState = _lastState.getItem('unitScreen');
       print(lastSensorsState);

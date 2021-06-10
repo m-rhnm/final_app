@@ -129,7 +129,7 @@ class _UnitStatusState extends State<UnitStatus> {
                               icon: null,
                               onSelected: (value) {
                                 if (widget._com.getConnectionType() == Connection.local)
-                                  widget._com.resetUnitfilter(value);
+                                  widget._com.resetUnitfilter(widget._unit, value);
                                 else
                                   isNotLocalMassage();
                               },
@@ -137,22 +137,22 @@ class _UnitStatusState extends State<UnitStatus> {
                                 PopupMenuItem(
                                   padding: EdgeInsets.all(5),
                                   value: 'Filter1',
-                                  child: Text('Reset Filter1'),
+                                  child: Text('Reset Dust Filter'),
                                 ),
                                 PopupMenuItem(
                                   padding: EdgeInsets.all(5),
                                   value: 'Filter2',
-                                  child: Text('Reset Filter2'),
+                                  child: Text('Reset Gas Filter'),
                                 ),
                                 PopupMenuItem(
                                   padding: EdgeInsets.all(5),
                                   value: 'Filter3',
-                                  child: Text('Reset Filter3'),
+                                  child: Text('Reset HEPA Filter'),
                                 ),
                                 PopupMenuItem(
                                   padding: EdgeInsets.all(5),
                                   value: 'UV',
-                                  child: Text('Reset UV'),
+                                  child: Text('Reset UV Life'),
                                 ),
                               ],
                             )
@@ -167,9 +167,9 @@ class _UnitStatusState extends State<UnitStatus> {
                             ),
                       Column(
                         children: [
-                          filterContainer(_screenWidth, 'PMx Fil', widget._unit.filter1),
-                          filterContainer(_screenWidth, 'Filter2', widget._unit.filter2),
-                          filterContainer(_screenWidth, 'Filter3', widget._unit.filter3),
+                          filterContainer(_screenWidth, 'Dust Fil', widget._unit.filter1),
+                          filterContainer(_screenWidth, 'Gas Fil', widget._unit.filter2),
+                          filterContainer(_screenWidth, 'HEPA Fil', widget._unit.filter3),
                           filterContainer(_screenWidth, 'UV Life', widget._unit.uvLife),
                         ],
                       ),

@@ -21,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
+  bool _isOnOff;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
@@ -133,7 +134,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void intervalCallback(HomeScreenData data) {
-    widget._com.setHomePageState(data, tags).then((value) => widget.update());
+    _isOnOff = tags.contains('onOff');
+    widget._com.setHomePageState(data, tags).then((value) {
+      if (!_isOnOff) widget.update();
+    });
     tags = '';
   }
 }

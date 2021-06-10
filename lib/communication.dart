@@ -6,6 +6,9 @@ import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
+import 'sensor_screen/chart.dart';
+import 'package:downloads_path_provider/downloads_path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class Communication {
   String _nuid;
@@ -127,16 +130,31 @@ class Communication {
     List<Unit> units = [];
     try {
       Map responseBody = await getData('units-status', requestBody);
+      if (connection == Connection.internet && responseBody['status'] == 200)
+        responseBody = responseBody['data']['units'];
+      else
+        responseBody = null;
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
         if (key != 'nuid') {
-          Unit unit = Unit(id: int.parse(responseBody[key]['UAdd']), title: key);
+          Unit unit = Unit(
+              id: (connection == Connection.local) ? int.parse(responseBody[key]['UAdd']) : responseBody[key]['UAdd'],
+              title: key);
           unit.setUnitStatus(
-            mode: int.parse(responseBody[key]['Md']),
-            fanSpeed: int.parse(responseBody[key]['FS']),
-            // filter1: int.parse(responseBody[key]['Fil1']),
-            // filter2: int.parse(responseBody[key]['Fil2']),
+            mode: (connection == Connection.local) ? int.parse(responseBody[key]['Md']) : responseBody[key]['Md'],
+            fanSpeed: (connection == Connection.local) ? int.parse(responseBody[key]['FS']) : responseBody[key]['FS'],
+            filter1: (connection == Connection.local)
+                ? int.parse(responseBody[key]['fil1LSR'])
+                : responseBody[key]['fil1LSR'],
+            filter2: (connection == Connection.local)
+                ? int.parse(responseBody[key]['fil2LSR'])
+                : responseBody[key]['fil2LSR'],
+            filter3: (connection == Connection.local)
+                ? int.parse(responseBody[key]['fil3LSR'])
+                : responseBody[key]['fil3LSR'],
+            uvLife:
+                (connection == Connection.local) ? int.parse(responseBody[key]['uvLSR']) : responseBody[key]['uvLSR'],
             sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
             boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
             uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
@@ -184,21 +202,32 @@ class Communication {
     List<Sensor> sensors = [];
     try {
       Map responseBody = await getData('sensors-status', requestBody);
+      if (connection == Connection.internet && responseBody['status'] == 200)
+        responseBody = responseBody['data'];
+      else
+        responseBody = null;
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
-        if (key != 'nuid') {
-          Sensor sensor = Sensor(id: int.parse(responseBody[key]['UAdd']), title: key);
+        if (key != 'nuid' && key != 'network') {
+          Sensor sensor = Sensor(
+              id: (connection == Connection.local) ? int.parse(responseBody[key]['UAdd']) : responseBody[key]['UAdd'],
+              title: key);
           sensor.setSensorValues(
-            aq: int.parse(responseBody[key]['VOC']),
-            aqi: int.parse(responseBody[key]['AQI']),
-            co2: int.parse(responseBody[key]['Co2']),
-            hum: int.parse(responseBody[key]['Hum']),
-            pm10: int.parse(responseBody[key]['Pm10']),
-            pm1: int.parse(responseBody[key]['Pm1']),
-            pm25: int.parse(responseBody[key]['Pm2.5']),
-            temp: int.parse(responseBody[key]['Temp']),
-            mainPollutant: responseBody[key]['AQIRef'],
+            aq: (connection == Connection.local) ? int.parse(responseBody[key]['VOC']) : responseBody[key]['VOC'],
+            aqi: (connection == Connection.local) ? int.parse(responseBody[key]['AQI']) : responseBody[key]['AQI'],
+            co2: (connection == Connection.local) ? int.parse(responseBody[key]['Co2']) : responseBody[key]['Co2'],
+            hum: (connection == Connection.local) ? int.parse(responseBody[key]['Hum']) : responseBody[key]['Hum'],
+            pm10: (connection == Connection.local) ? int.parse(responseBody[key]['Pm10']) : responseBody[key]['Pm10'],
+            pm1: (connection == Connection.local) ? int.parse(responseBody[key]['Pm1']) : responseBody[key]['Pm1'],
+            pm25: (connection == Connection.local) ? int.parse(responseBody[key]['Pm2.5']) : responseBody[key]['Pm2.5'],
+            temp: (connection == Connection.local) ? int.parse(responseBody[key]['Temp']) : responseBody[key]['Temp'],
+            co2Life:
+                (connection == Connection.local) ? int.parse(responseBody[key]['Co2LSR']) : responseBody[key]['Co2LSR'],
+            pmxLife:
+                (connection == Connection.local) ? int.parse(responseBody[key]['PmxLSR']) : responseBody[key]['PmxLSR'],
+            vocLife:
+                (connection == Connection.local) ? int.parse(responseBody[key]['vocLSR']) : responseBody[key]['vocLSR'],
           );
           sensors.add(sensor);
         }
@@ -218,9 +247,12 @@ class Communication {
     };
     try {
       Map responseBody = await getData('get-home-page-data', requestBody);
-      print(responseBody);
-      if (connection == Connection.internet) responseBody = responseBody['data']['home'];
-
+      // print(responseBody);
+      if (connection == Connection.internet && responseBody['status'] == 200)
+        responseBody = responseBody['data']['home'];
+      else
+        responseBody = null;
+      // print(responseBody);
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
@@ -260,7 +292,7 @@ class Communication {
     try {
       Map responseBody =
           await getData((connection == Connection.local) ? 'set-unit-data' : 'network/state', requestBody);
-      print(responseBody);
+      // print(responseBody);
       return;
     } catch (e) {
       print(e);
@@ -309,7 +341,8 @@ class Communication {
     try {
       Uri url = Uri.http('192.168.4.1', '/registration-process');
       var response = await http.post(url,
-          body: jsonEncode({'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': server_url + server_uri}));
+          body: jsonEncode(
+              {'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri}));
       if (response.statusCode == 200) {
         return true;
       }
@@ -515,14 +548,117 @@ class Communication {
     return false;
   }
 
-  Future<void> resetUnitfilter(String tag) async {
-    print(tag);
+  Future<void> resetUnitfilter(Unit unit, String tag) async {
+    try {
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+        'UAdd': unit.getUnitID(),
+        if (tag == 'Filter1') 'fil1LSR': 100,
+        if (tag == 'Filter2') 'fil2LSR': 100,
+        if (tag == 'Filter3') 'fil3LSR': 100,
+        if (tag == 'UV') 'uvLSR': 100,
+      };
+      Map responseBody = await getData('set-life-span', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      print(e);
+    }
     return;
   }
 
-  Future<void> resetSensorLife(String tag) async {
-    print(tag);
+  Future<void> resetSensorLife(Sensor sensor, String tag) async {
+    try {
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+        'UAdd': sensor.getSensorID(),
+        if (tag == 'PMx') 'PmxLSR': 100,
+        if (tag == 'VOC') 'vocLSR': 100,
+        if (tag == 'CO2') 'Co2LSR': 100,
+      };
+      Map responseBody = await getData('set-life-span', requestBody);
+      print(responseBody);
+      return;
+    } catch (e) {
+      print(e);
+    }
     return;
+  }
+
+  Future<List<ChartData>> getChartData(Sensor sensor, ChartScale scale, String sensorName) async {
+    try {
+      List<ChartData> data = [];
+      Connection lastConnection = connection;
+      if (scale != ChartScale.hourly) connection = Connection.internet;
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+        if (connection == Connection.local) 'UAdd': sensor.getSensorID(),
+        if (connection == Connection.internet) 'name': sensor.getSensorTitle(),
+        'Log': 0,
+        if (connection == Connection.local) 'Type': sensorName,
+        if (connection == Connection.internet) 'type': sensorName,
+        if (scale != ChartScale.hourly || connection == Connection.internet)
+          'scale': scale == ChartScale.daily
+              ? 'daily'
+              : scale == ChartScale.hourly
+                  ? 'hourly'
+                  : 'weekly',
+      };
+      Map responseBody = await getData((connection == Connection.internet) ? 'chart' : 'sensor', requestBody);
+      print(responseBody);
+      if (connection == Connection.internet && responseBody['status'] == 200)
+        responseBody = responseBody['data'];
+      else
+        responseBody = {};
+      connection = lastConnection;
+      print(responseBody);
+      for (int i = 0; i < responseBody.length; i++) {
+        String key = responseBody.keys.elementAt(i);
+        if (int.parse(key) > 1600000000) {
+          data.add(
+            ChartData(
+              DateTime.fromMillisecondsSinceEpoch(
+                  (int.parse(key) * 1000) - DateTime.now().timeZoneOffset.inMilliseconds),
+              responseBody[key],
+            ),
+          );
+        }
+      }
+      return data;
+    } catch (e) {
+      print(e);
+    }
+    return [];
+  }
+
+  Future<void> downloadLog(Sensor sensor) async {
+    try {
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+        'UAdd': sensor.getSensorID(),
+        'Log': 1,
+      };
+      Map responseBody = await getData('sensor', requestBody);
+      var status = await Permission.storage.status;
+      if (!status.isGranted) {
+        await Permission.storage.request();
+      }
+      Directory tempDir = await DownloadsPathProvider.downloadsDirectory;
+      var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}';
+      await File(filePath).writeAsString(responseBody.toString());
+      return;
+    } catch (e) {
+      print(e);
+    }
+    return null;
   }
 }
 
