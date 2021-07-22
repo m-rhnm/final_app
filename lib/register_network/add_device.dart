@@ -22,11 +22,12 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
 
   bool _waitForNewDevice = false;
   Communication _com;
+  bool _isSending = false;
 
   @override
   void initState() {
     _com = Communication(nuid: widget._nuid);
-    _com.checkLocalConnection();
+    _com.checkLocalConnection(true);
     super.initState();
   }
 
@@ -124,7 +125,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       }
                     });
                   } else if (_com.getConnectionType() == Connection.internet) {
-                    _com.checkLocalConnection();
+                    _com.checkLocalConnection(true);
                   }
                 } else if (_devices.length == 0) {
                   newDeviceFound(DeviceInfo(name: 'Unit1', uadd: 1, type: DeviceType.unit));
@@ -252,18 +253,27 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                     ),
                     child: Align(
                       alignment: Alignment.center,
-                      child: Text(
-                        'Next',
-                        style: TextStyle(
-                          fontSize: _screenHeight * 0.025,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: _isSending
+                          ? Container(
+                              height: _screenHeight * 0.03,
+                              width: _screenHeight * 0.03,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3.0,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              'Next',
+                              style: TextStyle(
+                                fontSize: _screenHeight * 0.025,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                   onTap: () {
                     if (_devices.length > 1) {
-                      _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
+                      allAdded();
                     }
                   },
                 ),
@@ -532,12 +542,29 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                             _validationMode = AutovalidateMode.onUserInteraction;
                           });
                           if (_formKey.currentState.validate()) {
-                            device.name = _nameController.text;
-                            setState(() {
-                              _devices.add(device);
-                              _waitForNewDevice = false;
+                            bool _isSame = false;
+                            List.generate(_devices.length, (index) {
+                              if (_nameController.text == _devices[index].name) _isSame = true;
                             });
-                            Navigator.pop(context);
+                            if (!_isSame) {
+                              device.name = _nameController.text;
+                              setState(() {
+                                _devices.add(device);
+                                _waitForNewDevice = false;
+                              });
+                              Navigator.pop(context);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: Colors.red[700],
+                                  content: Text(
+                                    'Device name is repetitive!',
+                                    style: TextStyle(fontSize: _modalHeight * 0.02),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              );
+                            }
                           }
                         },
                       ),
@@ -546,6 +573,115 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                 ],
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  void allAdded() {
+    showModalBottomSheet(
+      backgroundColor: AppTheme.mainBackgroud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
+      context: context,
+      builder: (BuildContext context) {
+        double _modalHeight = MediaQuery.of(context).size.height;
+        double _modalWidth = MediaQuery.of(context).size.width;
+        return Container(
+          padding: EdgeInsets.only(top: _modalHeight * 0.03),
+          alignment: Alignment.center,
+          height: _modalHeight * 0.20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: _modalHeight * 0.025,
+                    color: Colors.black,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(text: 'Are you sure you added all devices?'),
+                  ],
+                ),
+              ),
+              Divider(
+                color: AppTheme.mainBackgroud,
+                height: _modalHeight * 0.03,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'No',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: AppTheme.mainColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Yes',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () {
+                      _isSending = true;
+                      try {
+                        _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
+                        Navigator.pop(context);
+                      } on Exception catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: Colors.red[700],
+                            content: Text(
+                              'Error on sending packet!',
+                              style: TextStyle(fontSize: _modalHeight * 0.02),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },

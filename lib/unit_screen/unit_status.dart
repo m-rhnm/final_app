@@ -515,7 +515,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     _uv = false;
                     _uvDuration = Duration.zero;
                   } else {
-                    _uvDuration = Duration(minutes: 8);
+                    _uvDuration = Duration(minutes: 30);
                     _uv = true;
                   }
                 });

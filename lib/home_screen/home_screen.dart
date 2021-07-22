@@ -147,6 +147,7 @@ class HomeScreenData {
   Duration sleepDuration, boostDuration, uvDuration, powerSaveDuration;
   bool systemOn, sleepCalender, uvCalender;
   Duration sleepStart, sleepStop, uvStart, uvStop;
+  DateTime lastUpdate;
 
   HomeScreenData({
     int aqi = 0,
@@ -163,6 +164,7 @@ class HomeScreenData {
     Duration sleepStop = Duration.zero,
     Duration uvStart = Duration.zero,
     Duration uvStop = Duration.zero,
+    DateTime lastUpdate,
   })  : this.aqi = aqi,
         this.temp = temp,
         this.hum = hum,
@@ -176,7 +178,8 @@ class HomeScreenData {
         this.sleepStart = sleepStart,
         this.sleepStop = sleepStop,
         this.uvStart = uvStart,
-        this.uvStop = uvStop;
+        this.uvStop = uvStop,
+        this.lastUpdate = lastUpdate;
 
   Map toMap() {
     Map state = {
@@ -194,6 +197,7 @@ class HomeScreenData {
       'sleepStop': this.sleepStop.inSeconds,
       'uvStart': this.uvStart.inSeconds,
       'uvStop': this.uvStop.inSeconds,
+      'lastUpdate': this.lastUpdate.toString(),
     };
     return state;
   }
@@ -214,6 +218,7 @@ class HomeScreenData {
       sleepStop: Duration(seconds: state['sleepStop']),
       uvStart: Duration(seconds: state['uvStart']),
       uvStop: Duration(seconds: state['uvStop']),
+      lastUpdate: DateTime.parse(state['lastUpdate']),
     );
   }
 }

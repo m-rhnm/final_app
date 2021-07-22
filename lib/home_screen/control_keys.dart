@@ -17,6 +17,7 @@ class ControlKeys extends StatefulWidget {
 
 class _ControlKeysState extends State<ControlKeys> {
   HomeScreenData _homeData = HomeScreenData();
+  Duration time2LastUpdate;
 
   final List buttons = <Button>[
     Button(
@@ -42,6 +43,7 @@ class _ControlKeysState extends State<ControlKeys> {
   void didUpdateWidget(covariant ControlKeys oldWidget) {
     setState(() {
       _homeData = widget.homeData;
+      time2LastUpdate = DateTime.now().difference(_homeData.lastUpdate);
     });
     super.didUpdateWidget(oldWidget);
   }
@@ -62,47 +64,62 @@ class _ControlKeysState extends State<ControlKeys> {
               left: _screenWidth * 0.07,
               right: _screenWidth * 0.07,
             ),
-            child: Container(
-              height: 20,
-              width: (widget._com.getConnectionType() == Connection.internet) ? 150 : 140,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10.0),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  height: 20,
+                  width: (widget._com.getConnectionType() == Connection.internet) ? 150 : 140,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10.0),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: (widget._com.getConnectionType() == Connection.local)
-                          ? AppTheme.mainColor
-                          : (widget._com.getConnectionType() == Connection.internet)
-                              ? AppTheme.deactive
-                              : Color(0xFFF73A61),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: (widget._com.getConnectionType() == Connection.local)
+                              ? AppTheme.mainColor
+                              : (widget._com.getConnectionType() == Connection.internet)
+                                  ? AppTheme.deactive
+                                  : Color(0xFFF73A61),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      Text(
+                        (widget._com.getConnectionType() == Connection.local)
+                            ? 'Local Connection'
+                            : (widget._com.getConnectionType() == Connection.internet)
+                                ? 'Internet Connection'
+                                : 'No Connection',
+                        style: TextStyle(
+                          fontFamily: 'WorkSans',
+                          fontSize: 13,
+                        ),
+                      )
+                    ],
                   ),
+                ),
+                if (widget._com.getConnectionType() == Connection.internet)
                   Text(
-                    (widget._com.getConnectionType() == Connection.local)
-                        ? 'Local Connection'
-                        : (widget._com.getConnectionType() == Connection.internet)
-                            ? 'Internet Connection'
-                            : 'No Connection',
+                    time2LastUpdate > Duration(hours: 24)
+                        ? 'Last update ${time2LastUpdate.inDays} days ago'
+                        : 'Last update at ${_homeData.lastUpdate.hour}:${_homeData.lastUpdate.minute.toString().padLeft(2, '0')}',
                     style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: 13,
+                      fontSize: 11,
                     ),
-                  )
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
           GridView.count(

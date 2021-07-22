@@ -39,6 +39,7 @@ class MyApp extends StatelessWidget {
                   if (user['role'] == 'setup')
                     return RegisterNetwork(
                       user: user,
+                      isNew: true,
                     );
                   else
                     return MainScreen(user);

@@ -1,6 +1,7 @@
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:wifi_iot/wifi_iot.dart';
+import 'package:open_settings/open_settings.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
@@ -9,20 +10,20 @@ class HubConnectScreen extends StatefulWidget {
   final Function _onNext, _onBack;
   final Map _selectedNetwork;
   final String _nuid;
-  HubConnectScreen({Function next, Function back, Map selectedNetwork, String nuid})
+  final bool _isNew;
+  HubConnectScreen({Function next, Function back, Map selectedNetwork, String nuid, bool isNew})
       : _onNext = next,
         _onBack = back,
         _selectedNetwork = selectedNetwork,
-        _nuid = nuid;
+        _nuid = nuid,
+        _isNew = isNew;
   @override
   _HubConnectScreenState createState() => _HubConnectScreenState();
 }
 
 class _HubConnectScreenState extends State<HubConnectScreen> {
-  bool _isNetworkSelected = true;
   List<WifiNetwork> ssidList = [];
 
-  int _selectedSSID = 0xFFFF;
   bool _loading = false;
 
   @override
@@ -68,10 +69,12 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return StepProgress(
-                    constraints: consts,
-                    step: 2,
-                  );
+                  return (widget._isNew)
+                      ? StepProgress(
+                          constraints: consts,
+                          step: 2,
+                        )
+                      : Container();
                 },
               ),
             ),
@@ -82,7 +85,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
             Container(
               width: _screenWidth * 0.7,
               child: Text(
-                'Put your preferred unit in \nWi-Fi access point and select it from below.',
+                'Put your preferred unit in \nWi-Fi access point and connect to it.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: _screenHeight * 0.025,
@@ -91,75 +94,101 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
             ),
             Divider(
               color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.02,
+              height: _screenHeight * 0.2,
             ),
-            Container(
-              width: _screenWidth * 0.7,
-              height: _screenHeight * 0.47,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20.0),
-                border: Border.all(
-                  color: (_isNetworkSelected) ? AppTheme.mainColor : Colors.red,
-                  width: 1,
+            InkWell(
+              splashColor: Colors.white.withOpacity(0.3),
+              child: Ink(
+                height: _screenHeight * 0.07,
+                width: _screenWidth * 0.8,
+                decoration: BoxDecoration(
+                  color: AppTheme.mainColor,
+                  borderRadius: BorderRadius.circular(50.0),
                 ),
-                color: Colors.white,
-              ),
-              child: Stack(
-                children: [
-                  ListView(
-                    padding: EdgeInsets.zero,
-                    children: List.generate(ssidList.length, (index) {
-                      return InkWell(
-                        child: Container(
-                          padding: EdgeInsets.all(_screenHeight * 0.015),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.wifi,
-                                color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
-                              ),
-                              // Text('${ssidList[index].level} '),
-                              Text(
-                                '   ${ssidList[index].ssid}',
-                                style: TextStyle(
-                                  color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        onTap: () {
-                          setState(() {
-                            _selectedSSID = index;
-                            _isNetworkSelected = true;
-                          });
-                        },
-                      );
-                    }),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Connect to Hub AP',
+                    style: TextStyle(
+                      fontSize: _screenHeight * 0.025,
+                      color: Colors.white,
+                    ),
                   ),
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(onPressed: scanWiFi, icon: Icon(Icons.refresh)),
-                  ),
-                ],
-              ),
-            ),
-            if (!_isNetworkSelected)
-              Text(
-                'Select Wi-Fi SSID',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 11,
                 ),
               ),
+              onTap: () {
+                if (!_loading) {
+                  OpenSettings.openWIFISetting();
+                }
+              },
+            ),
+            // Container(
+            //   width: _screenWidth * 0.7,
+            //   height: _screenHeight * 0.47,
+            //   decoration: BoxDecoration(
+            //     borderRadius: BorderRadius.circular(20.0),
+            //     border: Border.all(
+            //       color: (_isNetworkSelected) ? AppTheme.mainColor : Colors.red,
+            //       width: 1,
+            //     ),
+            //     color: Colors.white,
+            //   ),
+            //   child: Stack(
+            //     children: [
+            //       ListView(
+            //         padding: EdgeInsets.zero,
+            //         children: List.generate(ssidList.length, (index) {
+            //           return InkWell(
+            //             child: Container(
+            //               padding: EdgeInsets.all(_screenHeight * 0.015),
+            //               decoration: BoxDecoration(
+            //                 border: Border(
+            //                   bottom: BorderSide(width: 1.0, color: Colors.grey[300]),
+            //                 ),
+            //               ),
+            //               child: Row(
+            //                 children: [
+            //                   Icon(
+            //                     Icons.wifi,
+            //                     color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
+            //                   ),
+            //                   // Text('${ssidList[index].level} '),
+            //                   Text(
+            //                     '   ${ssidList[index].ssid}',
+            //                     style: TextStyle(
+            //                       color: (_selectedSSID == index) ? AppTheme.mainColor : Colors.black,
+            //                     ),
+            //                   ),
+            //                 ],
+            //               ),
+            //             ),
+            //             onTap: () {
+            //               setState(() {
+            //                 _selectedSSID = index;
+            //                 _isNetworkSelected = true;
+            //               });
+            //             },
+            //           );
+            //         }),
+            //       ),
+            //       Align(
+            //         alignment: Alignment.topRight,
+            //         child: IconButton(onPressed: scanWiFi, icon: Icon(Icons.refresh)),
+            //       ),
+            //     ],
+            //   ),
+            // ),
+            // if (!_isNetworkSelected)
+            //   Text(
+            //     'Select Wi-Fi SSID',
+            //     style: TextStyle(
+            //       color: Colors.red,
+            //       fontSize: 11,
+            //     ),
+            //   ),
             Divider(
               color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.05,
+              height: _screenHeight * 0.28,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -196,7 +225,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                               ),
                             )
                           : Text(
-                              'Next',
+                              widget._isNew ? 'Next' : 'Finish',
                               style: TextStyle(
                                 fontSize: _screenHeight * 0.025,
                                 color: Colors.white,
@@ -206,53 +235,25 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                   ),
                   onTap: () async {
                     if (!_loading) {
-                      if (_selectedSSID != 0xFFFF) {
-                        setState(() {
-                          _loading = true;
-                        });
-                        await WiFiForIoTPlugin.registerWifiNetwork(
-                          ssidList[_selectedSSID].ssid,
-                          password: '12345678',
-                          security: NetworkSecurity.WPA,
-                        );
-                        WiFiForIoTPlugin.connect(ssidList[_selectedSSID].ssid,
-                                password: '12345678',
-                                security: NetworkSecurity.WPA,
-                                joinOnce: false,
-                                withInternet: false)
-                            .then((value) {
-                          if (value) {
-                            try {
-                              Future.delayed(Duration(seconds: 3)).then((value) {
-                                Communication()
-                                    .registerSetSSID(
-                                        widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
-                                    .then((value) async {
-                                  if (value) {
-                                    await Future.delayed(Duration(seconds: 5));
-                                    widget._onNext();
-                                  } else
-                                    setState(() {
-                                      _loading = false;
-                                    });
+                      setState(() {
+                        _loading = true;
+                      });
+                      WiFiForIoTPlugin.getSSID().then((value) {
+                        if (value.contains('iCare_AccessPoint')) {
+                          try {
+                            Communication()
+                                .registerSetSSID(
+                                    widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
+                                .then((value) async {
+                              if (value) {
+                                await Future.delayed(Duration(seconds: 5));
+                                widget._onNext();
+                              } else
+                                setState(() {
+                                  _loading = false;
                                 });
-                              });
-                            } catch (e) {
-                              setState(() {
-                                _loading = false;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: Colors.red[700],
-                                  content: Text(
-                                    'Failed send packet. Try agian!',
-                                    style: TextStyle(fontSize: _screenHeight * 0.02),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              );
-                            }
-                          } else {
+                            });
+                          } catch (e) {
                             setState(() {
                               _loading = false;
                             });
@@ -260,21 +261,31 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                               SnackBar(
                                 backgroundColor: Colors.red[700],
                                 content: Text(
-                                  'Failed to connect. Try agian!',
+                                  'Failed send packet. Try agian!',
                                   style: TextStyle(fontSize: _screenHeight * 0.02),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
                             );
                           }
-                        });
-                        // await WiFiForIoTPlugin.connect(ssid);
-                        // widget._onNext(_selectedNetwork);
-                      } else {
-                        setState(() {
-                          _isNetworkSelected = false;
-                        });
-                      }
+                        } else {
+                          setState(() {
+                            _loading = false;
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.red[700],
+                              content: Text(
+                                'Connect to Wrong AP',
+                                style: TextStyle(fontSize: _screenHeight * 0.02),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        }
+                      });
+                      // await WiFiForIoTPlugin.connect(ssid);
+                      // widget._onNext(_selectedNetwork);
                     }
                   },
                 ),

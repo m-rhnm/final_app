@@ -110,6 +110,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 profileItem(
                     height: _screenHeight,
                     width: _screenWidth,
+                    title: 'Change AP',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisterNetwork(
+                            step: 1,
+                            isNew: false,
+                            user: widget.com.getUser(),
+                          ),
+                        ),
+                      );
+                    },
+                    icon: Icons.wifi_rounded),
+                profileItem(
+                    height: _screenHeight,
+                    width: _screenWidth,
                     title: 'Log out',
                     onPressed: () {
                       LocalStorage storage = LocalStorage('userAuth.json');
@@ -123,22 +140,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       });
                     },
                     icon: Icons.logout),
-                if (widget.com.getUserRole() == 'setup')
-                  profileItem(
-                      height: _screenHeight,
-                      width: _screenWidth,
-                      title: 'Reset factory',
-                      onPressed: () {
-                        widget.com.resetFactory(true).then((value) => Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => RegisterNetwork(
-                                  user: widget.com.getUser(),
-                                ),
-                              ),
-                            ));
-                      },
-                      icon: Icons.settings_backup_restore),
+
+                // if (widget.com.getUserRole() == 'setup')
+                //   profileItem(
+                //       height: _screenHeight,
+                //       width: _screenWidth,
+                //       title: 'Reset factory',
+                //       onPressed: () {
+                //         widget.com.resetFactory(true).then((value) => Navigator.pushReplacement(
+                //               context,
+                //               MaterialPageRoute(
+                //                 builder: (context) => RegisterNetwork(
+                //                   user: widget.com.getUser(),
+                //                 ),
+                //               ),
+                //             ));
+                //       },
+                //       icon: Icons.settings_backup_restore),
                 Divider(
                   height: _screenHeight * 0.1,
                   color: AppTheme.mainBackgroud,

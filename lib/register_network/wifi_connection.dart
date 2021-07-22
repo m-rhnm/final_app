@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:wifi_iot/wifi_iot.dart';
+// import 'package:wifi_iot/wifi_iot.dart';
+import 'package:wifi_flutter/wifi_flutter.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
 
 class WifiConnectionScreen extends StatefulWidget {
   final Function _onNext, _onBack;
-  WifiConnectionScreen({Function next, Function back})
+  final bool _isNew;
+  WifiConnectionScreen({Function next, Function back, bool isNew})
       : _onNext = next,
-        _onBack = back;
+        _onBack = back,
+        _isNew = isNew;
   @override
   _WifiConnectionScreenState createState() => _WifiConnectionScreenState();
 }
@@ -30,11 +33,11 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
     super.initState();
   }
 
-  @override
-  void didUpdateWidget(covariant WifiConnectionScreen oldWidget) {
-    scanWiFi();
-    super.didUpdateWidget(oldWidget);
-  }
+  // @override
+  // void didUpdateWidget(covariant WifiConnectionScreen oldWidget) {
+  //   scanWiFi();
+  //   super.didUpdateWidget(oldWidget);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +68,12 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
               height: _screenHeight * 0.07,
               child: LayoutBuilder(
                 builder: (ctx, consts) {
-                  return StepProgress(
-                    constraints: consts,
-                    step: 1,
-                  );
+                  return (widget._isNew)
+                      ? StepProgress(
+                          constraints: consts,
+                          step: 1,
+                        )
+                      : Container();
                 },
               ),
             ),
@@ -263,9 +268,9 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   }
 
   void scanWiFi() {
-    WiFiForIoTPlugin.loadWifiList().then((list) {
+    WifiFlutter.scanNetworks().then((list) {
       setState(() {
-        ssidList = list;
+        ssidList = list.toList();
       });
     });
   }

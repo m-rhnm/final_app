@@ -30,7 +30,7 @@ class Communication {
     _cnt = 0;
   }
 
-  Future<void> checkLocalConnection() async {
+  Future<void> checkLocalConnection(bool checkNUID) async {
     FlutterMdnsPlugin _mdnsPlugin;
     DiscoveryCallbacks discoveryCallbacks;
 
@@ -39,11 +39,14 @@ class Communication {
         if (info.name.contains('Raiwan-Nojan')) {
           _url = info.address;
           connection = Connection.local;
-          getData('check-nuid', {'nuid': _nuid}).then((value) {
-            if (value['status'] != 'true' || value == null) {
-              connection = Connection.internet;
-            }
-          });
+          if (checkNUID) {
+            getData('check-nuid', {'nuid': _nuid}).then((value) {
+              print(value);
+              if (value['status'] != 'true' || value == null) {
+                connection = Connection.internet;
+              }
+            });
+          }
         }
       },
     );
@@ -132,8 +135,7 @@ class Communication {
       Map responseBody = await getData('units-status', requestBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['units'];
-      else
-        responseBody = null;
+      else if (connection == Connection.internet) responseBody = null;
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -145,14 +147,13 @@ class Communication {
             mode: (connection == Connection.local) ? int.parse(responseBody[key]['Md']) : responseBody[key]['Md'],
             fanSpeed: (connection == Connection.local) ? int.parse(responseBody[key]['FS']) : responseBody[key]['FS'],
             filter1: (connection == Connection.local)
-                ? int.parse(responseBody[key]['fil1LSR'])
-                : responseBody[key]['fil1LSR'],
-            filter2: (connection == Connection.local)
-                ? int.parse(responseBody[key]['fil2LSR'])
-                : responseBody[key]['fil2LSR'],
+                ? int.parse(responseBody[key]['dustLSR'])
+                : responseBody[key]['dustLSR'],
+            filter2:
+                (connection == Connection.local) ? int.parse(responseBody[key]['gasLSR']) : responseBody[key]['gasLSR'],
             filter3: (connection == Connection.local)
-                ? int.parse(responseBody[key]['fil3LSR'])
-                : responseBody[key]['fil3LSR'],
+                ? int.parse(responseBody[key]['hepaLSR'])
+                : responseBody[key]['hepaLSR'],
             uvLife:
                 (connection == Connection.local) ? int.parse(responseBody[key]['uvLSR']) : responseBody[key]['uvLSR'],
             sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
@@ -203,9 +204,8 @@ class Communication {
     try {
       Map responseBody = await getData('sensors-status', requestBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
-        responseBody = responseBody['data'];
-      else
-        responseBody = null;
+        responseBody = responseBody['data']['sensors'];
+      else if (connection == Connection.internet) responseBody = null;
       print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -250,9 +250,8 @@ class Communication {
       // print(responseBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['home'];
-      else
-        responseBody = null;
-      // print(responseBody);
+      else if (connection == Connection.internet) responseBody = null;
+      print(responseBody);
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
@@ -267,6 +266,7 @@ class Communication {
         sleepStop: Duration(seconds: int.parse(responseBody['SStop'])),
         uvStart: Duration(seconds: int.parse(responseBody['UStart'])),
         uvStop: Duration(seconds: int.parse(responseBody['UStop'])),
+        lastUpdate: DateTime.parse(responseBody['date']),
       );
       return home;
     } catch (e) {
@@ -451,7 +451,7 @@ class Communication {
 
   Future<void> resetFactory(bool checkLifeSpan) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
-    Map requestBody = {'ts': now, 'nuid': _nuid, 'LS': checkLifeSpan ? 1 : 0};
+    Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
     try {
       Map responseBody = await getData('reset-factory', requestBody);
       print(responseBody);
@@ -611,16 +611,16 @@ class Communication {
                   : 'weekly',
       };
       Map responseBody = await getData((connection == Connection.internet) ? 'chart' : 'sensor', requestBody);
-      print(responseBody);
+      // print(responseBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data'];
-      else
-        responseBody = {};
+      else if (connection == Connection.internet) responseBody = {};
       connection = lastConnection;
-      print(responseBody);
+      // print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
         if (int.parse(key) > 1600000000) {
+          print(key);
           data.add(
             ChartData(
               DateTime.fromMillisecondsSinceEpoch(

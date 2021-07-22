@@ -42,12 +42,29 @@ class _AqiComparisonState extends State<AqiComparison> {
             (widget.city == null) ? 102 : widget.city['data']['current']['pollution']['aqius'],
           ),
           location(_containerWidth, _containerHeight),
+          notification(_containerWidth, _containerHeight),
           indoorSituation(_containerWidth, _containerHeight, widget.homeScreenData.aqi, widget.homeScreenData.temp,
               widget.homeScreenData.hum),
           LayoutBuilder(builder: (context, constraints) {
             return weather(constraints);
           }),
         ],
+      ),
+    );
+  }
+
+  Widget notification(double width, double height) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: height * 0.12,
+        right: width * 0.03,
+      ),
+      child: Align(
+        alignment: Alignment.topRight,
+        child: Icon(
+          Icons.notifications_none_rounded,
+          size: height * 0.09,
+        ),
       ),
     );
   }

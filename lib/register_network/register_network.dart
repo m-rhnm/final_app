@@ -13,7 +13,12 @@ import '../main_screen.dart';
 
 class RegisterNetwork extends StatefulWidget {
   final Map _user;
-  RegisterNetwork({Map user}) : _user = user;
+  final int _step;
+  final bool _isNew;
+  RegisterNetwork({Map user, int step, @required bool isNew})
+      : _user = user,
+        _step = step,
+        _isNew = isNew;
   @override
   _RegisterNetworkState createState() => _RegisterNetworkState();
 }
@@ -26,6 +31,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
 
   @override
   void initState() {
+    if (widget._step != null) _step = widget._step;
+
     super.initState();
   }
 
@@ -34,7 +41,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     return WillPopScope(
       onWillPop: () async {
-        if (_step != 0) {
+        if (_step != 0 && widget._isNew) {
           return false;
         }
         return true;
@@ -57,13 +64,15 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
                     ? WifiConnectionScreen(
                         next: selectWifiNext,
                         back: selectWifiBack,
+                        isNew: widget._isNew,
                       )
                     : (_step == 2)
                         ? HubConnectScreen(
                             next: connectHubNext,
                             back: connectHubBack,
                             selectedNetwork: _selectedNetwork,
-                            nuid: _nuid,
+                            nuid: (widget._isNew) ? _nuid : widget._user['data']['network']['nuid'],
+                            isNew: widget._isNew,
                           )
                         : (_step == 3)
                             ? AddDeviceScreen(
@@ -103,15 +112,23 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void selectWifiBack() {
-    setState(() {
-      _step = 0;
-    });
+    if (widget._isNew) {
+      setState(() {
+        _step = 0;
+      });
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   void connectHubNext() {
-    setState(() {
-      _step = 3;
-    });
+    if (widget._isNew) {
+      setState(() {
+        _step = 3;
+      });
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   void connectHubBack() {

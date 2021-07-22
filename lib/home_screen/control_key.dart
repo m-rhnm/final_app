@@ -172,7 +172,9 @@ class _ControlKeyState extends State<ControlKey> {
         if (widget.isActive) {
           setState(() {
             if (_duration <= Duration.zero) {
-              _duration = Duration(hours: 8);
+              _duration = widget.text == 'Sleep'
+                  ? Duration(hours: 8)
+                  : _duration = widget.text == 'Boost' ? Duration(hours: 1) : Duration(minutes: 30);
               handleTimer(false);
             } else {
               if (_durationTimer != null) _durationTimer.cancel();

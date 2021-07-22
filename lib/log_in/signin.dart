@@ -186,7 +186,7 @@ class _SignInState extends State<SignIn> {
                                         .sendSignIn(_phoneNumberController.text, _passwordController.text, '123456789');
 
                                     if (response['status'] == 200) {
-                                      if (response['data']['network']['nuid'] != '') {
+                                      if (response['data']['network']['nuid'] != '' || response['role'] == 'setup') {
                                         var storage = LocalStorage('userAuth.json');
                                         await storage.ready;
                                         await storage.setItem('user', response);
@@ -197,6 +197,7 @@ class _SignInState extends State<SignIn> {
                                           if (response['role'] == 'setup')
                                             return RegisterNetwork(
                                               user: response,
+                                              isNew: true,
                                             );
                                           else {
                                             if (response['data']['network']['nuid'] != '')

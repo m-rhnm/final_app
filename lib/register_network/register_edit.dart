@@ -1,7 +1,9 @@
-import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
+import 'package:localstorage/localstorage.dart';
 
 import '../theme.dart';
+import '../communication.dart';
+import '../log_in/signin.dart';
 
 class RegisterOrEdit extends StatefulWidget {
   final Function _onRegisterTap;
@@ -18,6 +20,27 @@ class RegisterOrEdit extends StatefulWidget {
 
 class _RegisterOrEditState extends State<RegisterOrEdit> {
   bool _getNUID = false;
+  Communication communication;
+
+  final LocalStorage storage = LocalStorage('userAuth.json');
+  Map user;
+  @override
+  void initState() {
+    storage.ready.then((value) {
+      user = storage.getItem('user');
+    });
+    communication = Communication();
+    Future.delayed(Duration.zero).then((value) async {
+      await communication.checkLocalConnection(false);
+      if (mounted) {
+        setState(() {
+          communication.setReady();
+        });
+      }
+    });
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
@@ -33,44 +56,6 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
               color: AppTheme.mainBackgroud,
               height: _screenHeight * 0.2,
             ),
-            if (!_getNUID)
-              TextButton(
-                onPressed: () async {
-                  setState(() {
-                    _getNUID = true;
-                  });
-                  Map res = await Communication(user: widget._user).getNetworkID();
-                  if (res != null && res['status'] == 200) {
-                    String nuid = res['data']['network']['nuid'];
-                    widget._onRegisterTap(nuid);
-                  } else {
-                    setState(() {
-                      _getNUID = false;
-                    });
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text(
-                          res['state'],
-                          style: TextStyle(fontSize: _screenHeight * 0.02),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: Text(
-                  'Register New Network.',
-                  style: TextStyle(fontSize: _screenHeight * 0.033),
-                ),
-              ),
-            if (_getNUID)
-              Container(
-                height: _screenHeight * 0.05,
-                width: _screenHeight * 0.05,
-                child: CircularProgressIndicator(),
-              ),
-            Text('Or', style: TextStyle(fontSize: _screenHeight * 0.028)),
             InkWell(
               splashColor: Colors.white24,
               child: Ink(
@@ -82,23 +67,183 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
                 ),
                 child: Align(
                   alignment: Alignment.center,
-                  child: Text(
-                    'Continue with current network',
-                    style: TextStyle(color: Colors.white, fontSize: _screenHeight * 0.023),
-                  ),
+                  child: (_getNUID)
+                      ? Container(
+                          height: _screenHeight * 0.05,
+                          width: _screenHeight * 0.05,
+                          child: CircularProgressIndicator(),
+                        )
+                      : Text(
+                          'Register New Network',
+                          style: TextStyle(color: Colors.white, fontSize: _screenHeight * 0.027),
+                        ),
                 ),
               ),
-              onTap: () {
-                widget._onNUIDEnter();
+              onTap: () async {
+                if (!_getNUID) {
+                  setState(() {
+                    _getNUID = true;
+                  });
+                  if (user['data']['network']['nuid'] == '' || user['data']['network']['nuid'] == null) {
+                    Map res = await Communication(user: widget._user).getNetworkID();
+                    if (res != null && res['status'] == 200) {
+                      String nuid = res['data']['network']['nuid'];
+                      user['data']['network']['nuid'] = nuid;
+                      storage.setItem('user', user);
+                      widget._onRegisterTap(nuid);
+                    } else {
+                      setState(() {
+                        _getNUID = false;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.red,
+                          content: Text(
+                            res['state'],
+                            style: TextStyle(fontSize: _screenHeight * 0.02),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+                  } else {
+                    String nuid = user['data']['network']['nuid'];
+                    widget._onRegisterTap(nuid);
+                  }
+                }
               },
             ),
-            Divider(
-              color: AppTheme.mainBackgroud,
-              height: _screenHeight * 0.001,
+            Text('Or', style: TextStyle(fontSize: _screenHeight * 0.028)),
+            TextButton(
+              onPressed: communication.getConnectionType() == Connection.local ? () => resetFactoryConfirm() : null,
+              child: Text(
+                'Reset Factory',
+                style: TextStyle(fontSize: _screenHeight * 0.03),
+              ),
+            ),
+            // Divider(
+            //   color: AppTheme.mainBackgroud,
+            //   height: _screenHeight * 0.001,
+            // ),
+            TextButton(
+              onPressed: () {
+                storage.ready.then((value) {
+                  storage.setItem('user', null).then((value) => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SignIn(),
+                        ),
+                      ));
+                });
+              },
+              child: Icon(
+                Icons.logout_rounded,
+                size: _screenHeight * 0.05,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void resetFactoryConfirm() {
+    showModalBottomSheet(
+      backgroundColor: AppTheme.mainBackgroud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
+      context: context,
+      builder: (BuildContext context) {
+        double _modalHeight = MediaQuery.of(context).size.height;
+        double _modalWidth = MediaQuery.of(context).size.width;
+        return Container(
+          padding: EdgeInsets.only(top: _modalHeight * 0.03),
+          alignment: Alignment.center,
+          height: _modalHeight * 0.20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: _modalHeight * 0.025,
+                    color: Colors.black,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(text: 'Are you sure you want to \n'),
+                    TextSpan(
+                      text: 'reset factory',
+                      style: TextStyle(color: AppTheme.mainColor),
+                    ),
+                    TextSpan(text: '?'),
+                  ],
+                ),
+              ),
+              Divider(
+                color: AppTheme.mainBackgroud,
+                height: _modalHeight * 0.03,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'No',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: AppTheme.mainColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Reset',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () {
+                      communication.resetFactory(true);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -41,7 +41,7 @@ class _SystemConfigState extends State<SystemConfig> {
       }
     }
     _selectedSensor = List.generate(_units.length, (index) => null);
-    _com.checkLocalConnection();
+    _com.checkLocalConnection(true);
     super.initState();
   }
 
