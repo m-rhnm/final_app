@@ -99,7 +99,7 @@ class _SensorScreenState extends State<SensorScreen> {
                       communication: widget._com,
                     ),
                     if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
-                    if (sensors.isNotEmpty) Chart(_chartScale, _chartData),
+                    if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType),
                     if (sensors.isNotEmpty)
                       SensorsData(
                         sensor: sensors[selectedSensor],

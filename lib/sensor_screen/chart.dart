@@ -9,8 +9,8 @@ class Chart extends StatelessWidget {
   final Defines _defines = Defines();
   final ChartScale _chartScale;
   final List<ChartData> _data;
-
-  Chart(this._chartScale, this._data);
+  final String _sensorType;
+  Chart(this._chartScale, this._data, this._sensorType);
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -19,7 +19,7 @@ class Chart extends StatelessWidget {
       child: SfCartesianChart(
         plotAreaBorderWidth: 0,
         primaryXAxis: DateTimeAxis(
-          visibleMaximum: (_data.isNotEmpty) ? _data.last.time : DateTime.now(),
+          visibleMaximum: DateTime.now(),
           visibleMinimum: (_data.isNotEmpty)
               ? DateTime.fromMillisecondsSinceEpoch(_data.last.time.millisecondsSinceEpoch -
                   ((_chartScale == ChartScale.hourly)
@@ -42,22 +42,25 @@ class Chart extends StatelessWidget {
         ),
         series: <ColumnSeries<ChartData, DateTime>>[
           ColumnSeries<ChartData, DateTime>(
+            animationDuration: 12000000,
             dataSource: _data,
             xValueMapper: (ChartData data, _) => data.time,
             yValueMapper: (ChartData data, _) => data.value,
             pointColorMapper: (ChartData data, _) {
-              if (data.value < _defines.aqiRefrence['levels']['good']) {
-                return Color(_defines.aqiRefrence['color']['good']);
-              } else if (data.value < _defines.aqiRefrence['levels']['moderate']) {
-                return Color(_defines.aqiRefrence['color']['moderate']);
-              } else if (data.value < _defines.aqiRefrence['levels']['sensitive']) {
-                return Color(_defines.aqiRefrence['color']['sensitive']);
-              } else if (data.value < _defines.aqiRefrence['levels']['unhealthy']) {
-                return Color(_defines.aqiRefrence['color']['unhealthy']);
-              } else if (data.value < _defines.aqiRefrence['levels']['veryUnhealthy']) {
-                return Color(_defines.aqiRefrence['color']['veryUnhealthy']);
-              } else if (data.value < _defines.aqiRefrence['levels']['hazardous']) {
-                return Color(_defines.aqiRefrence['color']['hazardous']);
+              if (_sensorType == 'AQI') {
+                if (data.value < _defines.aqiRefrence['levels']['good']) {
+                  return Color(_defines.aqiRefrence['color']['good']);
+                } else if (data.value < _defines.aqiRefrence['levels']['moderate']) {
+                  return Color(_defines.aqiRefrence['color']['moderate']);
+                } else if (data.value < _defines.aqiRefrence['levels']['sensitive']) {
+                  return Color(_defines.aqiRefrence['color']['sensitive']);
+                } else if (data.value < _defines.aqiRefrence['levels']['unhealthy']) {
+                  return Color(_defines.aqiRefrence['color']['unhealthy']);
+                } else if (data.value < _defines.aqiRefrence['levels']['veryUnhealthy']) {
+                  return Color(_defines.aqiRefrence['color']['veryUnhealthy']);
+                } else if (data.value < _defines.aqiRefrence['levels']['hazardous']) {
+                  return Color(_defines.aqiRefrence['color']['hazardous']);
+                }
               }
               return AppTheme.mainColor;
             },

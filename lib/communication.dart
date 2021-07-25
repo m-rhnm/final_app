@@ -54,7 +54,7 @@ class Communication {
     _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
     _mdnsPlugin.startDiscovery('_http._tcp');
     await Future.delayed(Duration(seconds: 5));
-    _mdnsPlugin.stopDiscovery();
+    // _mdnsPlugin.stopDiscovery();
     if (connection == Connection.internet) {
       await getHomePageState();
       print(connection);
@@ -101,15 +101,16 @@ class Communication {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http((connection == Connection.internet) ? server_url : '$_url',
-          (connection == Connection.internet) ? server_uri + '/$uri' : '/$uri');
+      Uri url = Uri.http((connection == Connection.local) ? '$_url' : server_url,
+          (connection == Connection.local) ? '/$uri' : server_uri + '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        if (connection == Connection.internet) 'Authorization': 'Bearer ' + _user['token'],
+        if (connection != Connection.local) 'Authorization': 'Bearer ' + _user['token'],
       });
       if (response.statusCode == 200) {
+        if (connection == Connection.noConnection) connection = Connection.internet;
         Map decode = jsonDecode(response.body);
         return decode;
       }
@@ -266,7 +267,7 @@ class Communication {
         sleepStop: Duration(seconds: int.parse(responseBody['SStop'])),
         uvStart: Duration(seconds: int.parse(responseBody['UStart'])),
         uvStop: Duration(seconds: int.parse(responseBody['UStop'])),
-        lastUpdate: DateTime.parse(responseBody['date']),
+        lastUpdate: (connection == Connection.internet) ? DateTime.parse(responseBody['date']) : DateTime.now(),
       );
       return home;
     } catch (e) {
@@ -590,9 +591,9 @@ class Communication {
   }
 
   Future<List<ChartData>> getChartData(Sensor sensor, ChartScale scale, String sensorName) async {
+    Connection lastConnection = connection;
     try {
       List<ChartData> data = [];
-      Connection lastConnection = connection;
       if (scale != ChartScale.hourly) connection = Connection.internet;
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
@@ -620,7 +621,7 @@ class Communication {
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
         if (int.parse(key) > 1600000000) {
-          print(key);
+          // print(key);
           data.add(
             ChartData(
               DateTime.fromMillisecondsSinceEpoch(
@@ -633,6 +634,7 @@ class Communication {
       return data;
     } catch (e) {
       print(e);
+      connection = lastConnection;
     }
     return [];
   }

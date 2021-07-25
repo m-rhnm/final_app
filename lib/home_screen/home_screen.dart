@@ -179,7 +179,7 @@ class HomeScreenData {
         this.sleepStop = sleepStop,
         this.uvStart = uvStart,
         this.uvStop = uvStop,
-        this.lastUpdate = lastUpdate;
+        this.lastUpdate = lastUpdate ?? DateTime.now();
 
   Map toMap() {
     Map state = {

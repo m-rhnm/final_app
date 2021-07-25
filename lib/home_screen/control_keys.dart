@@ -17,7 +17,7 @@ class ControlKeys extends StatefulWidget {
 
 class _ControlKeysState extends State<ControlKeys> {
   HomeScreenData _homeData = HomeScreenData();
-  Duration time2LastUpdate;
+  Duration time2LastUpdate = Duration.zero;
 
   final List buttons = <Button>[
     Button(
@@ -114,7 +114,7 @@ class _ControlKeysState extends State<ControlKeys> {
                   Text(
                     time2LastUpdate > Duration(hours: 24)
                         ? 'Last update ${time2LastUpdate.inDays} days ago'
-                        : 'Last update at ${_homeData.lastUpdate.hour}:${_homeData.lastUpdate.minute.toString().padLeft(2, '0')}',
+                        : 'Last update at ${_homeData.lastUpdate.hour.toString().padLeft(2, '0')}:${_homeData.lastUpdate.minute.toString().padLeft(2, '0')}',
                     style: TextStyle(
                       fontSize: 11,
                     ),
