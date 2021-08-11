@@ -9,6 +9,8 @@ import 'unit_screen/unit_screen.dart';
 import 'profile_screen/profile_screen.dart';
 import 'theme.dart';
 import 'communication.dart';
+import 'defines.dart';
+import 'tablet_navigation.dart';
 
 class MainScreen extends StatefulWidget {
   final Map user;
@@ -20,7 +22,8 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   Communication communication;
   int _currentIndex;
-
+  bool _isTablet = false;
+  double _screenWidth, _screenHeight;
   @override
   void initState() {
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
@@ -39,6 +42,9 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _isTablet = Defines.checkisTablet(context);
+    _screenWidth = MediaQuery.of(context).size.width;
+    _screenHeight = MediaQuery.of(context).size.height;
     return WillPopScope(
       onWillPop: () async {
         if (_currentIndex != 0) {
@@ -52,31 +58,69 @@ class _MainScreenState extends State<MainScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
-          backgroundColor: AppTheme.mainBackgroud,
-          body: Stack(
-            children: [
-              (_currentIndex == 0)
-                  ? HomeScreen(communication, update)
-                  : (_currentIndex == 1)
-                      ? SensorScreen(communication)
-                      : (_currentIndex == 2)
-                          ? UnitScreen(communication)
-                          : ProfileScreen(communication),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: BottomNavigation(
-                  currentIndex: _currentIndex,
-                  onTap: _bottomNavTapped,
+          backgroundColor: _isTablet ? AppTheme.mainColor : AppTheme.mainBackgroud,
+          body: !_isTablet
+              ? Stack(
+                  children: [
+                    (_currentIndex == 0)
+                        ? HomeScreen(communication, update)
+                        : (_currentIndex == 1)
+                            ? SensorScreen(communication)
+                            : (_currentIndex == 2)
+                                ? UnitScreen(communication)
+                                : ProfileScreen(communication),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: BottomNavigation(
+                        currentIndex: _currentIndex,
+                        onTap: _navigationTap,
+                      ),
+                    ),
+                  ],
+                )
+              : Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TabletNavigation(
+                        currentIndex: _currentIndex,
+                        onTap: _navigationTap,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        width: _screenWidth * 0.82,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(_screenHeight * 0.06),
+                            bottomLeft: Radius.circular(_screenHeight * 0.06),
+                          ),
+                          color: AppTheme.mainBackgroud,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 20,
+                            ),
+                          ],
+                        ),
+                        // child: (_currentIndex == 0)
+                        //     ? HomeScreen(communication, update)
+                        //     : (_currentIndex == 1)
+                        //         ? SensorScreen(communication)
+                        //         : (_currentIndex == 2)
+                        //             ? UnitScreen(communication)
+                        //             : ProfileScreen(communication),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
 
-  void _bottomNavTapped(int idx) async {
+  void _navigationTap(int idx) async {
     setState(() {
       _currentIndex = idx;
     });

@@ -6,6 +6,7 @@ import 'package:localstorage/localstorage.dart';
 import 'main_screen.dart';
 import 'log_in/signin.dart';
 import 'register_network/register_network.dart';
+import 'defines.dart';
 
 void main() {
   runApp(MyApp());
@@ -14,10 +15,11 @@ void main() {
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   final LocalStorage storage = LocalStorage('userAuth.json');
+  bool isTablet = false;
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+
     return MaterialApp(
       title: 'iCare',
       debugShowCheckedModeBanner: false,
@@ -32,6 +34,14 @@ class MyApp extends StatelessWidget {
       home: FutureBuilder(
           future: storage.ready,
           builder: (BuildContext context, snapshot) {
+            isTablet = Defines.checkisTablet(context);
+            if (!isTablet)
+              SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+            else {
+              SystemChrome.setPreferredOrientations(
+                  [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
+              SystemChrome.setEnabledSystemUIOverlays([]);
+            }
             if (snapshot.data == true) {
               try {
                 Map user = storage.getItem('user');

@@ -22,7 +22,7 @@ class _SignInState extends State<SignIn> {
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
-  bool _showPassword = false, _isLoadig = false, _isTabletMode = false;
+  bool _showPassword = false, _isLoadig = false, _isTablet = false;
 
   Communication com;
   @override
@@ -35,20 +35,12 @@ class _SignInState extends State<SignIn> {
 
   @override
   Widget build(BuildContext context) {
-    double _width = MediaQuery.of(context).size.width;
-    double _height = MediaQuery.of(context).size.height;
-    // print('Width = $_width');
-    // print('Height = $_height');
+    _isTablet = Defines.checkisTablet(context);
 
-    if (_width > Defines.tabletSizeLimit) _isTabletMode = true;
-    if (_height > 1000 && _height > _width) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
-      _isTabletMode = true;
-    }
-    return LayoutBuilder(builder: _isTabletMode ? buildTabletLayout : buildMobileLayout);
+    return LayoutBuilder(builder: buildLayout);
   }
 
-  Widget buildMobileLayout(BuildContext context, BoxConstraints constraints) {
+  Widget buildLayout(BuildContext context, BoxConstraints constraints) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -69,8 +61,8 @@ class _SignInState extends State<SignIn> {
               padding: EdgeInsets.only(
                 bottom: _screenHeight * 0.02,
                 top: _screenHeight * 0.07,
-                left: _screenWidth * 0.1,
-                right: _screenWidth * 0.1,
+                left: _isTablet ? _screenWidth * 0.3 : _screenWidth * 0.1,
+                right: _isTablet ? _screenWidth * 0.3 : _screenWidth * 0.1,
               ),
               child: Form(
                 autovalidateMode: _validationMode,

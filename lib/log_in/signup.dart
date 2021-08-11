@@ -6,6 +6,7 @@ import 'package:multi_image_picker/multi_image_picker.dart';
 import '../theme.dart';
 import '../communication.dart';
 import 'signin.dart';
+import '../defines.dart';
 
 class SignUp extends StatefulWidget {
   final bool _isNew;
@@ -25,7 +26,7 @@ class _SignUpState extends State<SignUp> {
   final _phoneNumberController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
-  bool _agreeTerms = false, _showPassword = false, _showRepeatPass = false, _isLoading = false;
+  bool _agreeTerms = false, _showPassword = false, _showRepeatPass = false, _isLoading = false, _isTablet = false;
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
   List<Asset> _images = <Asset>[];
@@ -44,6 +45,8 @@ class _SignUpState extends State<SignUp> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+
+    _isTablet = Defines.checkisTablet(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -61,8 +64,8 @@ class _SignUpState extends State<SignUp> {
               padding: EdgeInsets.only(
                 bottom: _screenHeight * 0.02,
                 top: _screenHeight * 0.07,
-                left: _screenWidth * 0.1,
-                right: _screenWidth * 0.1,
+                left: _isTablet ? _screenWidth * 0.3 : _screenWidth * 0.1,
+                right: _isTablet ? _screenWidth * 0.3 : _screenWidth * 0.1,
               ),
               child: Form(
                 autovalidateMode: _validationMode,
@@ -280,7 +283,7 @@ class _SignUpState extends State<SignUp> {
                             child: Container(
                               alignment: Alignment.center,
                               height: _screenHeight * 0.065,
-                              width: _screenWidth * 0.6,
+                              width: _isTablet ? _screenWidth * 0.3 : _screenWidth * 0.6,
                               decoration: BoxDecoration(
                                 color: _agreeTerms || !widget._isNew ? AppTheme.mainColor : AppTheme.deactive,
                                 borderRadius: BorderRadius.circular(50.0),
