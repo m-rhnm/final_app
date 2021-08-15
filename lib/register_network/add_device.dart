@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../device_info.dart';
 import '../theme.dart';
 import 'stepProgress.dart';
+import '../defines.dart';
 
 class AddDeviceScreen extends StatefulWidget {
   final Function _onNext, _onBack;
@@ -22,7 +23,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
 
   bool _waitForNewDevice = false;
   Communication _com;
-  bool _isSending = false;
+  bool _isSending = false, _isTablet = false;
 
   @override
   void initState() {
@@ -43,13 +44,14 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).requestFocus(FocusNode());
       },
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: _screenWidth * 0.05,
+          horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
           vertical: _screenHeight * 0.03,
         ),
         child: Column(

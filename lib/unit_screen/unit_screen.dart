@@ -5,6 +5,7 @@ import 'package:localstorage/localstorage.dart';
 import '../theme.dart';
 import 'unit_status.dart';
 import '../device_info.dart';
+import '../defines.dart';
 
 class UnitScreen extends StatefulWidget {
   final Communication _com;
@@ -16,6 +17,7 @@ class UnitScreen extends StatefulWidget {
 class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Unit> units = [];
+  bool _isTablet = false;
   @override
   void initState() {
     _lastState.ready.then((value) {
@@ -53,6 +55,7 @@ class _UnitScreenState extends State<UnitScreen> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
+    _isTablet = Defines.checkisTablet(context);
     return Padding(
       padding: EdgeInsets.only(top: _notificationHeight),
       child: RefreshIndicator(
@@ -68,8 +71,8 @@ class _UnitScreenState extends State<UnitScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(
               top: _screenHeight * 0.01,
-              left: _screenWidth * 0.03,
-              right: _screenWidth * 0.03,
+              left: _isTablet ? _screenWidth * 0.22 : _screenWidth * 0.03,
+              right: _isTablet ? _screenWidth * 0.22 : _screenWidth * 0.03,
               bottom: _screenHeight * 0.1),
           itemBuilder: (ctx, index) {
             return UnitStatus(

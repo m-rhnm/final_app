@@ -8,6 +8,7 @@ import '../log_in/signup.dart';
 import '../log_in/signin.dart';
 import '../register_network/register_users.dart';
 import '../communication.dart';
+import '../defines.dart';
 
 class ProfileScreen extends StatefulWidget {
   final Communication com;
@@ -17,21 +18,23 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  bool _isTablet = false;
   @override
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return Padding(
       padding: EdgeInsets.only(
         top: _notificationHeight,
-        left: _screenWidth * 0.05,
-        right: _screenWidth * 0.05,
+        left: _isTablet ? _screenWidth * 0.18 : _screenWidth * 0.05,
+        right: _isTablet ? _screenWidth * 0.18 : _screenWidth * 0.05,
       ),
       child: Container(
         height: _screenHeight - _notificationHeight,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: _isTablet ? CrossAxisAlignment.start : CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             InkWell(
@@ -47,12 +50,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
               child: Column(
+                crossAxisAlignment: _isTablet ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                 children: [
                   Text(
                     widget.com.getUsername(),
                     style: TextStyle(
                       fontFamily: 'WorkSans',
-                      fontSize: _screenWidth * 0.15,
+                      fontSize: _isTablet ? _screenWidth * 0.035 : _screenWidth * 0.15,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -60,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     widget.com.getUserRole(),
                     style: TextStyle(
                       fontFamily: 'WorkSans',
-                      fontSize: _screenWidth * 0.05,
+                      fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
                       color: Colors.grey,
                       fontWeight: FontWeight.w100,
                     ),
@@ -128,17 +132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: _screenHeight,
                     width: _screenWidth,
                     title: 'Log out',
-                    onPressed: () {
-                      LocalStorage storage = LocalStorage('userAuth.json');
-                      storage.ready.then((value) {
-                        storage.setItem('user', null).then((value) => Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SignIn(),
-                              ),
-                            ));
-                      });
-                    },
+                    onPressed: logoutConfirm,
                     icon: Icons.logout),
 
                 // if (widget.com.getUserRole() == 'setup')
@@ -171,14 +165,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget profileItem({double height, double width, String title, Function onPressed, IconData icon}) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: height * 0.01),
+      padding: EdgeInsets.symmetric(vertical: _isTablet ? height * 0.02 : height * 0.01),
       child: InkWell(
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: width * 0.03),
-          height: height * 0.06,
+          height: _isTablet ? height * 0.06 : height * 0.06,
           width: double.infinity,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.0),
+            borderRadius: BorderRadius.circular(_isTablet ? 30.0 : 20.0),
             color: Colors.white,
             boxShadow: <BoxShadow>[
               BoxShadow(
@@ -192,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(
                 icon,
                 color: AppTheme.mainColor,
-                size: width * 0.08,
+                size: _isTablet ? width * 0.025 : width * 0.08,
               ),
               VerticalDivider(
                 color: Colors.white,
@@ -201,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title,
                 style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: width * 0.045,
+                  fontSize: _isTablet ? width * 0.015 : width * 0.045,
                   color: Colors.black,
                   fontWeight: FontWeight.w100,
                 ),
@@ -234,6 +228,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         onTap: onPressed,
       ),
+    );
+  }
+
+  void logoutConfirm() {
+    showModalBottomSheet(
+      backgroundColor: AppTheme.mainBackgroud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
+      context: context,
+      builder: (BuildContext context) {
+        double _modalHeight = MediaQuery.of(context).size.height;
+        double _modalWidth = MediaQuery.of(context).size.width;
+        return Container(
+          padding: EdgeInsets.only(top: _modalHeight * 0.03, left: _modalWidth * 0.3, right: _modalWidth * 0.3),
+          alignment: Alignment.center,
+          height: _modalHeight * 0.20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: _modalHeight * 0.025,
+                    color: Colors.black,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(text: 'Are you sure you want to '),
+                    TextSpan(
+                      text: 'log out',
+                      style: TextStyle(color: AppTheme.mainColor),
+                    ),
+                    TextSpan(text: '?'),
+                  ],
+                ),
+              ),
+              Divider(
+                color: AppTheme.mainBackgroud,
+                height: _modalHeight * 0.03,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _isTablet ? _modalWidth * 0.18 : _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'No',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: AppTheme.mainColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _isTablet ? _modalWidth * 0.18 : _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Yes',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () {
+                      LocalStorage storage = LocalStorage('userAuth.json');
+                      storage.ready.then((value) {
+                        storage.setItem('user', null).then((value) => Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => SignIn(),
+                              ),
+                            ));
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

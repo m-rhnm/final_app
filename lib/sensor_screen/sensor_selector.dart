@@ -4,6 +4,7 @@ import 'package:flutter_swiper/flutter_swiper.dart';
 import '../theme.dart';
 import '../device_info.dart';
 import '../communication.dart';
+import '../defines.dart';
 
 class SensorSelector extends StatefulWidget {
   final Function indexChanged;
@@ -16,18 +17,19 @@ class SensorSelector extends StatefulWidget {
 
 class _SensorSelectorState extends State<SensorSelector> {
   int _swiperIndex = 0;
-  bool _download = false;
+  bool _download = false, _isTablet = false;
 
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return Container(
       height: _screenHeight * 0.115,
       child: Swiper(
         control: SwiperControl(color: Colors.transparent, disableColor: Colors.transparent, size: 50),
         itemCount: widget.sensor.length,
         loop: false,
-        viewportFraction: 0.37,
+        viewportFraction: _isTablet ? 0.25 : 0.37,
         scale: 0.5,
         fade: 0.2,
         itemBuilder: (BuildContext context, int index) {
@@ -136,29 +138,31 @@ class _SensorSelectorState extends State<SensorSelector> {
                                   ),
                                 ),
                         ),
-                        Tooltip(
-                          verticalOffset: -20,
-                          margin: EdgeInsets.only(left: 175),
-                          message:
-                              'PMx: ${widget.sensor[index].pmxLife}%\nVOC: ${widget.sensor[index].vocLife}%\nCO2: ${widget.sensor[index].co2Life}%',
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                'US AQI',
-                                style: TextStyle(
-                                  fontFamily: 'WorkSans',
-                                  fontSize: _screenHeight * 0.013,
+                        Expanded(
+                          child: Tooltip(
+                            verticalOffset: -20,
+                            margin: EdgeInsets.only(left: 175),
+                            message:
+                                'PMx: ${widget.sensor[index].pmxLife}%\nVOC: ${widget.sensor[index].vocLife}%\nCO2: ${widget.sensor[index].co2Life}%',
+                            child: Column(
+                              mainAxisAlignment: _isTablet ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'US AQI',
+                                  style: TextStyle(
+                                    fontFamily: 'WorkSans',
+                                    fontSize: _screenHeight * 0.013,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                widget.sensor[index].aqi.toString(),
-                                style: TextStyle(
-                                  fontFamily: 'WorkSans',
-                                  fontSize: _screenHeight * 0.038,
+                                Text(
+                                  widget.sensor[index].aqi.toString(),
+                                  style: TextStyle(
+                                    fontFamily: 'WorkSans',
+                                    fontSize: _screenHeight * 0.038,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],

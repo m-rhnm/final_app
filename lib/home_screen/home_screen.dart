@@ -6,6 +6,7 @@ import 'aqi_comparison.dart';
 import 'health_recom.dart';
 import 'control_keys.dart';
 import '../communication.dart';
+import '../defines.dart';
 
 class HomeScreen extends StatefulWidget {
   final Communication _com;
@@ -21,7 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
-  bool _isOnOff;
+  bool _isOnOff, _isTablet = false;
+  double _screenWidth, _screenHeight;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
@@ -92,6 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _isTablet = Defines.checkisTablet(context);
+    _screenWidth = MediaQuery.of(context).size.width;
+    _screenHeight = MediaQuery.of(context).size.height;
     return RefreshIndicator(
       onRefresh: () async {
         if (widget._com.isReady()) {
@@ -110,15 +115,100 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           height: MediaQuery.of(context).size.height,
           width: MediaQuery.of(context).size.width,
-          child: Stack(
-            children: [
-              AqiComparison(_homeData, city),
-              ControlKeys(widget._com, _homeData, changeHappen),
-              HealthRecommendation(
-                aqi: (city == null) ? 102 : city['data']['current']['pollution']['aqius'],
-              ),
-            ],
-          ),
+          child: !_isTablet
+              ? Stack(
+                  children: [
+                    AqiComparison(_homeData, city),
+                    ControlKeys(widget._com, _homeData, changeHappen),
+                    HealthRecommendation(
+                      aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Container(
+                      height: _screenHeight * 0.25,
+                      width: double.infinity,
+                      child: AqiComparison(_homeData, city),
+                    ),
+                    Container(
+                      height: _screenHeight * 0.6,
+                      width: double.infinity,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                width: _screenWidth * 0.35,
+                                height: _screenHeight * 0.4,
+                                // padding: EdgeInsets.all(_screenHeight * 0.02),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 10,
+                                    ),
+                                  ],
+                                ),
+                                child: ControlKeys(widget._com, _homeData, changeHappen),
+                              ),
+                              Container(
+                                width: _screenWidth * 0.35,
+                                height: _screenHeight * 0.15,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 10,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            width: _screenWidth * 0.35,
+                            height: double.infinity,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  width: double.infinity,
+                                  height: _screenHeight * 0.17,
+                                  child: HealthRecommendation(
+                                    aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
+                                  ),
+                                ),
+                                Container(
+                                  width: double.infinity,
+                                  height: _screenHeight * 0.38,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 10,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
         ),
       ),
     );

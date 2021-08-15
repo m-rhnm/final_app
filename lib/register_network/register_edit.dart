@@ -4,6 +4,7 @@ import 'package:localstorage/localstorage.dart';
 import '../theme.dart';
 import '../communication.dart';
 import '../log_in/signin.dart';
+import '../defines.dart';
 
 class RegisterOrEdit extends StatefulWidget {
   final Function _onRegisterTap;
@@ -19,7 +20,7 @@ class RegisterOrEdit extends StatefulWidget {
 }
 
 class _RegisterOrEditState extends State<RegisterOrEdit> {
-  bool _getNUID = false;
+  bool _getNUID = false, _isTablet = false;
   Communication communication;
 
   final LocalStorage storage = LocalStorage('userAuth.json');
@@ -45,8 +46,9 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.1),
+      padding: EdgeInsets.symmetric(horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05),
       child: Container(
         height: _screenHeight,
         child: Column(

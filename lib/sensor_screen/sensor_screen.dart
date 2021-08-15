@@ -9,6 +9,7 @@ import 'chart.dart';
 import 'sensors_data.dart';
 import '../communication.dart';
 import '../device_info.dart';
+import '../defines.dart';
 
 class SensorScreen extends StatefulWidget {
   final Communication _com;
@@ -22,6 +23,7 @@ class _SensorScreenState extends State<SensorScreen> {
   int selectedSensor;
   List<ChartData> _chartData = [];
   String sensorType = 'AQI';
+  bool _isTablet = false;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
@@ -65,8 +67,9 @@ class _SensorScreenState extends State<SensorScreen> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
+    _isTablet = Defines.checkisTablet(context);
     return Scaffold(
-      backgroundColor: AppTheme.darkenBackground,
+      backgroundColor: _isTablet ? Colors.transparent : AppTheme.darkenBackground,
       body: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
@@ -81,34 +84,104 @@ class _SensorScreenState extends State<SensorScreen> {
             width: _screenWidth,
             height: _screenHeight,
             padding: EdgeInsets.only(top: _notificationHeight + 5),
-            child: Stack(
-              children: [
-                Container(
-                  width: _screenWidth,
-                  child: SvgPicture.string(
-                    _bgShape,
-                    allowDrawingOutsideViewBox: true,
-                    fit: BoxFit.fill,
-                  ),
-                ),
-                Column(
-                  children: [
-                    SensorSelector(
-                      indexChanged: sensorSelectorChanged,
-                      sensor: sensors,
-                      communication: widget._com,
-                    ),
-                    if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
-                    if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType),
-                    if (sensors.isNotEmpty)
-                      SensorsData(
-                        sensor: sensors[selectedSensor],
-                        selectionCallback: sensorSelectionCallback,
+            child: !_isTablet
+                ? Stack(
+                    children: [
+                      Container(
+                        width: _screenWidth,
+                        child: SvgPicture.string(
+                          _bgShape,
+                          allowDrawingOutsideViewBox: true,
+                          fit: BoxFit.fill,
+                        ),
                       ),
-                  ],
-                ),
-              ],
-            ),
+                      Column(
+                        children: [
+                          SensorSelector(
+                            indexChanged: sensorSelectorChanged,
+                            sensor: sensors,
+                            communication: widget._com,
+                          ),
+                          if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
+                          if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType),
+                          if (sensors.isNotEmpty)
+                            SensorsData(
+                              sensor: sensors[selectedSensor],
+                              selectionCallback: sensorSelectionCallback,
+                            ),
+                        ],
+                      ),
+                    ],
+                  )
+                : (sensors.isNotEmpty)
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Container(
+                            height: _screenHeight * 0.15,
+                            width: _screenWidth * 0.7,
+                            padding: EdgeInsets.all(_screenHeight * 0.01),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                            child: SensorSelector(
+                              indexChanged: sensorSelectorChanged,
+                              sensor: sensors,
+                              communication: widget._com,
+                            ),
+                          ),
+                          Container(
+                            height: _screenHeight * 0.75,
+                            width: _screenWidth * 0.75,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  height: _screenHeight * 0.7,
+                                  width: _screenWidth * 0.17,
+                                  child: SensorsData(
+                                    sensor: sensors[selectedSensor],
+                                    selectionCallback: sensorSelectionCallback,
+                                  ),
+                                ),
+                                Column(
+                                  children: [
+                                    Container(
+                                      height: _screenHeight * 0.1,
+                                      width: _screenWidth * 0.55,
+                                      child: chartScaleSelector(_screenHeight),
+                                    ),
+                                    Container(
+                                      height: _screenHeight * 0.65,
+                                      width: _screenWidth * 0.55,
+                                      child: Chart(_chartScale, _chartData, sensorType),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(),
           ),
         ),
       ),

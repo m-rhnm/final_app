@@ -83,7 +83,7 @@ class _ControlKeyState extends State<ControlKey> {
     return InkWell(
       splashColor: Color(0x1F54D2C3),
       borderRadius: BorderRadius.circular(15.0),
-      child: Ink(
+      child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.all(
             Radius.circular(15.0),

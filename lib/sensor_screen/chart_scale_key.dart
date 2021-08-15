@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../defines.dart';
 
 class ChartScaleKey extends StatelessWidget {
   final String _title;
@@ -14,11 +15,12 @@ class ChartScaleKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
+    bool _isTablet = Defines.checkisTablet(context);
     return InkWell(
         splashColor: Colors.grey,
         child: Container(
-          height: _screenHeight * 0.04,
-          width: _screenHeight * 0.11,
+          height: _isTablet ? _screenHeight * 0.05 : _screenHeight * 0.04,
+          width: _isTablet ? _screenHeight * 0.17 : _screenHeight * 0.11,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(50.0),
             border: Border.all(

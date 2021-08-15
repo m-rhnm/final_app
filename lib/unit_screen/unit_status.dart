@@ -8,6 +8,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../theme.dart';
 import '../device_info.dart';
+import '../defines.dart';
 
 class UnitStatus extends StatefulWidget {
   final Unit _unit;
@@ -31,6 +32,8 @@ class _UnitStatusState extends State<UnitStatus> {
   Timer _updateTimer;
 
   String tags = '';
+
+  bool _isTablet = false;
 
   @override
   void initState() {
@@ -87,7 +90,8 @@ class _UnitStatusState extends State<UnitStatus> {
 
   @override
   Widget build(BuildContext context) {
-    double _screenWidth = MediaQuery.of(context).size.width;
+    _isTablet = Defines.checkisTablet(context);
+    double _screenWidth = MediaQuery.of(context).size.width * (_isTablet ? 0.4 : 1.0);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.03),
       child: Container(
@@ -231,7 +235,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     '$name',
                     style: TextStyle(
                       fontFamily: 'WorkSans',
-                      fontSize: width * 0.035,
+                      fontSize: width * (_isTablet ? 0.03 : 0.035),
                     ),
                   ),
                 ],
@@ -662,69 +666,84 @@ class _UnitStatusState extends State<UnitStatus> {
           topRight: Radius.circular(20.0),
         ),
       ),
+      backgroundColor: Colors.transparent,
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
         return Container(
+          padding: EdgeInsets.symmetric(horizontal: _isTablet ? _screenWidth * 0.3 : 0),
           height: 260,
-          width: double.infinity,
-          child: Stack(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: Color(0xFFBCBCBC),
-                        fontSize: _screenWidth * 0.04,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.01),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20.0),
+                topRight: Radius.circular(20.0),
+              ),
+              color: Colors.white,
+            ),
+            child: Stack(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color: Color(0xFFBCBCBC),
+                          fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    'Pick Duration',
-                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      if (_sleepDuration == Duration.zero) _sleepDuration = Duration(hours: 8);
-                      if (_updateTimer != null) _updateTimer.cancel();
-                      tags = tags + 'sleep';
-                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                      setState(() {
-                        _boost = false;
-                        _boostDuration = Duration.zero;
-                        _sleep = true;
-                        _auto = true;
-                      });
-                      handleSleepTimer();
-                      handleBoostTimer();
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Confirm',
-                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
+                    Text(
+                      'Pick Duration',
+                      style: TextStyle(
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
+                          fontWeight: FontWeight.w500),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        if (_sleepDuration == Duration.zero) _sleepDuration = Duration(hours: 8);
+                        if (_updateTimer != null) _updateTimer.cancel();
+                        tags = tags + 'sleep';
+                        _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                        setState(() {
+                          _boost = false;
+                          _boostDuration = Duration.zero;
+                          _sleep = true;
+                          _auto = true;
+                        });
+                        handleSleepTimer();
+                        handleBoostTimer();
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Confirm',
+                        style: TextStyle(
+                            color: AppTheme.mainColor,
+                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                      ),
+                    ),
+                  ],
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    alignment: Alignment.topCenter,
+                    height: 230,
+                    child: CupertinoTimerPicker(
+                      onTimerDurationChanged: (dur) => _sleepDuration = dur,
+                      mode: CupertinoTimerPickerMode.hm,
                     ),
                   ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  alignment: Alignment.topCenter,
-                  height: 230,
-                  child: CupertinoTimerPicker(
-                    onTimerDurationChanged: (dur) => _sleepDuration = dur,
-                    mode: CupertinoTimerPickerMode.hm,
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -739,69 +758,84 @@ class _UnitStatusState extends State<UnitStatus> {
           topRight: Radius.circular(20.0),
         ),
       ),
+      backgroundColor: Colors.transparent,
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
         return Container(
+          padding: EdgeInsets.symmetric(horizontal: _isTablet ? _screenWidth * 0.3 : 0),
           height: 260,
-          width: double.infinity,
-          child: Stack(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: Color(0xFFBCBCBC),
-                        fontSize: _screenWidth * 0.04,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.01),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20.0),
+                topRight: Radius.circular(20.0),
+              ),
+              color: Colors.white,
+            ),
+            child: Stack(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color: Color(0xFFBCBCBC),
+                          fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    'Pick Duration',
-                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      if (_boostDuration == Duration.zero) _boostDuration = Duration(hours: 8);
-                      if (_updateTimer != null) _updateTimer.cancel();
-                      tags = tags + 'boost';
-                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                      setState(() {
-                        _sleepDuration = Duration.zero;
-                        _sleep = false;
-                        _boost = true;
-                        _auto = true;
-                      });
-                      handleSleepTimer();
-                      handleBoostTimer();
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Confirm',
-                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
+                    Text(
+                      'Pick Duration',
+                      style: TextStyle(
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
+                          fontWeight: FontWeight.w500),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        if (_boostDuration == Duration.zero) _boostDuration = Duration(hours: 8);
+                        if (_updateTimer != null) _updateTimer.cancel();
+                        tags = tags + 'boost';
+                        _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                        setState(() {
+                          _sleepDuration = Duration.zero;
+                          _sleep = false;
+                          _boost = true;
+                          _auto = true;
+                        });
+                        handleSleepTimer();
+                        handleBoostTimer();
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Confirm',
+                        style: TextStyle(
+                            color: AppTheme.mainColor,
+                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                      ),
+                    ),
+                  ],
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    alignment: Alignment.topCenter,
+                    height: 230,
+                    child: CupertinoTimerPicker(
+                      onTimerDurationChanged: (dur) => _boostDuration = dur,
+                      mode: CupertinoTimerPickerMode.hm,
                     ),
                   ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  alignment: Alignment.topCenter,
-                  height: 230,
-                  child: CupertinoTimerPicker(
-                    onTimerDurationChanged: (dur) => _boostDuration = dur,
-                    mode: CupertinoTimerPickerMode.hm,
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -816,66 +850,81 @@ class _UnitStatusState extends State<UnitStatus> {
           topRight: Radius.circular(20.0),
         ),
       ),
+      backgroundColor: Colors.transparent,
       context: context,
       builder: (BuildContext context) {
         double _screenWidth = MediaQuery.of(context).size.width;
         return Container(
+          padding: EdgeInsets.symmetric(horizontal: _isTablet ? _screenWidth * 0.3 : 0),
           height: 260,
-          width: double.infinity,
-          child: Stack(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: Color(0xFFBCBCBC),
-                        fontSize: _screenWidth * 0.04,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.01),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20.0),
+                topRight: Radius.circular(20.0),
+              ),
+              color: Colors.white,
+            ),
+            child: Stack(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color: Color(0xFFBCBCBC),
+                          fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    'Pick Duration',
-                    style: TextStyle(fontSize: _screenWidth * 0.05, fontWeight: FontWeight.w500),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      if (_uvDuration == Duration.zero) _uvDuration = Duration(hours: 8);
-                      if (_updateTimer != null) _updateTimer.cancel();
-                      tags = tags + 'uv';
-                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                      setState(() {
-                        _uv = true;
-                      });
-                      print(_uvDuration);
-                      handleUvTimer();
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Confirm',
-                      style: TextStyle(color: AppTheme.mainColor, fontSize: _screenWidth * 0.04),
+                    Text(
+                      'Pick Duration',
+                      style: TextStyle(
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
+                          fontWeight: FontWeight.w500),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        if (_uvDuration == Duration.zero) _uvDuration = Duration(hours: 8);
+                        if (_updateTimer != null) _updateTimer.cancel();
+                        tags = tags + 'uv';
+                        _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                        setState(() {
+                          _uv = true;
+                        });
+                        print(_uvDuration);
+                        handleUvTimer();
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Confirm',
+                        style: TextStyle(
+                            color: AppTheme.mainColor,
+                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                      ),
+                    ),
+                  ],
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    alignment: Alignment.topCenter,
+                    height: 230,
+                    child: CupertinoTimerPicker(
+                      onTimerDurationChanged: (dur) => _uvDuration = dur,
+                      mode: CupertinoTimerPickerMode.hm,
                     ),
                   ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  alignment: Alignment.topCenter,
-                  height: 230,
-                  child: CupertinoTimerPicker(
-                    onTimerDurationChanged: (dur) => _uvDuration = dur,
-                    mode: CupertinoTimerPickerMode.hm,
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../defines.dart';
+
 class HealthRecommendation extends StatefulWidget {
   final int aqi;
   HealthRecommendation({this.aqi});
@@ -9,23 +11,27 @@ class HealthRecommendation extends StatefulWidget {
 }
 
 class _HealthRecommendationState extends State<HealthRecommendation> {
+  bool _isTablet = false;
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _containerHeight = _screenHeight * 0.17;
     double _containerWidth = _screenWidth;
+    _isTablet = Defines.checkisTablet(context);
     return Container(
-      padding: EdgeInsets.only(top: _screenHeight * 0.38),
+      padding: EdgeInsets.only(top: _isTablet ? 0 : _screenHeight * 0.38),
       child: Container(
         height: _containerHeight,
         width: _containerWidth,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: const BorderRadius.only(topLeft: Radius.circular(30.0), topRight: Radius.circular(30.0)),
+          borderRadius: _isTablet
+              ? BorderRadius.circular(_screenHeight * 0.03)
+              : BorderRadius.only(topLeft: Radius.circular(30.0), topRight: Radius.circular(30.0)),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withOpacity(0.1),
               blurRadius: 10,
             ),
           ],
@@ -39,7 +45,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                 'Health Recommendations',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: _containerHeight * 0.15,
+                  fontSize: _isTablet ? _containerHeight * 0.13 : _containerHeight * 0.15,
                 ),
               ),
               SingleChildScrollView(
@@ -110,8 +116,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                     child: Text(
                       data['text'],
                       style: TextStyle(
-                        fontFamily: 'WorkSans',
-                        fontSize: totalHeight / 2.75 / 3.6,
+                        fontSize: _isTablet ? totalHeight / 2.75 / 3.8 : totalHeight / 2.75 / 3.6,
                       ),
                     ),
                   ),

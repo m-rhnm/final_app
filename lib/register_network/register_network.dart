@@ -10,6 +10,7 @@ import 'connect_to_hub.dart';
 import '../theme.dart';
 import '../device_info.dart';
 import '../main_screen.dart';
+import '../defines.dart';
 
 class RegisterNetwork extends StatefulWidget {
   final Map _user;
@@ -28,7 +29,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   String _nuid;
   Map _selectedNetwork;
   List<DeviceInfo> _devices = [];
-
+  bool _isTablet = false;
   @override
   void initState() {
     if (widget._step != null) _step = widget._step;
@@ -39,6 +40,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   @override
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
+    _isTablet = Defines.checkisTablet(context);
+    double _screenWidth = MediaQuery.of(context).size.width;
     return WillPopScope(
       onWillPop: () async {
         if (_step != 0 && widget._isNew) {

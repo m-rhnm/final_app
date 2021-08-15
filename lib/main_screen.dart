@@ -81,13 +81,6 @@ class _MainScreenState extends State<MainScreen> {
               : Stack(
                   children: [
                     Align(
-                      alignment: Alignment.centerLeft,
-                      child: TabletNavigation(
-                        currentIndex: _currentIndex,
-                        onTap: _navigationTap,
-                      ),
-                    ),
-                    Align(
                       alignment: Alignment.centerRight,
                       child: Container(
                         width: _screenWidth * 0.82,
@@ -104,14 +97,26 @@ class _MainScreenState extends State<MainScreen> {
                             ),
                           ],
                         ),
-                        // child: (_currentIndex == 0)
-                        //     ? HomeScreen(communication, update)
+                        child: (_currentIndex == 0)
+                            ? HomeScreen(communication, update)
+                            : (_currentIndex == 1)
+                                ? SensorScreen(communication)
+                                : (_currentIndex == 2)
+                                    ? UnitScreen(communication)
+                                    : (_currentIndex == 3)
+                                        ? ProfileScreen(communication)
+                                        : Container(),
                         //     : (_currentIndex == 1)
                         //         ? SensorScreen(communication)
                         //         : (_currentIndex == 2)
                         //             ? UnitScreen(communication)
                         //             : ProfileScreen(communication),
                       ),
+                    ),
+                    TabletNavigation(
+                      currentIndex: _currentIndex,
+                      onTap: _navigationTap,
+                      communication: communication,
                     ),
                   ],
                 ),

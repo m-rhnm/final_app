@@ -5,6 +5,7 @@ import '../theme.dart';
 import 'stepProgress.dart';
 import '../device_info.dart';
 import '../communication.dart';
+import '../defines.dart';
 
 class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
@@ -29,7 +30,7 @@ class _SystemConfigState extends State<SystemConfig> {
   List<DeviceInfo> _sensors = [];
   List<int> _selectedSensor;
   Map<int, int> _sysCfg = {};
-  bool _isSending = false;
+  bool _isSending = false, _isTablet = false;
   @override
   void initState() {
     _com = Communication(nuid: widget._nuid);
@@ -49,13 +50,14 @@ class _SystemConfigState extends State<SystemConfig> {
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).requestFocus(FocusNode());
       },
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: _screenWidth * 0.05,
+          horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
           vertical: _screenHeight * 0.03,
         ),
         child: Column(

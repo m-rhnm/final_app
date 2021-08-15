@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import '../communication.dart';
+import '../defines.dart';
 
 class RegisredUsers extends StatefulWidget {
   final Communication com;
@@ -15,7 +16,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
   final _phoneController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _waitForAddUser = true;
+  bool _waitForAddUser = true, _isTablet = false;
 
   List<dynamic> _users = [];
 
@@ -30,6 +31,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
     double _notificationHeight = MediaQuery.of(context).padding.top;
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return Scaffold(
       backgroundColor: AppTheme.mainBackgroud,
       body: GestureDetector(
@@ -42,7 +44,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
           ),
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
-              horizontal: _screenWidth * 0.05,
+              horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
               vertical: _screenHeight * 0.03,
             ),
             child: Column(
@@ -129,7 +131,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                   },
                   child: Ink(
                     height: _screenHeight * 0.05,
-                    width: _screenWidth * 0.4,
+                    width: _isTablet ? _screenHeight * 0.25 : _screenWidth * 0.4,
                     decoration: BoxDecoration(
                       color: AppTheme.mainColor,
                       borderRadius: BorderRadius.circular(50.0),
@@ -162,7 +164,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Padding(
-                    padding: EdgeInsets.only(left: _screenWidth * 0.15),
+                    padding: EdgeInsets.only(left: _isTablet ? _screenWidth * 0.01 : _screenWidth * 0.15),
                     child: Text(
                       'Users List',
                       style: TextStyle(
@@ -245,7 +247,7 @@ class _RegisredUsersState extends State<RegisredUsers> {
                       splashColor: Colors.white.withOpacity(0.3),
                       child: Ink(
                         height: _screenHeight * 0.05,
-                        width: _screenWidth * 0.35,
+                        width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.35,
                         decoration: BoxDecoration(
                           color: AppTheme.mainColor,
                           borderRadius: BorderRadius.circular(50.0),

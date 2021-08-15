@@ -5,6 +5,7 @@ import 'package:open_settings/open_settings.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
+import '../defines.dart';
 
 class HubConnectScreen extends StatefulWidget {
   final Function _onNext, _onBack;
@@ -24,7 +25,7 @@ class HubConnectScreen extends StatefulWidget {
 class _HubConnectScreenState extends State<HubConnectScreen> {
   List<WifiNetwork> ssidList = [];
 
-  bool _loading = false;
+  bool _loading = false, _isTablet = false;
 
   @override
   void initState() {
@@ -44,13 +45,14 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).requestFocus(FocusNode());
       },
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: _screenWidth * 0.05,
+          horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
           vertical: _screenHeight * 0.03,
         ),
         child: Column(
@@ -208,7 +210,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                   splashColor: Colors.white.withOpacity(0.3),
                   child: Ink(
                     height: _screenHeight * 0.05,
-                    width: _screenWidth * 0.25,
+                    width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
                     decoration: BoxDecoration(
                       color: AppTheme.mainColor,
                       borderRadius: BorderRadius.circular(50.0),

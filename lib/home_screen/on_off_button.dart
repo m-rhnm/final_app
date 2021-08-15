@@ -14,7 +14,7 @@ class _OnOffButtonState extends State<OnOffButton> {
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
     return InkWell(
-      child: Ink(
+      child: Container(
         height: double.infinity,
         width: double.infinity,
         decoration: BoxDecoration(

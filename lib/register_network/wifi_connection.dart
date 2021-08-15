@@ -4,6 +4,7 @@ import 'package:wifi_flutter/wifi_flutter.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
+import '../defines.dart';
 
 class WifiConnectionScreen extends StatefulWidget {
   final Function _onNext, _onBack;
@@ -18,7 +19,7 @@ class WifiConnectionScreen extends StatefulWidget {
 
 class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
-  bool _showPassword = false, _isNetworkSelected = true;
+  bool _showPassword = false, _isNetworkSelected = true, _isTablet = false;
   final _wifiPassController = TextEditingController();
   List<WifiNetwork> ssidList = [];
   final _formKey = GlobalKey<FormState>();
@@ -43,13 +44,14 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
+    _isTablet = Defines.checkisTablet(context);
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).requestFocus(FocusNode());
       },
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: _screenWidth * 0.05,
+          horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
           vertical: _screenHeight * 0.03,
         ),
         child: Column(
@@ -226,7 +228,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
                   splashColor: Colors.white.withOpacity(0.3),
                   child: Ink(
                     height: _screenHeight * 0.05,
-                    width: _screenWidth * 0.25,
+                    width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
                     decoration: BoxDecoration(
                       color: AppTheme.mainColor,
                       borderRadius: BorderRadius.circular(50.0),

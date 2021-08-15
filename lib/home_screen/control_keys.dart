@@ -5,6 +5,7 @@ import 'on_off_button.dart';
 import '../communication.dart';
 import '../theme.dart';
 import 'home_screen.dart';
+import '../defines.dart';
 
 class ControlKeys extends StatefulWidget {
   final Communication _com;
@@ -38,7 +39,7 @@ class _ControlKeysState extends State<ControlKeys> {
     ),
   ];
 
-  bool forceBoostZero = false, forceSleepZero = false;
+  bool forceBoostZero = false, forceSleepZero = false, _isTablet = false;
   @override
   void didUpdateWidget(covariant ControlKeys oldWidget) {
     setState(() {
@@ -52,24 +53,25 @@ class _ControlKeysState extends State<ControlKeys> {
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
+    _isTablet = Defines.checkisTablet(context);
     return Padding(
       padding: EdgeInsets.only(
-        top: _screenHeight * 0.55,
+        top: _isTablet ? 0 : _screenHeight * 0.55,
       ),
       child: Stack(
         children: [
           Padding(
             padding: EdgeInsets.only(
               top: _screenHeight * 0.018,
-              left: _screenWidth * 0.07,
-              right: _screenWidth * 0.07,
+              left: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
+              right: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
                   height: 20,
-                  width: (widget._com.getConnectionType() == Connection.internet) ? 150 : 140,
+                  width: (widget._com.getConnectionType() == Connection.internet) ? 170 : 160,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10.0),
@@ -125,12 +127,12 @@ class _ControlKeysState extends State<ControlKeys> {
           GridView.count(
             physics: NeverScrollableScrollPhysics(),
             padding: EdgeInsets.only(
-              left: _screenWidth * 0.07,
-              right: _screenWidth * 0.07,
-              top: _screenHeight * 0.073,
+              left: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
+              right: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
+              top: _isTablet ? _screenHeight * 0.09 : _screenHeight * 0.073,
             ),
             mainAxisSpacing: _screenHeight * 0.02,
-            crossAxisSpacing: _screenWidth * 0.05,
+            crossAxisSpacing: _isTablet ? _screenWidth * 0.04 : _screenWidth * 0.05,
             crossAxisCount: 3,
             childAspectRatio: (_screenHeight / _screenWidth < 1.8) ? 0.85 : 0.75,
             children: List.generate(3, (index) {
@@ -189,10 +191,10 @@ class _ControlKeysState extends State<ControlKeys> {
           ),
           Padding(
             padding: EdgeInsets.only(
-              top: _screenHeight * 0.27,
-              left: _screenWidth * 0.07,
-              right: _screenWidth * 0.07,
-              bottom: _screenHeight * 0.11,
+              top: _isTablet ? _screenHeight * 0.29 : _screenHeight * 0.27,
+              left: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
+              right: _isTablet ? _screenWidth * 0.02 : _screenWidth * 0.07,
+              bottom: _isTablet ? _screenHeight * 0.04 : _screenHeight * 0.11,
             ),
             child: OnOffButton(
               isActive: (widget._com.getConnectionType() != Connection.noConnection),
