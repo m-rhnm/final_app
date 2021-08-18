@@ -3,12 +3,12 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
+import 'package:downloads_path_provider/downloads_path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
 import 'sensor_screen/chart.dart';
-import 'package:downloads_path_provider/downloads_path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class Communication {
   String _nuid;
@@ -55,13 +55,13 @@ class Communication {
     _mdnsPlugin.startDiscovery('_http._tcp');
     await Future.delayed(Duration(seconds: 5));
     // _mdnsPlugin.stopDiscovery();
-    if (connection == Connection.internet) {
-      await getHomePageState();
-      print(connection);
-      if (connection == Connection.internet) {
-        _url = server_url;
-      }
-    }
+    // if (connection == Connection.internet) {
+    //   await getHomePageState();
+    //   print(connection);
+    //   if (connection == Connection.internet) {
+    //     _url = server_url;
+    //   }
+    // }
     return;
   }
 
@@ -257,6 +257,7 @@ class Communication {
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
         temp: int.parse(responseBody['Temp']),
+        // co2: int.parse(responseBody['co2']),
         onOff: int.parse(responseBody['Md']) != 0,
         sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
         boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
@@ -637,6 +638,71 @@ class Communication {
       connection = lastConnection;
     }
     return [];
+  }
+
+  Future<List<List<ChartData>>> getUnitsChart() async {
+    List<List<ChartData>> unitsChartData = [];
+    Connection lastConnection = connection;
+    try {
+      connection = Connection.internet;
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+      };
+      Map responseBody = await getData('home-unit-chart', requestBody);
+      if (responseBody['status'] == 200)
+        responseBody = responseBody['data']['units'];
+      else
+        responseBody = {};
+      connection = lastConnection;
+      // print(responseBody['Unit2']);
+      for (int i = 0; i < responseBody.length; i++) {
+        String key = responseBody.keys.elementAt(i);
+        Map data = responseBody[key].length == 0 ? {} : responseBody[key];
+        List<ChartData> unitChartData = [];
+        for (int j = 0; j < data.length; j++) {
+          key = data.keys.elementAt(j);
+          unitChartData.add(ChartData(DateTime.parse(key), data[key]));
+        }
+        unitsChartData.add(unitChartData);
+      }
+      return unitsChartData;
+    } catch (e) {
+      print(e);
+      unitsChartData = [];
+      connection = lastConnection;
+    }
+    return unitsChartData;
+  }
+
+  Future<List<ChartData>> getHomeChart() async {
+    List<ChartData> homeChartData = [];
+    Connection lastConnection = connection;
+    try {
+      connection = Connection.internet;
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+      };
+      Map responseBody = await getData('home-data-chart', requestBody);
+      // print(responseBody);
+      List<dynamic> data;
+      if (responseBody['status'] == 200)
+        data = responseBody['data']['home'];
+      else
+        data = [];
+      connection = lastConnection;
+      for (int i = 0; i < data.length; i++) {
+        homeChartData.add(ChartData(DateTime.parse(data[i]['date']), int.parse(data[i]['AQI'])));
+      }
+    } catch (e) {
+      print(e);
+      homeChartData = [];
+      connection = lastConnection;
+    }
+    return homeChartData;
   }
 
   Future<void> downloadLog(Sensor sensor) async {

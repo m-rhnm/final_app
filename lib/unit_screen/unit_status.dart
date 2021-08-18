@@ -1,4 +1,3 @@
-import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,15 +8,20 @@ import 'package:flutter/cupertino.dart';
 import '../theme.dart';
 import '../device_info.dart';
 import '../defines.dart';
+import '../communication.dart';
+import 'unit_chart.dart';
+import '../sensor_screen/chart.dart';
 
 class UnitStatus extends StatefulWidget {
   final Unit _unit;
   final Communication _com;
   final Function _update;
-  UnitStatus({Unit unit, Communication communication, Function update})
+  final List<ChartData> _chartData;
+  UnitStatus({Unit unit, Communication communication, Function update, List<ChartData> chartData})
       : _unit = unit,
         _com = communication,
-        _update = update;
+        _update = update,
+        _chartData = chartData;
   @override
   _UnitStatusState createState() => _UnitStatusState();
 }
@@ -98,7 +102,13 @@ class _UnitStatusState extends State<UnitStatus> {
         width: _screenWidth * 0.94,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20.0),
-          color: AppTheme.mainColor,
+          gradient: LinearGradient(colors: [
+            AppTheme.mainColor,
+            Colors.white,
+          ], stops: [
+            0.0,
+            0.7,
+          ], tileMode: TileMode.clamp),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
@@ -107,7 +117,7 @@ class _UnitStatusState extends State<UnitStatus> {
           ],
         ),
         child: AspectRatio(
-          aspectRatio: 2,
+          aspectRatio: _isTablet ? 3.2 : 2,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -191,9 +201,21 @@ class _UnitStatusState extends State<UnitStatus> {
                     bottomRight: Radius.circular(20.0),
                   ),
                   color: Colors.white,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                    ),
+                  ],
                 ),
                 child: LayoutBuilder(builder: actuators),
               ),
+              if (_isTablet)
+                Container(
+                  width: _screenWidth * 0.5,
+                  // color: Colors.red,
+                  child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
+                ),
             ],
           ),
         ),

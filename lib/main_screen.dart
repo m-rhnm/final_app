@@ -63,11 +63,11 @@ class _MainScreenState extends State<MainScreen> {
               ? Stack(
                   children: [
                     (_currentIndex == 0)
-                        ? HomeScreen(communication, update)
+                        ? HomeScreen(communication, update, _isTablet)
                         : (_currentIndex == 1)
                             ? SensorScreen(communication)
                             : (_currentIndex == 2)
-                                ? UnitScreen(communication)
+                                ? UnitScreen(communication, _isTablet)
                                 : ProfileScreen(communication),
                     Align(
                       alignment: Alignment.bottomCenter,
@@ -98,11 +98,11 @@ class _MainScreenState extends State<MainScreen> {
                           ],
                         ),
                         child: (_currentIndex == 0)
-                            ? HomeScreen(communication, update)
+                            ? HomeScreen(communication, update, _isTablet)
                             : (_currentIndex == 1)
                                 ? SensorScreen(communication)
                                 : (_currentIndex == 2)
-                                    ? UnitScreen(communication)
+                                    ? UnitScreen(communication, _isTablet)
                                     : (_currentIndex == 3)
                                         ? ProfileScreen(communication)
                                         : Container(),

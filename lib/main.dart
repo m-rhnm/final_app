@@ -2,6 +2,7 @@ import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:wakelock/wakelock.dart';
 
 import 'main_screen.dart';
 import 'log_in/signin.dart';
@@ -41,6 +42,7 @@ class MyApp extends StatelessWidget {
               SystemChrome.setPreferredOrientations(
                   [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
               SystemChrome.setEnabledSystemUIOverlays([]);
+              Wakelock.enable();
             }
             if (snapshot.data == true) {
               try {

@@ -116,16 +116,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: _screenWidth,
                     title: 'Change AP',
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => RegisterNetwork(
-                            step: 1,
-                            isNew: false,
-                            user: widget.com.getUser(),
+                      if (widget.com.getConnectionType() == Connection.local) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RegisterNetwork(
+                              step: 1,
+                              isNew: false,
+                              user: widget.com.getUser(),
+                            ),
                           ),
-                        ),
-                      );
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Container(
+                              height: 18,
+                              alignment: Alignment.center,
+                              child: Text("Connection is not Local"),
+                            ),
+                          ),
+                        );
+                      }
                     },
                     icon: Icons.wifi_rounded),
                 profileItem(
@@ -245,7 +257,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         double _modalHeight = MediaQuery.of(context).size.height;
         double _modalWidth = MediaQuery.of(context).size.width;
         return Container(
-          padding: EdgeInsets.only(top: _modalHeight * 0.03, left: _modalWidth * 0.3, right: _modalWidth * 0.3),
+          padding: EdgeInsets.only(
+            top: _modalHeight * 0.03,
+            left: _isTablet ? _modalWidth * 0.3 : 0,
+            right: _isTablet ? _modalWidth * 0.3 : 0,
+          ),
           alignment: Alignment.center,
           height: _modalHeight * 0.20,
           child: Column(

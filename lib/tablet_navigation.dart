@@ -55,6 +55,10 @@ class _TabletNavigationState extends State<TabletNavigation> {
                 color: AppTheme.mainColor,
               ),
             ),
+            Container(
+              height: _screenHeight * 0.01,
+              width: 1,
+            ),
             Text(
               widget.communication.getUsername(),
               style: TextStyle(

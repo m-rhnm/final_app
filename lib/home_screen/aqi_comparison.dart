@@ -518,7 +518,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                   ),
                 ),
                 Container(
-                  width: width * 0.5,
+                  width: width * 0.45,
                   height: height * 0.8,
                   padding: EdgeInsets.all(3.0),
                   decoration: BoxDecoration(
@@ -535,12 +535,14 @@ class _AqiComparisonState extends State<AqiComparison> {
                     children: [
                       Container(
                         height: double.infinity,
-                        width: width * 0.38,
+                        width: width * 0.45,
                         padding: EdgeInsets.only(top: width * 0.08),
                         decoration: BoxDecoration(
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(20.0),
                             bottomLeft: Radius.circular(20.0),
+                            topRight: Radius.circular(20.0),
+                            bottomRight: Radius.circular(20.0),
                           ),
                           color: Color(_defines.aqiRefrence['color'][_inAqilevel]),
                         ),
@@ -561,9 +563,10 @@ class _AqiComparisonState extends State<AqiComparison> {
                           right: 10.0,
                         ),
                         height: height * 0.2,
-                        width: width * 0.38,
+                        width: width * 0.45,
                         decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(20.0)),
+                          borderRadius:
+                              const BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0)),
                           color: Color(_defines.aqiRefrence['color'][_inAqilevel] - 0x001A1A1A),
                         ),
                         child: Row(
@@ -584,83 +587,83 @@ class _AqiComparisonState extends State<AqiComparison> {
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.only(left: width * 0.39),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 10),
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Column(
-                                  children: [
-                                    SvgPicture.asset(
-                                      'assets/images/temperature.svg',
-                                      color: Colors.black,
-                                      height: height / 12,
-                                    ),
-                                    Container(
-                                      height: 0,
-                                    ),
-                                    Text(
-                                      (temp < 100) ? '$temp°' : '100°',
-                                      style: TextStyle(
-                                        fontFamily: 'WorkSans',
-                                        fontSize: height / 15,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Column(
-                                  children: [
-                                    SvgPicture.asset(
-                                      'assets/images/water.svg',
-                                      color: Colors.black,
-                                      height: height / 12,
-                                    ),
-                                    Container(
-                                      height: 0,
-                                    ),
-                                    Text(
-                                      (hum < 100) ? '$hum%' : '100%',
-                                      style: TextStyle(
-                                        fontFamily: 'WorkSans',
-                                        fontSize: height / 15,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Column(
-                                  children: [
-                                    Text(
-                                      'CO₂',
-                                      style: TextStyle(
-                                        fontFamily: 'WorkSans',
-                                        fontSize: height / 15,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                    Container(
-                                      height: 0,
-                                    ),
-                                    Text(
-                                      '665',
-                                      style: TextStyle(
-                                        fontFamily: 'WorkSans',
-                                        fontSize: height / 15,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      // Padding(
+                      //   padding: EdgeInsets.only(left: width * 0.39),
+                      //   child: Container(
+                      //     padding: EdgeInsets.symmetric(vertical: 25),
+                      //     child: Center(
+                      //       child: Column(
+                      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //         crossAxisAlignment: CrossAxisAlignment.center,
+                      //         children: [
+                      //           Column(
+                      //             children: [
+                      //               SvgPicture.asset(
+                      //                 'assets/images/temperature.svg',
+                      //                 color: Colors.black,
+                      //                 height: height / 11,
+                      //               ),
+                      //               Container(
+                      //                 height: 3,
+                      //               ),
+                      //               Text(
+                      //                 (temp < 100) ? '$temp°' : '100°',
+                      //                 style: TextStyle(
+                      //                   fontFamily: 'WorkSans',
+                      //                   fontSize: height / 13,
+                      //                   fontWeight: FontWeight.w400,
+                      //                 ),
+                      //               ),
+                      //             ],
+                      //           ),
+                      //           Column(
+                      //             children: [
+                      //               SvgPicture.asset(
+                      //                 'assets/images/water.svg',
+                      //                 color: Colors.black,
+                      //                 height: height / 11,
+                      //               ),
+                      //               Container(
+                      //                 height: 3,
+                      //               ),
+                      //               Text(
+                      //                 (hum < 100) ? '$hum%' : '100%',
+                      //                 style: TextStyle(
+                      //                   fontFamily: 'WorkSans',
+                      //                   fontSize: height / 13,
+                      //                   fontWeight: FontWeight.w400,
+                      //                 ),
+                      //               ),
+                      //             ],
+                      //           ),
+                      //           // Column(
+                      //           //   children: [
+                      //           //     Text(
+                      //           //       'CO₂',
+                      //           //       style: TextStyle(
+                      //           //         fontFamily: 'WorkSans',
+                      //           //         fontSize: height / 15,
+                      //           //         fontWeight: FontWeight.w400,
+                      //           //       ),
+                      //           //     ),
+                      //           //     Container(
+                      //           //       height: 0,
+                      //           //     ),
+                      //           //     Text(
+                      //           //       '665',
+                      //           //       style: TextStyle(
+                      //           //         fontFamily: 'WorkSans',
+                      //           //         fontSize: height / 15,
+                      //           //         fontWeight: FontWeight.w400,
+                      //           //       ),
+                      //           //     ),
+                      //           //   ],
+                      //           // ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),

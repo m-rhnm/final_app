@@ -6,10 +6,12 @@ import '../theme.dart';
 import 'unit_status.dart';
 import '../device_info.dart';
 import '../defines.dart';
+import '../sensor_screen/chart.dart';
 
 class UnitScreen extends StatefulWidget {
   final Communication _com;
-  UnitScreen(this._com);
+  final bool isTablet;
+  UnitScreen(this._com, this.isTablet);
   @override
   _UnitScreenState createState() => _UnitScreenState();
 }
@@ -18,6 +20,8 @@ class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Unit> units = [];
   bool _isTablet = false;
+
+  List<List<ChartData>> unitsChart = [];
   @override
   void initState() {
     _lastState.ready.then((value) {
@@ -35,6 +39,15 @@ class _UnitScreenState extends State<UnitScreen> {
         setState(() {
           units = value;
         });
+        if (widget.isTablet) {
+          widget._com.getUnitsChart().then((value) {
+            if (mounted && value.length > 0) {
+              setState(() {
+                unitsChart = value;
+              });
+            }
+          });
+        }
       }
     });
     super.initState();
@@ -71,14 +84,15 @@ class _UnitScreenState extends State<UnitScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(
               top: _screenHeight * 0.01,
-              left: _isTablet ? _screenWidth * 0.22 : _screenWidth * 0.03,
-              right: _isTablet ? _screenWidth * 0.22 : _screenWidth * 0.03,
+              left: _isTablet ? _screenWidth * 0.12 : _screenWidth * 0.03,
+              right: _isTablet ? _screenWidth * 0.12 : _screenWidth * 0.03,
               bottom: _screenHeight * 0.1),
           itemBuilder: (ctx, index) {
             return UnitStatus(
               unit: units[index],
               communication: widget._com,
               update: shouldUpdate,
+              chartData: unitsChart.isEmpty ? [] : unitsChart[index],
             );
           },
           itemCount: units.length,

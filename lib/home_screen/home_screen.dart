@@ -7,11 +7,16 @@ import 'health_recom.dart';
 import 'control_keys.dart';
 import '../communication.dart';
 import '../defines.dart';
+import 'home_chart.dart';
+import 'co2_indicator.dart';
+import '../sensor_screen/chart.dart';
+import 'temp_hum_indicator.dart';
 
 class HomeScreen extends StatefulWidget {
   final Communication _com;
   final Function update;
-  HomeScreen(this._com, this.update);
+  final bool isTablet;
+  HomeScreen(this._com, this.update, this.isTablet);
 
   @override
   _HomeScreenState createState() => _HomeScreenState();
@@ -24,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Map city;
   bool _isOnOff, _isTablet = false;
   double _screenWidth, _screenHeight;
+  List<ChartData> chartData = [];
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
@@ -49,6 +55,15 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _homeData = value;
           });
+          if (widget.isTablet) {
+            widget._com.getHomeChart().then((value) {
+              if (value != null && mounted) {
+                setState(() {
+                  chartData = value;
+                });
+              }
+            });
+          }
         }
       });
     }
@@ -59,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+
     super.initState();
   }
 
@@ -70,6 +86,15 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _homeData = value;
           });
+          if (widget.isTablet) {
+            widget._com.getHomeChart().then((value) {
+              if (value != null && mounted) {
+                setState(() {
+                  chartData = value;
+                });
+              }
+            });
+          }
         }
       });
     }
@@ -80,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+
     super.didUpdateWidget(oldWidget);
   }
 
@@ -160,16 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               Container(
                                 width: _screenWidth * 0.35,
-                                height: _screenHeight * 0.15,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(_screenHeight * 0.03),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 10,
-                                    ),
-                                  ],
+                                height: _screenHeight * 0.16,
+                                child: HealthRecommendation(
+                                  aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
                                 ),
                               ),
                             ],
@@ -183,13 +202,49 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   width: double.infinity,
                                   height: _screenHeight * 0.17,
-                                  child: HealthRecommendation(
-                                    aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisSize: MainAxisSize.max,
+                                    children: [
+                                      Container(
+                                        width: _screenWidth * 0.23,
+                                        height: _screenHeight * 0.16,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                                          boxShadow: <BoxShadow>[
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.1),
+                                              blurRadius: 10,
+                                            ),
+                                          ],
+                                        ),
+                                        child: TempHumIndicator(_homeData.hum, _homeData.temp),
+                                      ),
+                                      Container(
+                                        width: _screenWidth * 0.1,
+                                        height: _screenHeight * 0.16,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(_screenHeight * 0.03),
+                                          boxShadow: <BoxShadow>[
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.1),
+                                              blurRadius: 10,
+                                            ),
+                                          ],
+                                        ),
+                                        child: CO2Indicator(
+                                          value: _homeData.co2,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 Container(
                                   width: double.infinity,
-                                  height: _screenHeight * 0.38,
+                                  height: _screenHeight * 0.39,
+                                  padding: EdgeInsets.only(right: 10),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(_screenHeight * 0.03),
@@ -200,6 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ],
                                   ),
+                                  child: HomeChart(chartData),
                                 ),
                               ],
                             ),
@@ -238,12 +294,14 @@ class HomeScreenData {
   bool systemOn, sleepCalender, uvCalender;
   Duration sleepStart, sleepStop, uvStart, uvStop;
   DateTime lastUpdate;
+  int co2;
 
   HomeScreenData({
     int aqi = 0,
     int hum = 0,
     int temp = 0,
     bool onOff = false,
+    int co2 = 0,
     Duration sleepDuration = Duration.zero,
     Duration boostDuration = Duration.zero,
     Duration uvDuration = Duration.zero,
@@ -257,6 +315,7 @@ class HomeScreenData {
     DateTime lastUpdate,
   })  : this.aqi = aqi,
         this.temp = temp,
+        this.co2 = co2,
         this.hum = hum,
         this.systemOn = onOff,
         this.sleepDuration = sleepDuration,
@@ -276,6 +335,7 @@ class HomeScreenData {
       'aqi': this.aqi,
       'temp': this.temp,
       'hum': this.hum,
+      'co2': this.co2,
       'systemOn': this.systemOn,
       'sleepDuration': this.sleepDuration.inSeconds,
       'boostDuration': this.boostDuration.inSeconds,
@@ -298,6 +358,7 @@ class HomeScreenData {
       temp: state['temp'],
       hum: state['hum'],
       onOff: state['systemOn'],
+      co2: state['co2'],
       sleepDuration: Duration(seconds: state['sleepDuration']),
       boostDuration: Duration(seconds: state['boostDuration']),
       uvDuration: Duration(seconds: state['uvDuration']),

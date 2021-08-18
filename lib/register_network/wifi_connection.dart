@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // import 'package:wifi_iot/wifi_iot.dart';
 import 'package:wifi_flutter/wifi_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
@@ -269,7 +270,11 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
     );
   }
 
-  void scanWiFi() {
+  void scanWiFi() async {
+    var status = await Permission.location.status;
+    if (!status.isGranted) {
+      await Permission.location.request();
+    }
     WifiFlutter.scanNetworks().then((list) {
       setState(() {
         ssidList = list.toList();
