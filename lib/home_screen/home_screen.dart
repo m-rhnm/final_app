@@ -64,15 +64,15 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _homeData = value;
           });
-          if (widget.isTablet) {
-            widget._com.getHomeChart().then((value) {
-              if (value != null && mounted) {
-                setState(() {
-                  chartData = value;
-                });
-              }
-            });
-          }
+          // if (widget.isTablet) {
+          //   widget._com.getHomeChart().then((value) {
+          //     if (value != null && mounted) {
+          //       setState(() {
+          //         chartData = value;
+          //       });
+          //     }
+          //   });
+          // }
         }
       });
     }
@@ -105,13 +105,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         if (widget._com.isReady()) {
-          HomeScreenData res = await widget._com.getHomePageState();
+          // HomeScreenData res = await widget._com.getHomePageState();
           widget.update();
-          if (res != null) {
-            setState(() {
-              _homeData = res;
-            });
-          }
+          // if (res != null) {
+          //   setState(() {
+          //     _homeData = res;
+          //   });
+          // }
           return;
         }
       },

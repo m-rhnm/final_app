@@ -29,7 +29,7 @@ class _UnitScreenState extends State<UnitScreen> {
   void initState() {
     _lastState.ready.then((value) {
       List<dynamic> lastSensorsState = _lastState.getItem('unitScreen');
-      print(lastSensorsState);
+      // print(lastSensorsState);
       if (lastSensorsState != null) {
         for (int i = 0; i < lastSensorsState.length; i++) units.add(Unit().fromMap(lastSensorsState[i]));
         if (mounted) {

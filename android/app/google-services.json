@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "44909574524",
+    "project_id": "icare-3f6ce",
+    "storage_bucket": "icare-3f6ce.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:44909574524:android:5924fcbcb1f9cccdd1ccf9",
+        "android_client_info": {
+          "package_name": "com.example.final_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "44909574524-nq5s06cegiopg4hjmtksq1nimu5cntnm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnX96GL_CZn81z9m2vFddA9Es8OBe02yU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "44909574524-nq5s06cegiopg4hjmtksq1nimu5cntnm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

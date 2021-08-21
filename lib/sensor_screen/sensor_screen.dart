@@ -35,7 +35,7 @@ class _SensorScreenState extends State<SensorScreen> {
     selectedSensor = 0;
     _lastState.ready.then((value) {
       List<dynamic> lastSensorsState = _lastState.getItem('sensorScreen');
-      print(lastSensorsState);
+      // print(lastSensorsState);
       if (lastSensorsState != null) {
         for (int i = 0; i < lastSensorsState.length; i++) sensors.add(Sensor().fromMap(lastSensorsState[i]));
         if (mounted) {

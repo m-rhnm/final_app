@@ -73,7 +73,7 @@ class TempHumIndicator extends StatelessWidget {
                 width: _screenWidth * 0.15,
                 child: SfLinearGauge(
                   minimum: 0,
-                  maximum: 100,
+                  maximum: 99,
                   majorTickStyle: LinearTickStyle(thickness: 1),
                   // minorTickStyle: LinearTickStyle(thickness: 0),
                   // showLabels: false,

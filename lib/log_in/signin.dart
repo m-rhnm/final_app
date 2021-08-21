@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../log_in/signup.dart';
 import '../register_network/register_network.dart';
@@ -174,8 +175,10 @@ class _SignInState extends State<SignIn> {
                                     setState(() {
                                       _isLoadig = true;
                                     });
+                                    FirebaseMessaging messaging = FirebaseMessaging.instance;
+                                    String token = await messaging.getToken();
                                     Map response = await Communication()
-                                        .sendSignIn(_phoneNumberController.text, _passwordController.text, '123456789');
+                                        .sendSignIn(_phoneNumberController.text, _passwordController.text, token);
 
                                     if (response['status'] == 200) {
                                       if (response['data']['network']['nuid'] != '' || response['role'] == 'setup') {

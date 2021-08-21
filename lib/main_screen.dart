@@ -1,4 +1,4 @@
-import 'package:final_app/communication.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +11,7 @@ import 'theme.dart';
 import 'communication.dart';
 import 'defines.dart';
 import 'tablet_navigation.dart';
+import '../communication.dart';
 
 class MainScreen extends StatefulWidget {
   final Map user;
@@ -26,6 +27,14 @@ class _MainScreenState extends State<MainScreen> {
   double _screenWidth, _screenHeight;
   @override
   void initState() {
+    FirebaseMessaging.instance.getInitialMessage();
+    FirebaseMessaging.onMessage.listen((event) {
+      if (event.notification != null) {
+        print(event.notification.title);
+        print(event.notification.body);
+      }
+    });
+
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
     Future.delayed(Duration.zero).then((value) async {
       await communication.checkLocalConnection(true);

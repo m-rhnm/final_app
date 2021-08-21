@@ -6,7 +6,6 @@ import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 import 'package:downloads_path_provider/downloads_path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:weather/weather.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
@@ -19,17 +18,19 @@ class Communication {
   Connection connection;
   bool _ready;
   int _cnt;
+  String _fcmToken;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
 
-  Communication({String nuid, String url, Map user}) {
+  Communication({String nuid, String url, Map user, String fcmToken}) {
     _nuid = nuid;
     connection = Connection.internet;
     _ready = false;
     _url = url;
     _user = user;
     _cnt = 0;
+    _fcmToken = fcmToken;
   }
 
   Future<void> checkLocalConnection(bool checkNUID) async {
@@ -139,7 +140,7 @@ class Communication {
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['units'];
       else if (connection == Connection.internet) responseBody = null;
-      print(responseBody);
+      // print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
         if (key != 'nuid') {
@@ -433,7 +434,7 @@ class Communication {
       print(url);
       var response = await http.post(url,
           headers: {'Accept': 'application/json'},
-          body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
+          body: {'phone': phoneNumber, 'password': password, 'fcm_token': _fcmToken});
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
         print(res);

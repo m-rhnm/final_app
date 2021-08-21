@@ -1,4 +1,4 @@
-import 'package:final_app/theme.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
@@ -8,15 +8,18 @@ import 'main_screen.dart';
 import 'log_in/signin.dart';
 import 'register_network/register_network.dart';
 import 'defines.dart';
+import 'theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   final LocalStorage storage = LocalStorage('userAuth.json');
-  bool isTablet = false;
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
@@ -35,6 +38,7 @@ class MyApp extends StatelessWidget {
       home: FutureBuilder(
           future: storage.ready,
           builder: (BuildContext context, snapshot) {
+            bool isTablet = false;
             isTablet = Defines.checkisTablet(context);
             if (!isTablet)
               SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
