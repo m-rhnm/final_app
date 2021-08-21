@@ -1,6 +1,7 @@
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
+import 'dart:async';
 
 import '../theme.dart';
 import 'unit_status.dart';
@@ -22,6 +23,8 @@ class _UnitScreenState extends State<UnitScreen> {
   bool _isTablet = false;
 
   List<List<ChartData>> unitsChart = [];
+
+  Timer updateTimer;
   @override
   void initState() {
     _lastState.ready.then((value) {
@@ -34,27 +37,13 @@ class _UnitScreenState extends State<UnitScreen> {
         }
       }
     });
-    widget._com.getUnitsState().then((value) {
-      if (mounted && value.length > 0) {
-        setState(() {
-          units = value;
-        });
-        if (widget.isTablet) {
-          widget._com.getUnitsChart().then((value) {
-            if (mounted && value.length > 0) {
-              setState(() {
-                unitsChart = value;
-              });
-            }
-          });
-        }
-      }
-    });
+    updateTimerCallback(updateTimer);
     super.initState();
   }
 
   @override
   void dispose() {
+    updateTimer.cancel();
     List<Map> last = [];
     for (int i = 0; i < units.length; i++) last.add(units[i].toMap());
     _lastState.ready.then((value) async {
@@ -106,6 +95,27 @@ class _UnitScreenState extends State<UnitScreen> {
       setState(() {
         units = value;
       });
+    });
+  }
+
+  void updateTimerCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    updateTimer = Timer.periodic(Duration(hours: 1), updateTimerCallback);
+    widget._com.getUnitsState().then((value) {
+      if (mounted && value.length > 0) {
+        setState(() {
+          units = value;
+        });
+        if (widget.isTablet) {
+          widget._com.getUnitsChart().then((value) {
+            if (mounted && value.length > 0) {
+              setState(() {
+                unitsChart = value;
+              });
+            }
+          });
+        }
+      }
     });
   }
 }

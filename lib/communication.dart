@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 import 'package:downloads_path_provider/downloads_path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:weather/weather.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
@@ -257,7 +259,7 @@ class Communication {
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
         temp: int.parse(responseBody['Temp']),
-        // co2: int.parse(responseBody['co2']),
+        co2: int.parse(responseBody['Co2']),
         onOff: int.parse(responseBody['Md']) != 0,
         sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
         boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
@@ -321,13 +323,66 @@ class Communication {
     }
   }
 
+  Future<Position> _determinePosition() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Test if location services are enabled.
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      // Location services are not enabled don't continue
+      // accessing the position and request users of the
+      // App to enable the location services.
+      return Future.error('Location services are disabled.');
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        // Permissions are denied, next time you could try
+        // requesting permissions again (this is also where
+        // Android's shouldShowRequestPermissionRationale
+        // returned true. According to Android guidelines
+        // your App should show an explanatory UI now.
+        return Future.error('Location permissions are denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      // Permissions are denied forever, handle appropriately.
+      return Future.error('Location permissions are permanently denied, we cannot request permissions.');
+    }
+
+    // When we reach here, permissions are granted and we can
+    // continue accessing the position of the device.
+    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
+  }
+
   Future<Map> getCityCondition() async {
     try {
-      Uri url = Uri.http('api.airvisual.com', '/v2/nearest_city', {'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f'});
+      Position pos = await _determinePosition();
+      Uri url = Uri.http('api.openweathermap.org', '/geo/1.0/reverse', {
+        'lat': '${pos.latitude}',
+        'lon': '${pos.longitude}',
+        'appid': 'dc877081a208bbcfb1eafa7e1908f92c',
+      });
       var response = await http.get(url);
+      String cityName;
+      if (response.statusCode == 200) {
+        List<dynamic> decode = jsonDecode(response.body);
+        cityName = decode[0]['name'];
+      }
+
+      url = Uri.http('api.airvisual.com', '/v2/nearest_city', {
+        'lat': '${pos.latitude}',
+        'lon': '${pos.longitude}',
+        'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f',
+      });
+      response = await http.get(url);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
-
+        decode['data']['city'] = cityName;
         // print(decode);
         return decode;
       }
@@ -687,7 +742,6 @@ class Communication {
         'nuid': _nuid,
       };
       Map responseBody = await getData('home-data-chart', requestBody);
-      // print(responseBody);
       List<dynamic> data;
       if (responseBody['status'] == 200)
         data = responseBody['data']['home'];

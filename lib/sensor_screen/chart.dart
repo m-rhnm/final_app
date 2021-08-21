@@ -20,14 +20,7 @@ class Chart extends StatelessWidget {
         plotAreaBorderWidth: 0,
         primaryXAxis: DateTimeAxis(
           visibleMaximum: DateTime.now(),
-          visibleMinimum: (_data.isNotEmpty)
-              ? DateTime.fromMillisecondsSinceEpoch(_data.last.time.millisecondsSinceEpoch -
-                  ((_chartScale == ChartScale.hourly)
-                      ? 86400000
-                      : (_chartScale == ChartScale.daily)
-                          ? 2073600000
-                          : 14515200000))
-              : DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 86400000),
+          visibleMinimum: DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 86400000),
           majorGridLines: MajorGridLines(width: 0),
           axisLine: AxisLine(width: 0),
           intervalType: (_chartScale == ChartScale.daily)

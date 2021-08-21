@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localstorage/localstorage.dart';
+import 'dart:async';
 
 import 'sensor_selector.dart';
 import '../theme.dart';
@@ -27,6 +28,8 @@ class _SensorScreenState extends State<SensorScreen> {
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
+
+  Timer updateTimer;
   @override
   void initState() {
     selectedSensor = 0;
@@ -41,19 +44,14 @@ class _SensorScreenState extends State<SensorScreen> {
       }
     });
     _chartScale = (widget._com.getConnectionType() == Connection.local) ? ChartScale.hourly : ChartScale.daily;
-    widget._com.getSensorsState().then((value) {
-      if (value.length > 0 && mounted) {
-        setState(() {
-          sensors = value;
-        });
-      }
-      updateChartData();
-    });
+
+    timerUpdateCallback(updateTimer);
     super.initState();
   }
 
   @override
   void dispose() {
+    updateTimer.cancel();
     List<Map> last = [];
     for (int i = 0; i < sensors.length; i++) last.add(sensors[i].toMap());
     _lastState.ready.then((value) async {
@@ -250,6 +248,19 @@ class _SensorScreenState extends State<SensorScreen> {
         }
       });
     }
+  }
+
+  void timerUpdateCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    updateTimer = Timer.periodic(Duration(hours: 1), timerUpdateCallback);
+    widget._com.getSensorsState().then((value) {
+      if (value.length > 0 && mounted) {
+        setState(() {
+          sensors = value;
+        });
+      }
+      updateChartData();
+    });
   }
 }
 

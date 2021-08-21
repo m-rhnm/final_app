@@ -31,6 +31,8 @@ class _HomeScreenState extends State<HomeScreen> {
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
+  Timer updateTimer;
+
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
   void initState() {
@@ -42,38 +44,14 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
       Map lastCity = _lastState.getItem('cityCondition');
-      print(lastCity);
+      // print(lastCity);
       if (lastCity != null && mounted) {
         setState(() {
           city = lastCity;
         });
       }
     });
-    if (widget._com.isReady()) {
-      widget._com.getHomePageState().then((value) {
-        if (value != null && mounted) {
-          setState(() {
-            _homeData = value;
-          });
-          if (widget.isTablet) {
-            widget._com.getHomeChart().then((value) {
-              if (value != null && mounted) {
-                setState(() {
-                  chartData = value;
-                });
-              }
-            });
-          }
-        }
-      });
-    }
-    widget._com.getCityCondition().then((value) {
-      if (value != null && mounted) {
-        setState(() {
-          city = value;
-        });
-      }
-    });
+    timerCallback(updateTimer);
 
     super.initState();
   }
@@ -98,19 +76,20 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       });
     }
-    widget._com.getCityCondition().then((value) {
-      if (value != null && mounted) {
-        setState(() {
-          city = value;
-        });
-      }
-    });
+    // widget._com.getCityCondition().then((value) {
+    //   if (value != null && mounted) {
+    //     setState(() {
+    //       city = value;
+    //     });
+    //   }
+    // });
 
     super.didUpdateWidget(oldWidget);
   }
 
   @override
   void dispose() {
+    updateTimer.cancel();
     _lastState.ready.then((value) async {
       await _lastState.setItem('homeScreen', _homeData.toMap());
       await _lastState.setItem('cityCondition', city);
@@ -285,6 +264,36 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!_isOnOff) widget.update();
     });
     tags = '';
+  }
+
+  void timerCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    updateTimer = Timer.periodic(Duration(hours: 1), timerCallback);
+    if (widget._com.isReady()) {
+      widget._com.getHomePageState().then((value) {
+        if (value != null && mounted) {
+          setState(() {
+            _homeData = value;
+          });
+          if (widget.isTablet) {
+            widget._com.getHomeChart().then((value) {
+              if (value != null && mounted) {
+                setState(() {
+                  chartData = value;
+                });
+              }
+            });
+          }
+        }
+      });
+    }
+    widget._com.getCityCondition().then((value) {
+      if (value != null && mounted) {
+        setState(() {
+          city = value;
+        });
+      }
+    });
   }
 }
 
