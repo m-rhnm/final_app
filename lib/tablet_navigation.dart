@@ -3,6 +3,8 @@ import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'home_screen/notification.dart';
+
 class TabletNavigation extends StatefulWidget {
   final int currentIndex;
   final Function onTap;
@@ -24,35 +26,30 @@ class _TabletNavigationState extends State<TabletNavigation> {
           width: _screenWidth * 0.15,
           padding: EdgeInsets.symmetric(vertical: _screenHeight * 0.01),
           alignment: Alignment.topLeft,
-          child: IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Icons.notifications_outlined,
-              size: _screenHeight * 0.05,
-            ),
+          child: ShowNotification(
+            communication: widget.communication,
           ),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: _screenWidth * 0.09,
-              height: _screenWidth * 0.09,
+              width: _screenWidth * 0.1,
+              height: _screenWidth * 0.1,
               padding: EdgeInsets.all(_screenHeight * 0.015),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.deactive,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 20,
-                  ),
-                ],
+                // color: AppTheme.deactive,
+                // boxShadow: <BoxShadow>[
+                //   BoxShadow(
+                //     color: Colors.black.withOpacity(0.1),
+                //     blurRadius: 20,
+                //   ),
+                // ],
               ),
-              child: SvgPicture.asset(
-                'assets/images/nojaan.svg',
-                height: _screenHeight * 0.05,
-                color: AppTheme.mainColor,
+              child: Image.asset(
+                'assets/images/app-icon-white.png',
+                height: _screenHeight * 0.2,
               ),
             ),
             Container(
@@ -76,7 +73,7 @@ class _TabletNavigationState extends State<TabletNavigation> {
           ],
         ),
         Padding(
-          padding: EdgeInsets.only(top: _screenHeight * 0.1),
+          padding: EdgeInsets.only(top: _screenHeight * 0.09),
           child: Container(
             width: _screenWidth * 0.18,
             height: _screenHeight * 0.5,

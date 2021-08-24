@@ -26,11 +26,13 @@ class HomeChart extends StatelessWidget {
           majorGridLines: MajorGridLines(width: 0.5),
           axisLine: AxisLine(width: 0),
           isVisible: true,
-          enableAutoIntervalOnZooming: false,
-          anchorRangeToVisiblePoints: false,
+          enableAutoIntervalOnZooming: true,
+          anchorRangeToVisiblePoints: true,
+          rangePadding: ChartRangePadding.auto,
         ),
         zoomPanBehavior: ZoomPanBehavior(
           enablePanning: true,
+          zoomMode: ZoomMode.x,
         ),
         series: <SplineAreaSeries<ChartData, DateTime>>[
           SplineAreaSeries<ChartData, DateTime>(

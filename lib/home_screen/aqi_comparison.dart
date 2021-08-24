@@ -1,16 +1,18 @@
-import 'package:final_app/home_screen/home_screen.dart';
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:weather_icons/weather_icons.dart';
 
 import '../defines.dart';
 import 'aqi_indicator.dart';
-import '../theme.dart';
+import 'home_screen.dart';
+import 'notification.dart';
 
 class AqiComparison extends StatefulWidget {
   final HomeScreenData homeScreenData;
   final Map city;
-  AqiComparison(this.homeScreenData, this.city);
+  final Communication communication;
+  AqiComparison(this.homeScreenData, this.city, this.communication);
   @override
   _AqiComparisonState createState() => _AqiComparisonState();
 }
@@ -85,9 +87,8 @@ class _AqiComparisonState extends State<AqiComparison> {
       ),
       child: Align(
         alignment: Alignment.topRight,
-        child: Icon(
-          Icons.notifications_none_rounded,
-          size: height * 0.09,
+        child: ShowNotification(
+          communication: widget.communication,
         ),
       ),
     );
@@ -204,7 +205,10 @@ class _AqiComparisonState extends State<AqiComparison> {
       _aqilevel = 'unhealthy';
     else if (aqi < _defines.aqiRefrence['levels']['veryUnhealthy'])
       _aqilevel = 'veryUnhealthy';
-    else if (aqi < _defines.aqiRefrence['levels']['hazardous']) _aqilevel = 'hazardous';
+    else if (aqi < _defines.aqiRefrence['levels']['hazardous'])
+      _aqilevel = 'hazardous';
+    else
+      _aqilevel = 'hazardous';
 
     return Padding(
       padding: EdgeInsets.only(left: width * 0.5, top: height * 0.3),
@@ -454,7 +458,10 @@ class _AqiComparisonState extends State<AqiComparison> {
       _outAqilevel = 'unhealthy';
     else if (outdoorAqi < _defines.aqiRefrence['levels']['veryUnhealthy'])
       _outAqilevel = 'veryUnhealthy';
-    else if (outdoorAqi < _defines.aqiRefrence['levels']['hazardous']) _outAqilevel = 'hazardous';
+    else if (outdoorAqi < _defines.aqiRefrence['levels']['hazardous'])
+      _outAqilevel = 'hazardous';
+    else
+      _outAqilevel = 'hazardous';
 
     String _inAqilevel;
     if (indoorAqi < _defines.aqiRefrence['levels']['good'])
@@ -467,8 +474,10 @@ class _AqiComparisonState extends State<AqiComparison> {
       _inAqilevel = 'unhealthy';
     else if (indoorAqi < _defines.aqiRefrence['levels']['veryUnhealthy'])
       _inAqilevel = 'veryUnhealthy';
-    else if (indoorAqi < _defines.aqiRefrence['levels']['hazardous']) _inAqilevel = 'hazardous';
-
+    else if (indoorAqi < _defines.aqiRefrence['levels']['hazardous'])
+      _inAqilevel = 'hazardous';
+    else
+      _inAqilevel = 'hazardous';
     return Container(
       width: width,
       height: height,

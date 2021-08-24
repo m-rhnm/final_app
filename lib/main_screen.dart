@@ -12,6 +12,7 @@ import 'communication.dart';
 import 'defines.dart';
 import 'tablet_navigation.dart';
 import '../communication.dart';
+import 'local_notification.dart';
 
 class MainScreen extends StatefulWidget {
   final Map user;
@@ -27,12 +28,25 @@ class _MainScreenState extends State<MainScreen> {
   double _screenWidth, _screenHeight;
   @override
   void initState() {
-    FirebaseMessaging.instance.getInitialMessage();
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message.notification != null) {
+        print(message.notification.title);
+        print(message.notification.body);
+      }
+    });
     FirebaseMessaging.onMessage.listen((event) {
       if (event.notification != null) {
-        print(event.notification.title);
-        print(event.notification.body);
+        LocalNotification.display(event);
       }
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((event) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) {
+          return MainScreen(widget.user);
+        }),
+      );
     });
 
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);

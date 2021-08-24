@@ -73,14 +73,14 @@ class _SignInState extends State<SignIn> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SvgPicture.asset(
-                        'assets/images/nojaan.svg',
-                        height: _screenHeight * 0.2,
+                      Image.asset(
+                        'assets/images/app-icon-white.png',
+                        height: _screenHeight * 0.3,
                         color: AppTheme.mainColor,
                       ),
                       Divider(
                         color: AppTheme.mainBackgroud,
-                        height: _screenHeight * 0.15,
+                        height: _screenHeight * 0.05,
                       ),
                       TextFormField(
                         keyboardType: TextInputType.phone,

@@ -434,7 +434,7 @@ class Communication {
       print(url);
       var response = await http.post(url,
           headers: {'Accept': 'application/json'},
-          body: {'phone': phoneNumber, 'password': password, 'fcm_token': _fcmToken});
+          body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
         print(res);
@@ -743,14 +743,15 @@ class Communication {
         'nuid': _nuid,
       };
       Map responseBody = await getData('home-data-chart', requestBody);
-      List<dynamic> data;
+      Map data;
       if (responseBody['status'] == 200)
         data = responseBody['data']['home'];
       else
-        data = [];
+        data = {};
       connection = lastConnection;
       for (int i = 0; i < data.length; i++) {
-        homeChartData.add(ChartData(DateTime.parse(data[i]['date']), int.parse(data[i]['AQI'])));
+        String key = data.keys.elementAt(i);
+        homeChartData.add(ChartData(DateTime.parse(data[key]['date']), int.parse(data[key]['AQI'])));
       }
     } catch (e) {
       print(e);
@@ -782,6 +783,43 @@ class Communication {
       print(e);
     }
     return null;
+  }
+
+  Future<List<dynamic>> getNotifications() async {
+    Connection lastConnection = connection;
+    try {
+      connection = Connection.internet;
+
+      Map responseBody = await getData('notification/list', {});
+      connection = lastConnection;
+      List<dynamic> data;
+      if (responseBody['status'] == 200)
+        data = responseBody['data']['notifications'];
+      else
+        data = [];
+      print(data);
+      return data;
+    } catch (e) {
+      connection = lastConnection;
+      print(e);
+    }
+    return [];
+  }
+
+  Future<void> readNotification(String id) async {
+    Connection lastConnection = connection;
+    try {
+      connection = Connection.internet;
+
+      Map responseBody = await getData('notification/read/$id', {});
+      connection = lastConnection;
+
+      print(responseBody);
+    } catch (e) {
+      connection = lastConnection;
+      print(e);
+    }
+    return;
   }
 }
 

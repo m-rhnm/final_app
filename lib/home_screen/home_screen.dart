@@ -123,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: !_isTablet
               ? Stack(
                   children: [
-                    AqiComparison(_homeData, city),
+                    AqiComparison(_homeData, city, widget._com),
                     ControlKeys(widget._com, _homeData, changeHappen),
                     HealthRecommendation(
                       aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       height: _screenHeight * 0.25,
                       width: double.infinity,
-                      child: AqiComparison(_homeData, city),
+                      child: AqiComparison(_homeData, city, widget._com),
                     ),
                     Container(
                       height: _screenHeight * 0.6,

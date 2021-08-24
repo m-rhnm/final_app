@@ -17,6 +17,7 @@ class Chart extends StatelessWidget {
     return Container(
       height: _screenHeight * 0.35,
       child: SfCartesianChart(
+        enableAxisAnimation: true,
         plotAreaBorderWidth: 0,
         primaryXAxis: DateTimeAxis(
           visibleMaximum: DateTime.now(),
@@ -29,13 +30,11 @@ class Chart extends StatelessWidget {
                   ? DateTimeIntervalType.hours
                   : DateTimeIntervalType.months,
         ),
-        primaryYAxis: NumericAxis(),
-        zoomPanBehavior: ZoomPanBehavior(
-          enablePanning: true,
-        ),
+        primaryYAxis: NumericAxis(minimum: 0, rangePadding: ChartRangePadding.auto),
+        zoomPanBehavior: ZoomPanBehavior(enablePanning: true, zoomMode: ZoomMode.x),
         series: <ColumnSeries<ChartData, DateTime>>[
           ColumnSeries<ChartData, DateTime>(
-            animationDuration: 12000000,
+            animationDuration: 10,
             dataSource: _data,
             xValueMapper: (ChartData data, _) => data.time,
             yValueMapper: (ChartData data, _) => data.value,
