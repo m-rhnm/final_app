@@ -50,16 +50,21 @@ class _ShowNotificationState extends State<ShowNotification> {
       ),
       offset: Offset(0, 0),
       padding: EdgeInsets.symmetric(vertical: _screenHeight),
-      child: IconBadge(
-        right: 0,
-        hideZero: true,
-        itemCount: notifList.length,
-        badgeColor: Colors.red,
-        icon: Icon(
-          Icons.notifications_outlined,
-          size: _isTablet ? _screenHeight * 0.06 : _screenWidth * 0.09,
-        ),
-      ),
+      child: _isTablet
+          ? IconBadge(
+              right: 0,
+              hideZero: true,
+              itemCount: notifList.length,
+              badgeColor: Colors.red,
+              icon: Icon(
+                Icons.notifications_outlined,
+                size: _isTablet ? _screenHeight * 0.06 : _screenWidth * 0.09,
+              ),
+            )
+          : Icon(
+              Icons.notifications_outlined,
+              size: _isTablet ? _screenHeight * 0.06 : _screenWidth * 0.09,
+            ),
       itemBuilder: (BuildContext context) => List.generate(
         notifList.length,
         (index) => PopupMenuItem(
@@ -86,8 +91,8 @@ class _ShowNotificationState extends State<ShowNotification> {
                       ),
                     ),
                     Container(
-                      width: _screenWidth * 0.01,
-                      height: _screenHeight * 0.01,
+                      width: _isTablet ? _screenWidth * 0.01 : _screenWidth * 0.02,
+                      height: _isTablet ? _screenHeight * 0.01 : _screenWidth * 0.02,
                       decoration: BoxDecoration(
                         color: AppTheme.mainColor,
                         shape: BoxShape.circle,
