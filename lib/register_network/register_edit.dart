@@ -8,12 +8,10 @@ import '../defines.dart';
 
 class RegisterOrEdit extends StatefulWidget {
   final Function _onRegisterTap;
-  final Function _onNUIDEnter;
   final Map _user;
 
   RegisterOrEdit({Function onRegisterTap, Function onNUIDEnter, Map user})
       : _onRegisterTap = onRegisterTap,
-        _onNUIDEnter = onNUIDEnter,
         _user = user;
   @override
   _RegisterOrEditState createState() => _RegisterOrEditState();

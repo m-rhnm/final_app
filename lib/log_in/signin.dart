@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 

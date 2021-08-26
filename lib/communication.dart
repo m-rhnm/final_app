@@ -18,19 +18,17 @@ class Communication {
   Connection connection;
   bool _ready;
   int _cnt;
-  String _fcmToken;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
 
-  Communication({String nuid, String url, Map user, String fcmToken}) {
+  Communication({String nuid, String url, Map user}) {
     _nuid = nuid;
     connection = Connection.internet;
     _ready = false;
     _url = url;
     _user = user;
     _cnt = 0;
-    _fcmToken = fcmToken;
   }
 
   Future<void> checkLocalConnection(bool checkNUID) async {
@@ -124,6 +122,28 @@ class Communication {
         else
           connection = Connection.noConnection;
       }
+    }
+    return null;
+  }
+
+  Future<Map> getDataFromServer(String uri, Map requestBody) async {
+    String _bodyString = jsonEncode(requestBody);
+    print(_bodyString);
+    try {
+      Uri url = Uri.http(server_url, server_uri + '/$uri');
+      print(url);
+      var response = await http.post(url, body: _bodyString, headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + _user['token'],
+      });
+      if (response.statusCode == 200) {
+        if (connection == Connection.noConnection) connection = Connection.internet;
+        Map decode = jsonDecode(response.body);
+        return decode;
+      }
+    } catch (error) {
+      print(error);
     }
     return null;
   }
@@ -669,7 +689,7 @@ class Communication {
                   : 'weekly',
       };
       Map responseBody = await getData((connection == Connection.internet) ? 'chart' : 'sensor', requestBody);
-      // print(responseBody);
+      print(responseBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data'];
       else if (connection == Connection.internet) responseBody = {};
@@ -698,20 +718,17 @@ class Communication {
 
   Future<List<List<ChartData>>> getUnitsChart() async {
     List<List<ChartData>> unitsChartData = [];
-    Connection lastConnection = connection;
     try {
-      connection = Connection.internet;
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
       };
-      Map responseBody = await getData('home-unit-chart', requestBody);
+      Map responseBody = await getDataFromServer('home-unit-chart', requestBody);
       if (responseBody['status'] == 200)
         responseBody = responseBody['data']['units'];
       else
         responseBody = {};
-      connection = lastConnection;
       // print(responseBody['Unit2']);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -727,36 +744,32 @@ class Communication {
     } catch (e) {
       print(e);
       unitsChartData = [];
-      connection = lastConnection;
     }
     return unitsChartData;
   }
 
   Future<List<ChartData>> getHomeChart() async {
     List<ChartData> homeChartData = [];
-    Connection lastConnection = connection;
     try {
-      connection = Connection.internet;
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
       };
-      Map responseBody = await getData('home-data-chart', requestBody);
-      Map data;
+      Map responseBody = await getDataFromServer('home-data-chart', requestBody);
+      // print(responseBody);
+      List<dynamic> data;
       if (responseBody['status'] == 200)
         data = responseBody['data']['home'];
       else
-        data = {};
-      connection = lastConnection;
+        data = [];
       for (int i = 0; i < data.length; i++) {
-        String key = data.keys.elementAt(i);
-        homeChartData.add(ChartData(DateTime.parse(data[key]['date']), int.parse(data[key]['AQI'])));
+        // String key = data.keys.elementAt(i);
+        homeChartData.add(ChartData(DateTime.parse(data[i]['date']), int.parse(data[i]['AQI'])));
       }
     } catch (e) {
       print(e);
       homeChartData = [];
-      connection = lastConnection;
     }
     return homeChartData;
   }
@@ -786,37 +799,38 @@ class Communication {
   }
 
   Future<List<dynamic>> getNotifications() async {
-    Connection lastConnection = connection;
     try {
-      connection = Connection.internet;
-
-      Map responseBody = await getData('notification/list', {});
-      connection = lastConnection;
+      Map responseBody = await getDataFromServer('notification/list', {});
       List<dynamic> data;
       if (responseBody['status'] == 200)
         data = responseBody['data']['notifications'];
       else
         data = [];
-      print(data);
+      // print(data);
       return data;
     } catch (e) {
-      connection = lastConnection;
       print(e);
     }
     return [];
   }
 
   Future<void> readNotification(String id) async {
-    Connection lastConnection = connection;
     try {
-      connection = Connection.internet;
+      await getDataFromServer('notification/read/$id', {});
 
-      Map responseBody = await getData('notification/read/$id', {});
-      connection = lastConnection;
-
-      print(responseBody);
+      // print(responseBody);
     } catch (e) {
-      connection = lastConnection;
+      print(e);
+    }
+    return;
+  }
+
+  Future<void> readAllNotifications() async {
+    try {
+      await getData('notification/read-all', {});
+
+      // print(responseBody);
+    } catch (e) {
       print(e);
     }
     return;

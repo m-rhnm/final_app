@@ -16,6 +16,7 @@ class ShowNotification extends StatefulWidget {
 class _ShowNotificationState extends State<ShowNotification> {
   final GlobalKey _menuKey = new GlobalKey();
   List<dynamic> notifList = [];
+  bool _isGetting = false;
   @override
   void initState() {
     widget.com.getNotifications().then((value) {
@@ -32,15 +33,23 @@ class _ShowNotificationState extends State<ShowNotification> {
     double _screenHeight = MediaQuery.of(context).size.height;
     double _screenWidth = MediaQuery.of(context).size.width;
     return PopupMenuButton(
-      onCanceled: () {},
+      onCanceled: () {
+        widget.com.getNotifications().then((value) {
+          setState(() {
+            notifList = value;
+          });
+        });
+      },
       onSelected: (value) {
-        widget.com.readNotification(value).then((value) {
+        if (value != '0') {
           widget.com.getNotifications().then((value) {
             setState(() {
               notifList = value;
             });
           });
-        });
+        } else {
+          widget.com.readAllNotifications();
+        }
       },
       enabled: true,
       key: _menuKey,
@@ -50,63 +59,176 @@ class _ShowNotificationState extends State<ShowNotification> {
       ),
       offset: Offset(0, 0),
       padding: EdgeInsets.symmetric(vertical: _screenHeight),
-      child: _isTablet
-          ? IconBadge(
-              right: 0,
-              hideZero: true,
-              itemCount: notifList.length,
-              badgeColor: Colors.red,
-              icon: Icon(
-                Icons.notifications_outlined,
-                size: _isTablet ? _screenHeight * 0.06 : _screenWidth * 0.09,
+      child: Container(
+        width: _isTablet ? _screenHeight * 0.05 : _screenWidth * 0.09,
+        height: _isTablet ? _screenHeight * 0.05 : _screenWidth * 0.09,
+        child: _isGetting
+            ? Container(
+                width: _isTablet ? 10 : 10,
+                height: _isTablet ? 10 : 10,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 3,
+                ),
+              )
+            : Stack(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _isGetting = true;
+                      });
+                      widget.com.getNotifications().then((value) {
+                        setState(() {
+                          _isGetting = false;
+                        });
+                        notifList = value;
+                        dynamic state = _menuKey.currentState;
+                        state.showButtonMenu();
+                      });
+                    },
+                    child: Icon(
+                      Icons.notifications_outlined,
+                      size: _isTablet ? _screenHeight * 0.05 : _screenWidth * 0.09,
+                    ),
+                  ),
+                  if (notifList.isNotEmpty)
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding:
+                            EdgeInsets.only(right: _isTablet ? _screenHeight * 0.008 : _screenWidth * 0.01, top: 5),
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            )
-          : Icon(
-              Icons.notifications_outlined,
-              size: _isTablet ? _screenHeight * 0.06 : _screenWidth * 0.09,
-            ),
+      ),
       itemBuilder: (BuildContext context) => List.generate(
-        notifList.length,
-        (index) => PopupMenuItem(
-          value: notifList[index]['id'],
-          child: Container(
-            width: _isTablet ? _screenWidth : _screenWidth * 0.5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  notifList[index]['title'],
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: _isTablet ? _screenHeight * 0.02 : _screenHeight * 0.018,
+        notifList.length + 1,
+        (index) => (index == 0)
+            ? PopupMenuItem(
+                value: '0',
+                child: Container(
+                  width: _isTablet ? _screenWidth : _screenWidth * 0.5,
+                  height: _screenHeight * 0.05,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Notifications',
+                        style: TextStyle(
+                          fontSize: _isTablet ? _screenHeight * 0.02 : _screenHeight * 0.018,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Clear all',
+                        style: TextStyle(
+                          fontSize: _isTablet ? _screenHeight * 0.018 : _screenHeight * 0.016,
+                          color: AppTheme.mainColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      notifList[index]['description'],
-                      style: TextStyle(
-                        fontSize: _isTablet ? _screenHeight * 0.018 : _screenHeight * 0.016,
-                      ),
-                    ),
-                    Container(
-                      width: _isTablet ? _screenWidth * 0.01 : _screenWidth * 0.02,
-                      height: _isTablet ? _screenHeight * 0.01 : _screenWidth * 0.02,
-                      decoration: BoxDecoration(
-                        color: AppTheme.mainColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
+              )
+            : PopupMenuItem(
+                value: notifList[index - 1]['id'],
+                child: Container(
+                  width: _isTablet ? _screenWidth : _screenWidth * 0.5,
+                  child: (notifList[index - 1]['is_important'] == 'Permanent')
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              notifList[index - 1]['title'],
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: _isTablet ? _screenHeight * 0.02 : _screenHeight * 0.018,
+                              ),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  notifList[index - 1]['description'],
+                                  style: TextStyle(
+                                    fontSize: _isTablet ? _screenHeight * 0.018 : _screenHeight * 0.016,
+                                  ),
+                                ),
+                                if (notifList[index - 1]['is_important'] == 'Permanent')
+                                  Icon(
+                                    Icons.warning_rounded,
+                                    size: _screenHeight * 0.03,
+                                    color: AppTheme.mainColor,
+                                  )
+                              ],
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(top: _screenHeight * 0.01),
+                              child: Divider(
+                                height: _screenHeight * 0.03,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Dismissible(
+                          direction: _isTablet ? DismissDirection.endToStart : DismissDirection.startToEnd,
+                          key: Key(notifList[index - 1]['id']),
+                          onDismissed: (dir) {
+                            widget.com.readNotification(notifList[index - 1]['id']).then((value) {
+                              setState(() {
+                                notifList.removeAt(index - 1);
+                              });
+                            });
+                          },
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                notifList[index - 1]['title'],
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: _isTablet ? _screenHeight * 0.02 : _screenHeight * 0.018,
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    notifList[index - 1]['description'],
+                                    style: TextStyle(
+                                      fontSize: _isTablet ? _screenHeight * 0.018 : _screenHeight * 0.016,
+                                    ),
+                                  ),
+                                  if (notifList[index - 1]['is_important'] == 'Permanent')
+                                    Icon(
+                                      Icons.warning_rounded,
+                                      size: _screenHeight * 0.03,
+                                      color: AppTheme.mainColor,
+                                    )
+                                ],
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(top: _screenHeight * 0.01),
+                                child: Divider(
+                                  height: _screenHeight * 0.03,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                 ),
-                Divider(
-                  height: _screenHeight * 0.04,
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }

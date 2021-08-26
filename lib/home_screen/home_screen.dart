@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
-  bool _isOnOff, _isTablet = false;
+  bool _isOnOff, _isTablet = false, _screenInit;
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
@@ -52,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
     timerCallback(updateTimer);
+    _screenInit = true;
 
     super.initState();
   }
@@ -64,15 +65,16 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _homeData = value;
           });
-          // if (widget.isTablet) {
-          //   widget._com.getHomeChart().then((value) {
-          //     if (value != null && mounted) {
-          //       setState(() {
-          //         chartData = value;
-          //       });
-          //     }
-          //   });
-          // }
+          if (widget.isTablet && _screenInit) {
+            widget._com.getHomeChart().then((value) {
+              if (value != null && mounted) {
+                setState(() {
+                  chartData = value;
+                });
+                _screenInit = false;
+              }
+            });
+          }
         }
       });
     }

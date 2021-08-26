@@ -667,7 +667,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       try {
                         _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
                         Navigator.pop(context);
-                      } on Exception catch (e) {
+                      } on Exception catch (_) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             backgroundColor: Colors.red[700],

@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 
-import '../theme.dart';
-
 class CO2Indicator extends StatelessWidget {
   final int _value;
   const CO2Indicator({int value}) : _value = value;
 
   @override
   Widget build(BuildContext context) {
-    double _screenWidth = MediaQuery.of(context).size.width;
+    // double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
     return Stack(
       children: [
