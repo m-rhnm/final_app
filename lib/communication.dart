@@ -527,13 +527,13 @@ class Communication {
     }
   }
 
-  Future<void> resetFactory(bool checkLifeSpan) async {
+  Future<Map> resetFactory(bool checkLifeSpan) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
     try {
       Map responseBody = await getData('reset-factory', requestBody);
       print(responseBody);
-      return;
+      return responseBody;
     } catch (e) {
       throw (e);
     }
@@ -834,6 +834,47 @@ class Communication {
       print(e);
     }
     return;
+  }
+
+  Future<void> setSystemParameters(Map params, int uadd, String uri) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'nuid': _nuid,
+      'UAdd': uadd,
+    };
+
+    try {
+      for (int i = 0; i < params.length; i++) {
+        String key = params.keys.elementAt(i);
+        requestBody[key] = params[key].text;
+      }
+      Map responseBody = await getData(uri, requestBody);
+      print(requestBody);
+      return;
+    } catch (e) {
+      throw (e);
+    }
+  }
+
+  Future<void> setAqiTable(Map params, String value) async {
+    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    Map requestBody = {
+      'ts': now,
+      'nuid': _nuid,
+    };
+
+    try {
+      for (int i = 0; i < params.length; i++) {
+        String key = params.keys.elementAt(i);
+        requestBody['${key}_$value'] = params[key].text;
+      }
+      Map responseBody = await getData('set-AQI-table', requestBody);
+      print(requestBody);
+      return;
+    } catch (e) {
+      throw (e);
+    }
   }
 }
 

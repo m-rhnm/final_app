@@ -6,6 +6,7 @@ import 'stepProgress.dart';
 import '../device_info.dart';
 import '../communication.dart';
 import '../defines.dart';
+import 'parameters_page.dart';
 
 class SystemConfig extends StatefulWidget {
   final Function _onNext, _onBack;
@@ -106,7 +107,18 @@ class _SystemConfigState extends State<SystemConfig> {
               ),
             ),
             TextButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ParametersPage(
+                      units: _units,
+                      sensors: _sensors,
+                      communication: _com,
+                    ),
+                  ),
+                );
+              },
               child: Text(
                 'Change system parameter',
                 style: TextStyle(
@@ -178,7 +190,7 @@ class _SystemConfigState extends State<SystemConfig> {
                   splashColor: Colors.white.withOpacity(0.3),
                   child: Ink(
                     height: _screenHeight * 0.05,
-                    width: _screenWidth * 0.25,
+                    width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
                     decoration: BoxDecoration(
                       color: AppTheme.mainColor,
                       borderRadius: BorderRadius.circular(50.0),
