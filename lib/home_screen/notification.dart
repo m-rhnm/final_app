@@ -40,6 +40,7 @@ class _ShowNotificationState extends State<ShowNotification> {
           });
         });
       },
+      tooltip: 'Notifications',
       onSelected: (value) {
         if (value != '0') {
           widget.com.getNotifications().then((value) {
@@ -51,14 +52,13 @@ class _ShowNotificationState extends State<ShowNotification> {
           widget.com.readAllNotifications();
         }
       },
-      enabled: true,
+      enabled: false,
       key: _menuKey,
       elevation: 25,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_screenHeight * 0.02)),
       ),
       offset: Offset(0, 0),
-      padding: EdgeInsets.symmetric(vertical: _screenHeight),
       child: Container(
         width: _isTablet ? _screenHeight * 0.05 : _screenWidth * 0.09,
         height: _isTablet ? _screenHeight * 0.05 : _screenWidth * 0.09,

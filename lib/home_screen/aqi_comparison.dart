@@ -118,7 +118,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                 ),
               ),
               Text(
-                (widget.city == null) ? '' : '${widget.city['data']['state']}, ${widget.city['data']['country']}',
+                (widget.city == null) ? '' : '${widget.city['data']['country']}',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
                   fontSize: height / 24,
@@ -723,10 +723,6 @@ class _AqiComparisonState extends State<AqiComparison> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.location_on,
-                    size: height / 4,
-                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -738,16 +734,18 @@ class _AqiComparisonState extends State<AqiComparison> {
                         ),
                       ),
                       Text(
-                        (widget.city == null)
-                            ? ''
-                            : '${widget.city['data']['state']}, ${widget.city['data']['country']}',
+                        (widget.city == null) ? '' : '${widget.city['data']['country']}',
                         style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontSize: height / 15,
                         ),
                       ),
                     ],
-                  )
+                  ),
+                  Icon(
+                    Icons.location_on,
+                    size: height / 6,
+                  ),
                 ],
               ),
             ],
