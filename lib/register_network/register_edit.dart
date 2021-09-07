@@ -41,6 +41,13 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
   }
 
   @override
+  void dispose() {
+    communication.dispose();
+    communication = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
@@ -235,63 +242,11 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
                         ),
                       ),
                     ),
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
 
-                      communication.resetFactory(true).then((value) {
-                        showDialog(
-                            context: context,
-                            builder: (ctx) {
-                              Map res = value;
-                              return AlertDialog(
-                                content: SingleChildScrollView(
-                                  padding: EdgeInsets.symmetric(
-                                    // horizontal: _isTablet ? _modalWidth * 0.35 : _modalHeight * 0.05,
-                                    vertical: _modalHeight * 0.03,
-                                  ),
-                                  child: Column(
-                                    children: List.generate(res.length, (index) {
-                                      Map dev = res[res.keys.elementAt(index)];
-                                      return ExpansionTile(
-                                        initiallyExpanded: true,
-                                        title: Text(
-                                          res.keys.elementAt(index),
-                                        ),
-                                        childrenPadding: EdgeInsets.only(left: _modalWidth * 0.1),
-                                        children: List.generate(dev.length, (index1) {
-                                          String key = res[res.keys.elementAt(index)].keys.elementAt(index1);
-                                          String value = dev[key];
-                                          return Padding(
-                                            padding: EdgeInsets.symmetric(vertical: _modalHeight * 0.01),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  key,
-                                                ),
-                                                Container(
-                                                  alignment: Alignment.center,
-                                                  height: _modalHeight * 0.03,
-                                                  width: _modalWidth * 0.2,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    color: Colors.grey[200],
-                                                  ),
-                                                  child: Text(
-                                                    value,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        }),
-                                      );
-                                    }),
-                                  ),
-                                ),
-                              );
-                            });
-                      });
+                      Map value = await communication.resetFactory(true);
+                      showPopUp(value);
                     },
                   ),
                 ],
@@ -301,5 +256,62 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
         );
       },
     );
+  }
+
+  void showPopUp(Map value) {
+    showDialog(
+        context: context,
+        builder: (ctx) {
+          double _modalHeight = MediaQuery.of(context).size.height;
+          double _modalWidth = MediaQuery.of(context).size.width;
+          Map res = value;
+          return AlertDialog(
+            content: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                // horizontal: _isTablet ? _modalWidth * 0.35 : _modalHeight * 0.05,
+                vertical: _modalHeight * 0.03,
+              ),
+              child: Column(
+                children: List.generate(res.length, (index) {
+                  Map dev = res[res.keys.elementAt(index)];
+                  return ExpansionTile(
+                    initiallyExpanded: true,
+                    title: Text(
+                      res.keys.elementAt(index),
+                    ),
+                    childrenPadding: EdgeInsets.only(left: _modalWidth * 0.1),
+                    children: List.generate(dev.length, (index1) {
+                      String key = res[res.keys.elementAt(index)].keys.elementAt(index1);
+                      String value = dev[key];
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: _modalHeight * 0.01),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              key,
+                            ),
+                            Container(
+                              alignment: Alignment.center,
+                              height: _modalHeight * 0.03,
+                              width: _modalWidth * 0.2,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: Colors.grey[200],
+                              ),
+                              child: Text(
+                                value,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  );
+                }),
+              ),
+            ),
+          );
+        });
   }
 }

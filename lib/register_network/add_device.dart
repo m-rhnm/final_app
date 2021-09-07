@@ -33,12 +33,19 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
   }
 
   @override
-  void didUpdateWidget(covariant AddDeviceScreen oldWidget) {
-    setState(() {
-      _waitForNewDevice = false;
-    });
-    super.didUpdateWidget(oldWidget);
+  void dispose() {
+    _com.dispose();
+    _com = null;
+    super.dispose();
   }
+
+  // @override
+  // void didUpdateWidget(covariant AddDeviceScreen oldWidget) {
+  //   setState(() {
+  //     _waitForNewDevice = false;
+  //   });
+  //   super.didUpdateWidget(oldWidget);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -126,8 +133,6 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                         );
                       }
                     });
-                  } else if (_com.getConnectionType() == Connection.internet) {
-                    _com.checkLocalConnection(true);
                   }
                 } else if (_devices.length == 0) {
                   newDeviceFound(DeviceInfo(name: 'Unit1', uadd: 1, type: DeviceType.unit));

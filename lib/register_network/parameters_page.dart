@@ -177,10 +177,8 @@ class _ParametersPageState extends State<ParametersPage> {
                             aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
                             fanSpeedTable(
                                 controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
-                            filterTable(
-                                controllers['units'][widget._units[index].name]['filter'], widget._units[index].uadd),
-                            filterLife(controllers['units'][widget._units[index].name]['filterSpan'],
-                                widget._units[index].uadd),
+                            filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
+                            filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
                           ],
                         );
                       },
@@ -288,26 +286,26 @@ class _ParametersPageState extends State<ParametersPage> {
       children: [
         Row(
           children: [
-            Expanded(child: textInput(title: 'Dust Filter Life', controller: values['dustLS'])),
-            Expanded(child: textInput(title: 'Dust Filter Remain', controller: values['dustLSR'])),
+            Expanded(child: textInput(title: 'Dust Filter Life', controller: values['filterSpan']['dustLS'])),
+            Expanded(child: textInput(title: 'Dust Filter Remain', controller: values['filterSpan']['dustLSR'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Gas Filter Life', controller: values['gasLS'])),
-            Expanded(child: textInput(title: 'Gas Filter Remain', controller: values['gasLSR'])),
+            Expanded(child: textInput(title: 'Gas Filter Life', controller: values['filterSpan']['gasLS'])),
+            Expanded(child: textInput(title: 'Gas Filter Remain', controller: values['filterSpan']['gasLSR'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'HEPA Filter Life', controller: values['hepaLS'])),
-            Expanded(child: textInput(title: 'HEPA Filter Remain', controller: values['hepaLSR'])),
+            Expanded(child: textInput(title: 'HEPA Filter Life', controller: values['filterSpan']['hepaLS'])),
+            Expanded(child: textInput(title: 'HEPA Filter Remain', controller: values['filterSpan']['hepaLSR'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'UV Life', controller: values['uvLS'])),
-            Expanded(child: textInput(title: 'UV Remain', controller: values['uvLSR'])),
+            Expanded(child: textInput(title: 'UV Life', controller: values['filterSpan']['uvLS'])),
+            Expanded(child: textInput(title: 'UV Remain', controller: values['filterSpan']['uvLSR'])),
           ],
         ),
         Row(
@@ -315,7 +313,10 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             ElevatedButton(
               onPressed: () {
-                widget._com.setSystemParameters(values, uadd, 'set-life-span');
+                Map temp = {};
+                temp.addAll(values['filterSpan']);
+                temp.addAll(values['filter']);
+                widget._com.setSystemParameters(temp, uadd, 'set-life-span');
               },
               child: Text(
                 'Apply',
@@ -400,49 +401,49 @@ class _ParametersPageState extends State<ParametersPage> {
       children: [
         Row(
           children: [
-            Expanded(child: textInput(title: 'Dust Pm25', controller: values['dustPm2.5'])),
-            Expanded(child: textInput(title: 'Dust Pm10', controller: values['dustPm10'])),
+            Expanded(child: textInput(title: 'Dust Pm25', controller: values['filter']['dustPm2.5'])),
+            Expanded(child: textInput(title: 'Dust Pm10', controller: values['filter']['dustPm10'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'HEPA Pm25', controller: values['hepaPm2.5'])),
-            Expanded(child: textInput(title: 'HEPA Pm10', controller: values['hepaPm10'])),
+            Expanded(child: textInput(title: 'HEPA Pm25', controller: values['filter']['hepaPm2.5'])),
+            Expanded(child: textInput(title: 'HEPA Pm10', controller: values['filter']['hepaPm10'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed Low', controller: values['FLow_Q'])),
-            Expanded(child: textInput(title: 'Speed 1', controller: values['F1_Q'])),
+            Expanded(child: textInput(title: 'Speed Low', controller: values['filter']['FLow_Q'])),
+            Expanded(child: textInput(title: 'Speed 1', controller: values['filter']['F1_Q'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed 2', controller: values['F2_Q'])),
-            Expanded(child: textInput(title: 'Speed 3', controller: values['F3_Q'])),
+            Expanded(child: textInput(title: 'Speed 2', controller: values['filter']['F2_Q'])),
+            Expanded(child: textInput(title: 'Speed 3', controller: values['filter']['F3_Q'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed 4', controller: values['F4_Q'])),
-            Expanded(child: textInput(title: 'Speed 5', controller: values['F5_Q'])),
+            Expanded(child: textInput(title: 'Speed 4', controller: values['filter']['F4_Q'])),
+            Expanded(child: textInput(title: 'Speed 5', controller: values['filter']['F5_Q'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed 6', controller: values['F6_Q'])),
-            Expanded(child: textInput(title: 'Speed 7', controller: values['F7_Q'])),
+            Expanded(child: textInput(title: 'Speed 6', controller: values['filter']['F6_Q'])),
+            Expanded(child: textInput(title: 'Speed 7', controller: values['filter']['F7_Q'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed 8', controller: values['F8_Q'])),
-            Expanded(child: textInput(title: 'Speed 9', controller: values['F9_Q'])),
+            Expanded(child: textInput(title: 'Speed 8', controller: values['filter']['F8_Q'])),
+            Expanded(child: textInput(title: 'Speed 9', controller: values['filter']['F9_Q'])),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Speed High', controller: values['FHigh_Q'])),
+            Expanded(child: textInput(title: 'Speed High', controller: values['filter']['FHigh_Q'])),
           ],
         ),
         Row(
@@ -450,7 +451,10 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             ElevatedButton(
               onPressed: () {
-                widget._com.setSystemParameters(values, uadd, 'set-filter-param');
+                Map temp = {};
+                temp.addAll(values['filterSpan']);
+                temp.addAll(values['filter']);
+                widget._com.setSystemParameters(temp, uadd, 'set-filter-param');
               },
               child: Text(
                 'Apply',

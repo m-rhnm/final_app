@@ -43,9 +43,21 @@ class _SystemConfigState extends State<SystemConfig> {
       }
     }
     _selectedSensor = List.generate(_units.length, (index) => null);
-    _com.checkLocalConnection(true);
+    _com.checkLocalConnection(true).then((value) => setState(() {}));
     super.initState();
   }
+
+  @override
+  void dispose() {
+    _com.dispose();
+    _com = null;
+    super.dispose();
+  }
+  // @override
+  // void didUpdateWidget(covariant SystemConfig oldWidget) {
+  //   _com.checkLocalConnection(true);
+  //   super.didUpdateWidget(oldWidget);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -107,22 +119,24 @@ class _SystemConfigState extends State<SystemConfig> {
               ),
             ),
             TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ParametersPage(
-                      units: _units,
-                      sensors: _sensors,
-                      communication: _com,
-                    ),
-                  ),
-                );
-              },
+              onPressed: (_com.connection == Connection.local)
+                  ? () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ParametersPage(
+                            units: _units,
+                            sensors: _sensors,
+                            communication: _com,
+                          ),
+                        ),
+                      );
+                    }
+                  : null,
               child: Text(
                 'Change system parameter',
                 style: TextStyle(
-                  color: AppTheme.mainColor,
+                  color: (_com.connection == Connection.local) ? AppTheme.mainColor : Colors.grey,
                   fontSize: _screenHeight * 0.025,
                 ),
               ),

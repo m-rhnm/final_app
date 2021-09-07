@@ -18,6 +18,7 @@ class Communication {
   Connection connection;
   bool _ready;
   int _cnt;
+  FlutterMdnsPlugin _mdnsPlugin;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
@@ -31,8 +32,12 @@ class Communication {
     _cnt = 0;
   }
 
+  void dispose() {
+    _mdnsPlugin.stopDiscovery();
+    _mdnsPlugin = null;
+  }
+
   Future<void> checkLocalConnection(bool checkNUID) async {
-    FlutterMdnsPlugin _mdnsPlugin;
     DiscoveryCallbacks discoveryCallbacks;
 
     discoveryCallbacks = DiscoveryCallbacks(
