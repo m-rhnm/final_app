@@ -14,6 +14,7 @@ class Chart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
+    print(_chartScale);
     return Container(
       height: _screenHeight * 0.35,
       child: SfCartesianChart(
@@ -22,12 +23,11 @@ class Chart extends StatelessWidget {
         primaryXAxis: DateTimeAxis(
           visibleMaximum: DateTime.now(),
           visibleMinimum: (_data.isNotEmpty)
-              ? DateTime.fromMillisecondsSinceEpoch(_data.last.time.millisecondsSinceEpoch -
-                  ((_chartScale == ChartScale.hourly)
-                      ? 86400000
-                      : (_chartScale == ChartScale.daily)
-                          ? 2073600000
-                          : 14515200000))
+              ? ((_chartScale == ChartScale.hourly)
+                  ? DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 86400000)
+                  : (_chartScale == ChartScale.daily)
+                      ? DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 2073600000)
+                      : DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 14515200000))
               : DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch - 86400000),
           majorGridLines: MajorGridLines(width: 0),
           axisLine: AxisLine(width: 0),
