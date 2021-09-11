@@ -491,7 +491,7 @@ class Communication {
     return null;
   }
 
-  Future<void> sendAdminUser(String phone) async {
+  Future<bool> sendAdminUser(String phone) async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/network/register');
       print(url);
@@ -507,9 +507,9 @@ class Communication {
         Map res = jsonDecode(response.body);
         print(res);
         if (res['status'] == 200)
-          return;
+          return true;
         else
-          throw ('server response error');
+          return false;
       }
     } catch (error) {
       throw (error);

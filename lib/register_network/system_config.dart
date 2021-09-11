@@ -252,7 +252,21 @@ class _SystemConfigState extends State<SystemConfig> {
                         });
                         _com
                             .sensorMapping(_sysCfg)
-                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text));
+                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text))
+                            .onError((error, stackTrace) {
+                          print(error);
+                          _isSending = false;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.red[700],
+                              content: Text(
+                                'Faild to send data to HUB.',
+                                style: TextStyle(fontSize: MediaQuery.of(context).size.height * 0.02),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        });
                       }
                     }
                   },

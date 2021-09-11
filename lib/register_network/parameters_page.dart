@@ -241,8 +241,10 @@ class _ParametersPageState extends State<ParametersPage> {
                               children: [
                                 ElevatedButton(
                                   onPressed: () {
-                                    widget._com.setSystemParameters(
-                                        controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span');
+                                    widget._com
+                                        .setSystemParameters(
+                                            controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
+                                        .then((value) => showConfirm());
                                   },
                                   child: Text(
                                     'Apply',
@@ -316,7 +318,7 @@ class _ParametersPageState extends State<ParametersPage> {
                 Map temp = {};
                 temp.addAll(values['filterSpan']);
                 temp.addAll(values['filter']);
-                widget._com.setSystemParameters(temp, uadd, 'set-life-span');
+                widget._com.setSystemParameters(temp, uadd, 'set-life-span').then((value) => showConfirm());
               },
               child: Text(
                 'Apply',
@@ -378,7 +380,7 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             ElevatedButton(
               onPressed: () {
-                widget._com.setSystemParameters(values, uadd, 'set-FS-adjust-param');
+                widget._com.setSystemParameters(values, uadd, 'set-FS-adjust-param').then((value) => showConfirm());
               },
               child: Text(
                 'Apply',
@@ -454,7 +456,7 @@ class _ParametersPageState extends State<ParametersPage> {
                 Map temp = {};
                 temp.addAll(values['filterSpan']);
                 temp.addAll(values['filter']);
-                widget._com.setSystemParameters(temp, uadd, 'set-filter-param');
+                widget._com.setSystemParameters(temp, uadd, 'set-filter-param').then((value) => showConfirm());
               },
               child: Text(
                 'Apply',
@@ -534,7 +536,7 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             ElevatedButton(
               onPressed: () {
-                widget._com.setSystemParameters(values, uadd, 'set-FS-adjust-param');
+                widget._com.setSystemParameters(values, uadd, 'set-FS-adjust-param').then((value) => showConfirm());
               },
               child: Text(
                 'Apply',
@@ -578,7 +580,7 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             ElevatedButton(
               onPressed: () {
-                widget._com.setAqiTable(values, type);
+                widget._com.setAqiTable(values, type).then((value) => showConfirm());
               },
               child: Text(
                 'Apply',
@@ -616,6 +618,18 @@ class _ParametersPageState extends State<ParametersPage> {
           contentPadding: EdgeInsets.only(
             left: 15,
           ),
+        ),
+      ),
+    );
+  }
+
+  void showConfirm() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Parameters change successfully',
+          style: TextStyle(fontSize: MediaQuery.of(context).size.height * 0.02),
+          textAlign: TextAlign.center,
         ),
       ),
     );

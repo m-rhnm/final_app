@@ -154,10 +154,23 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
 
   void sysConfNext(Map<int, int> cfg, String phone) async {
     try {
-      await Communication(user: widget._user).sendAdminUser(phone);
-      setState(() {
-        _step = 0;
-      });
+      bool res = await Communication(user: widget._user).sendAdminUser(phone);
+      if (res) {
+        setState(() {
+          _step = 0;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red[700],
+            content: Text(
+              'Faild to send data to server.',
+              style: TextStyle(fontSize: MediaQuery.of(context).size.height * 0.02),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+      }
     } catch (e) {
       print(e);
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -27,14 +28,28 @@ void main() async {
   runApp(MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   // This widget is the root of your application.
-  final LocalStorage storage = LocalStorage('userAuth.json');
+  @override
+  _MyAppState createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  LocalStorage storage = LocalStorage('userAuth.json');
+  bool _isReady = false;
+  @override
+  void initState() {
+    Future.delayed(Duration(seconds: 4)).then((value) {
+      setState(() {
+        _isReady = true;
+      });
+    });
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: Colors.transparent));
-
     return MaterialApp(
       title: 'iCare',
       debugShowCheckedModeBanner: false,
@@ -47,7 +62,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
       home: FutureBuilder(
-          future: storage.ready,
+          future: Future<bool>.value(_isReady),
           builder: (BuildContext context, snapshot) {
             bool isTablet = false;
             isTablet = Defines.checkisTablet(context);
@@ -78,7 +93,18 @@ class MyApp extends StatelessWidget {
                 return CircularProgressIndicator();
               }
             } else {
-              return CircularProgressIndicator();
+              return Scaffold(
+                backgroundColor: Colors.white,
+                body: Center(
+                  child: Container(
+                    height: MediaQuery.of(context).size.height * 0.31,
+                    child: Image.asset(
+                      'assets/images/splash.png',
+                      fit: BoxFit.fitHeight,
+                    ),
+                  ),
+                ),
+              );
             }
           }), //_isSignin ? MainScreen() : SignIn(),
     );
