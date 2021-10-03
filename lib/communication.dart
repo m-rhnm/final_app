@@ -6,6 +6,7 @@ import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 import 'package:downloads_path_provider/downloads_path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:wifi_iot/wifi_iot.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
@@ -13,12 +14,13 @@ import 'sensor_screen/chart.dart';
 
 class Communication {
   String _nuid;
-  String _url;
+  String _localUrl;
   Map _user;
   Connection connection;
   bool _ready;
   int _cnt;
-  FlutterMdnsPlugin _mdnsPlugin;
+  Timer localCheckTimer;
+  // FlutterMdnsPlugin _mdnsPlugin;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
@@ -27,39 +29,81 @@ class Communication {
     _nuid = nuid;
     connection = Connection.internet;
     _ready = false;
-    _url = url;
+    _localUrl = '192.168.1.170';
     _user = user;
     _cnt = 0;
+    localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
+      checkLocalConnection(true);
+    });
   }
 
   void dispose() {
-    _mdnsPlugin.stopDiscovery();
-    _mdnsPlugin = null;
+    localCheckTimer.cancel();
+    localCheckTimer = null;
+    // _mdnsPlugin.stopDiscovery();
+    // _mdnsPlugin = null;
   }
 
   Future<void> checkLocalConnection(bool checkNUID) async {
-    DiscoveryCallbacks discoveryCallbacks;
+    if (connection != Connection.local) {
+      String ip = await WiFiForIoTPlugin.getIP();
+      final splitIp = ip.split('.');
+      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
 
-    discoveryCallbacks = DiscoveryCallbacks(
-      onResolved: (info) async {
-        if (info.name.contains('Raiwan-Nojan')) {
-          _url = info.address;
-          connection = Connection.local;
-          if (checkNUID) {
-            getData('check-nuid', {'nuid': _nuid}).then((value) {
-              print(value);
-              if (value['status'] != 'true' || value == null) {
-                connection = Connection.internet;
+      try {
+        if (splitIp[0] != '0') {
+          Uri url = Uri.http('$_localUrl', 'check-nuid');
+          print(url);
+          var response = await http.post(
+            url,
+            body: jsonEncode({'nuid': _nuid}),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+          );
+          if (response.statusCode == 200) {
+            if (checkNUID) {
+              Map decode = jsonDecode(response.body);
+              if (decode['status'] == 'true') {
+                connection = Connection.local;
               }
-            });
+            } else {
+              connection = Connection.local;
+            }
           }
         }
-      },
-    );
+      } on Exception catch (e) {
+        print(e);
+      }
+    }
 
-    _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
-    _mdnsPlugin.startDiscovery('_http._tcp');
-    await Future.delayed(Duration(seconds: 5));
+    // DiscoveryCallbacks discoveryCallbacks;
+
+    // discoveryCallbacks = DiscoveryCallbacks(
+    //   onResolved: (info) async {
+    //     if (info.name.contains('Raiwan-Nojan')) {
+    //       _localUrl = info.address;
+    //       connection = Connection.local;
+    //       if (checkNUID) {
+    //         getData('check-nuid', {'nuid': _nuid}).then((value) {
+    //           print(value);
+    //           if (value['status'] != 'true' || value == null) {
+    //             connection = Connection.internet;
+    //           }
+    //         });
+    //       }
+    //     }
+    //   },
+    //   onDiscovered: (info) {},
+    //   onLost: (info) {},
+    //   onDiscoveryStarted: () {},
+    //   onDiscoveryStopped: () {},
+    // );
+
+    // _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
+    // _mdnsPlugin.startDiscovery('_http._tcp');
+    // await Future.delayed(Duration(seconds: 5));
     // _mdnsPlugin.stopDiscovery();
     // if (connection == Connection.internet) {
     //   await getHomePageState();
@@ -107,7 +151,7 @@ class Communication {
     String _bodyString = jsonEncode(requestBody);
     print(_bodyString);
     try {
-      Uri url = Uri.http((connection == Connection.local) ? '$_url' : server_url,
+      Uri url = Uri.http((connection == Connection.local) ? '$_localUrl' : server_url,
           (connection == Connection.local) ? '/$uri' : server_uri + '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {

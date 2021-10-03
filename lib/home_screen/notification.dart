@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:icon_badge/icon_badge.dart';
 
 import '../defines.dart';
 import '../communication.dart';

@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:async';
 
 import 'bottom_navigation.dart';
 import 'home_screen/home_screen.dart';
@@ -29,10 +30,10 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     FirebaseMessaging.instance.getInitialMessage().then((message) {
-      if (message.notification != null) {
-        print(message.notification.title);
-        print(message.notification.body);
-      }
+      // if (message.notification != null) {
+      //   print(message.notification.title);
+      //   print(message.notification.body);
+      // }
     });
     FirebaseMessaging.onMessage.listen((event) {
       if (event.notification != null) {
@@ -50,15 +51,13 @@ class _MainScreenState extends State<MainScreen> {
     });
 
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
-    Future.delayed(Duration.zero).then((value) async {
-      await communication.checkLocalConnection(true);
+    communication.checkLocalConnection(true).then((value) {
       if (mounted) {
         setState(() {
           communication.setReady();
         });
       }
     });
-
     _currentIndex = 0;
     super.initState();
   }
