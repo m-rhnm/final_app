@@ -133,6 +133,8 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                         );
                       }
                     });
+                  } else if (!_waitForNewDevice && (_com.getConnectionType() != Connection.local)) {
+                    _com.checkLocalConnection(true);
                   }
                 } else if (_devices.length == 0) {
                   newDeviceFound(DeviceInfo(name: 'Unit1', uadd: 1, type: DeviceType.unit));

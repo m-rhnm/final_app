@@ -29,7 +29,6 @@ class Communication {
     _nuid = nuid;
     connection = Connection.internet;
     _ready = false;
-    _localUrl = '192.168.1.170';
     _user = user;
     _cnt = 0;
     localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
