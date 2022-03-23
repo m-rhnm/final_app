@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
-import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
+// import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
 import 'package:downloads_path_provider/downloads_path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
@@ -446,7 +446,7 @@ class Communication {
       url = Uri.http('api.airvisual.com', '/v2/nearest_city', {
         'lat': '${pos.latitude}',
         'lon': '${pos.longitude}',
-        'key': 'd7ab4a93-5462-4978-a41c-76f23f96056f',
+        'key': 'a374d50d-f50f-41ab-b2ba-8f32c3ec9f7e',
       });
       response = await http.get(url);
       if (response.statusCode == 200) {

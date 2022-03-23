@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+// import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:multi_image_picker/multi_image_picker.dart';
+// import 'package:multi_image_picker/multi_image_picker.dart';
 
 import '../theme.dart';
 import '../communication.dart';
@@ -29,7 +29,7 @@ class _SignUpState extends State<SignUp> {
   bool _agreeTerms = false, _showPassword = false, _showRepeatPass = false, _isLoading = false, _isTablet = false;
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
 
-  List<Asset> _images = <Asset>[];
+  // List<Asset> _images = <Asset>[];
   @override
   void initState() {
     if (!widget._isNew) {
@@ -357,41 +357,41 @@ class _SignUpState extends State<SignUp> {
   }
 
   Future<void> loadAssets() async {
-    List<Asset> resultList = <Asset>[];
-    _images.clear();
+    // List<Asset> resultList = <Asset>[];
+    // _images.clear();
 
-    try {
-      resultList = await MultiImagePicker.pickImages(
-        maxImages: 1,
-        enableCamera: true,
-        selectedAssets: _images,
-        cupertinoOptions: CupertinoOptions(
-          takePhotoIcon: "chat",
-          autoCloseOnSelectionLimit: true,
-        ),
-        materialOptions: MaterialOptions(
-          startInAllView: true,
-          lightStatusBar: true,
-          autoCloseOnSelectionLimit: true,
-          statusBarColor: "#54D2C3",
-          actionBarColor: "#54D2C3",
-          actionBarTitle: "Choose image",
-          allViewTitle: "All Photos",
-          useDetailsView: false,
-          selectCircleStrokeColor: "#FFFFFF",
-        ),
-      );
-    } on Exception catch (e) {
-      throw (e);
-    }
+    // try {
+    //   resultList = await MultiImagePicker.pickImages(
+    //     maxImages: 1,
+    //     enableCamera: true,
+    //     selectedAssets: _images,
+    //     cupertinoOptions: CupertinoOptions(
+    //       takePhotoIcon: "chat",
+    //       autoCloseOnSelectionLimit: true,
+    //     ),
+    //     materialOptions: MaterialOptions(
+    //       startInAllView: true,
+    //       lightStatusBar: true,
+    //       autoCloseOnSelectionLimit: true,
+    //       statusBarColor: "#54D2C3",
+    //       actionBarColor: "#54D2C3",
+    //       actionBarTitle: "Choose image",
+    //       allViewTitle: "All Photos",
+    //       useDetailsView: false,
+    //       selectCircleStrokeColor: "#FFFFFF",
+    //     ),
+    //   );
+    // } on Exception catch (e) {
+    //   throw (e);
+    // }
 
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
+    // // If the widget was removed from the tree while the asynchronous platform
+    // // message was in flight, we want to discard the reply rather than calling
+    // // setState to update our non-existent appearance.
+    // if (!mounted) return;
 
-    setState(() {
-      _images = resultList;
-    });
+    // setState(() {
+    //   _images = resultList;
+    // });
   }
 }

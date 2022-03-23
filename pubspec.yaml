@@ -32,9 +32,9 @@ dependencies:
   shamsi_date: ^0.12.0
   wifi_iot: ^0.3.4
   wifi_flutter: ^0.1.0+1
-  multi_image_picker: ^4.8.0
+  # multi_image_picker: ^4.8.0
   http: ^0.13.3
-  flutter_mdns_plugin: ^0.0.2
+  # flutter_mdns_plugin: ^0.0.2
   localstorage: ^4.0.0+1
   downloads_path_provider: ^0.1.0
   permission_handler: ^8.0.1
@@ -42,8 +42,8 @@ dependencies:
   wakelock: ^0.5.2
   geolocator: ^7.4.0
   weather: ^2.0.1
-  firebase_core: ^1.5.0
-  firebase_messaging: ^10.0.5
+  firebase_core: ^1.13.1
+  firebase_messaging: ^11.2.11
   flutter_local_notifications: ^8.1.1+1
 
   # The following adds the Cupertino Icons font to your application.

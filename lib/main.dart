@@ -55,7 +55,6 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primaryColor: AppTheme.mainColor,
-        accentColor: AppTheme.mainColor,
         primarySwatch: MaterialColor(
           AppTheme.mainColorCode,
           AppTheme.mainColorSwatch,
@@ -66,12 +65,18 @@ class _MyAppState extends State<MyApp> {
           builder: (BuildContext context, snapshot) {
             bool isTablet = false;
             isTablet = Defines.checkisTablet(context);
-            if (!isTablet)
+            if (!isTablet) {
               SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-            else {
+              SystemChrome.setEnabledSystemUIMode(
+                SystemUiMode.manual,
+                overlays: [
+                  SystemUiOverlay.top, // Shows Status bar and hides Navigation bar
+                ],
+              );
+            } else {
               SystemChrome.setPreferredOrientations(
                   [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
-              SystemChrome.setEnabledSystemUIOverlays([]);
+              SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
               Wakelock.enable();
             }
             if (snapshot.data == true) {
