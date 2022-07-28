@@ -23,21 +23,15 @@ class HubConnectScreen extends StatefulWidget {
 }
 
 class _HubConnectScreenState extends State<HubConnectScreen> {
-  List<WifiNetwork> ssidList = [];
-
   bool _loading = false, _isTablet = false;
 
   @override
   void initState() {
-    ssidList = [];
-    scanWiFi();
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant HubConnectScreen oldWidget) {
-    ssidList = [];
-    scanWiFi();
     super.didUpdateWidget(oldWidget);
   }
 
@@ -244,8 +238,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                         if (value.contains('iCare_AccessPoint')) {
                           try {
                             Communication()
-                                .registerSetSSID(
-                                    widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
+                                .registerSetSSID(widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
                                 .then((value) async {
                               if (value) {
                                 await Future.delayed(Duration(seconds: 5));
@@ -299,14 +292,14 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
     );
   }
 
-  void scanWiFi() {
-    WiFiForIoTPlugin.loadWifiList().then((list) {
-      for (int i = 0; i < list.length; i++) {
-        if (list[i].ssid.contains('iCare_AccessPoint')) {
-          ssidList.add(list[i]);
-        }
-      }
-      setState(() {});
-    });
-  }
+  // void scanWiFi() {
+  //   WiFiForIoTPlugin.loadWifiList().then((list) {
+  //     for (int i = 0; i < list.length; i++) {
+  //       if (list[i].ssid.contains('iCare_AccessPoint')) {
+  //         ssidList.add(list[i]);
+  //       }
+  //     }
+  //     setState(() {});
+  //   });
+  // }
 }

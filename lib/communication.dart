@@ -2,11 +2,10 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
-// import 'package:flutter_mdns_plugin/flutter_mdns_plugin.dart';
-import 'package:downloads_path_provider/downloads_path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:wifi_iot/wifi_iot.dart';
+import 'package:shamsi_date/shamsi_date.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
@@ -31,7 +30,7 @@ class Communication {
     _ready = false;
     _user = user;
     _cnt = 0;
-    localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
+    localCheckTimer = Timer.periodic(Duration(seconds: 60), (timer) {
       checkLocalConnection(true);
     });
   }
@@ -39,8 +38,6 @@ class Communication {
   void dispose() {
     localCheckTimer.cancel();
     localCheckTimer = null;
-    // _mdnsPlugin.stopDiscovery();
-    // _mdnsPlugin = null;
   }
 
   Future<void> checkLocalConnection(bool checkNUID) async {
@@ -76,41 +73,6 @@ class Communication {
         print(e);
       }
     }
-
-    // DiscoveryCallbacks discoveryCallbacks;
-
-    // discoveryCallbacks = DiscoveryCallbacks(
-    //   onResolved: (info) async {
-    //     if (info.name.contains('Raiwan-Nojan')) {
-    //       _localUrl = info.address;
-    //       connection = Connection.local;
-    //       if (checkNUID) {
-    //         getData('check-nuid', {'nuid': _nuid}).then((value) {
-    //           print(value);
-    //           if (value['status'] != 'true' || value == null) {
-    //             connection = Connection.internet;
-    //           }
-    //         });
-    //       }
-    //     }
-    //   },
-    //   onDiscovered: (info) {},
-    //   onLost: (info) {},
-    //   onDiscoveryStarted: () {},
-    //   onDiscoveryStopped: () {},
-    // );
-
-    // _mdnsPlugin = FlutterMdnsPlugin(discoveryCallbacks: discoveryCallbacks);
-    // _mdnsPlugin.startDiscovery('_http._tcp');
-    // await Future.delayed(Duration(seconds: 5));
-    // _mdnsPlugin.stopDiscovery();
-    // if (connection == Connection.internet) {
-    //   await getHomePageState();
-    //   print(connection);
-    //   if (connection == Connection.internet) {
-    //     _url = server_url;
-    //   }
-    // }
     return;
   }
 
@@ -218,16 +180,10 @@ class Communication {
           unit.setUnitStatus(
             mode: (connection == Connection.local) ? int.parse(responseBody[key]['Md']) : responseBody[key]['Md'],
             fanSpeed: (connection == Connection.local) ? int.parse(responseBody[key]['FS']) : responseBody[key]['FS'],
-            filter1: (connection == Connection.local)
-                ? int.parse(responseBody[key]['dustLSR'])
-                : responseBody[key]['dustLSR'],
-            filter2:
-                (connection == Connection.local) ? int.parse(responseBody[key]['gasLSR']) : responseBody[key]['gasLSR'],
-            filter3: (connection == Connection.local)
-                ? int.parse(responseBody[key]['hepaLSR'])
-                : responseBody[key]['hepaLSR'],
-            uvLife:
-                (connection == Connection.local) ? int.parse(responseBody[key]['uvLSR']) : responseBody[key]['uvLSR'],
+            filter1: (connection == Connection.local) ? int.parse(responseBody[key]['dustLSR']) : responseBody[key]['dustLSR'],
+            filter2: (connection == Connection.local) ? int.parse(responseBody[key]['gasLSR']) : responseBody[key]['gasLSR'],
+            filter3: (connection == Connection.local) ? int.parse(responseBody[key]['hepaLSR']) : responseBody[key]['hepaLSR'],
+            uvLife: (connection == Connection.local) ? int.parse(responseBody[key]['uvLSR']) : responseBody[key]['uvLSR'],
             sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
             boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
             uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
@@ -294,12 +250,9 @@ class Communication {
             pm1: (connection == Connection.local) ? int.parse(responseBody[key]['Pm1']) : responseBody[key]['Pm1'],
             pm25: (connection == Connection.local) ? int.parse(responseBody[key]['Pm2.5']) : responseBody[key]['Pm2.5'],
             temp: (connection == Connection.local) ? int.parse(responseBody[key]['Temp']) : responseBody[key]['Temp'],
-            co2Life:
-                (connection == Connection.local) ? int.parse(responseBody[key]['Co2LSR']) : responseBody[key]['Co2LSR'],
-            pmxLife:
-                (connection == Connection.local) ? int.parse(responseBody[key]['PmxLSR']) : responseBody[key]['PmxLSR'],
-            vocLife:
-                (connection == Connection.local) ? int.parse(responseBody[key]['vocLSR']) : responseBody[key]['vocLSR'],
+            co2Life: (connection == Connection.local) ? int.parse(responseBody[key]['Co2LSR']) : responseBody[key]['Co2LSR'],
+            pmxLife: (connection == Connection.local) ? int.parse(responseBody[key]['PmxLSR']) : responseBody[key]['PmxLSR'],
+            vocLife: (connection == Connection.local) ? int.parse(responseBody[key]['vocLSR']) : responseBody[key]['vocLSR'],
           );
           sensors.add(sensor);
         }
@@ -363,8 +316,7 @@ class Communication {
       if (tag.contains('uv') && connection == Connection.local) 'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
-      Map responseBody =
-          await getData((connection == Connection.local) ? 'set-unit-data' : 'network/state', requestBody);
+      await getData((connection == Connection.local) ? 'set-unit-data' : 'network/state', requestBody);
       // print(responseBody);
       return;
     } catch (e) {
@@ -467,8 +419,7 @@ class Communication {
     try {
       Uri url = Uri.http('192.168.4.1', '/registration-process');
       var response = await http.post(url,
-          body: jsonEncode(
-              {'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri}));
+          body: jsonEncode({'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri}));
       if (response.statusCode == 200) {
         return true;
       }
@@ -501,8 +452,7 @@ class Communication {
       Uri url = Uri.http(server_url, server_uri + '/login');
       print(url);
       var response = await http.post(url,
-          headers: {'Accept': 'application/json'},
-          body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
+          headers: {'Accept': 'application/json'}, body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
         print(res);
@@ -534,7 +484,7 @@ class Communication {
     return null;
   }
 
-  Future<bool> sendAdminUser(String phone) async {
+  Future<bool> sendAdminUser(String phone, String city) async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/network/register');
       print(url);
@@ -544,7 +494,7 @@ class Communication {
           'Accept': 'application/json',
           'Authorization': 'Bearer ' + _user['token'],
         },
-        body: {'phone': phone},
+        body: {'phone': phone, 'city': city},
       );
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
@@ -719,28 +669,26 @@ class Communication {
     Connection lastConnection = connection;
     try {
       List<ChartData> data = [];
-      if (scale != ChartScale.hourly) connection = Connection.internet;
+      connection = Connection.internet;
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
-        if (connection == Connection.local) 'UAdd': sensor.getSensorID(),
-        if (connection == Connection.internet) 'name': sensor.getSensorTitle(),
+        'name': sensor.getSensorTitle(),
         'Log': 0,
-        if (connection == Connection.local) 'Type': sensorName,
-        if (connection == Connection.internet) 'type': sensorName,
-        if (scale != ChartScale.hourly || connection == Connection.internet)
-          'scale': scale == ChartScale.daily
-              ? 'daily'
-              : scale == ChartScale.hourly
-                  ? 'hourly'
-                  : 'weekly',
+        'type': sensorName,
+        'scale': scale == ChartScale.daily
+            ? 'daily'
+            : scale == ChartScale.hourly
+                ? 'hourly'
+                : 'weekly',
       };
-      Map responseBody = await getData((connection == Connection.internet) ? 'chart' : 'sensor', requestBody);
-      print(responseBody);
-      if (connection == Connection.internet && responseBody['status'] == 200)
+      Map responseBody = await getData('chart', requestBody);
+      // print(responseBody);
+      if (responseBody['status'] == 200)
         responseBody = responseBody['data'];
-      else if (connection == Connection.internet) responseBody = {};
+      else
+        responseBody = {};
       connection = lastConnection;
       // print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
@@ -749,8 +697,7 @@ class Communication {
           // print(key);
           data.add(
             ChartData(
-              DateTime.fromMillisecondsSinceEpoch(
-                  (int.parse(key) * 1000) - DateTime.now().timeZoneOffset.inMilliseconds),
+              DateTime.fromMillisecondsSinceEpoch((int.parse(key) * 1000) - DateTime.now().timeZoneOffset.inMilliseconds),
               responseBody[key],
             ),
           );
@@ -836,7 +783,7 @@ class Communication {
       if (!status.isGranted) {
         await Permission.storage.request();
       }
-      Directory tempDir = await DownloadsPathProvider.downloadsDirectory;
+      Directory tempDir = Directory('/storage/emulated/0/Download');
       var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}';
       await File(filePath).writeAsString(responseBody.toString());
       return;
@@ -897,8 +844,8 @@ class Communication {
         String key = params.keys.elementAt(i);
         requestBody[key] = params[key].text;
       }
-      Map responseBody = await getData(uri, requestBody);
-      print(requestBody);
+      await getData(uri, requestBody);
+      // print(requestBody);
       return;
     } catch (e) {
       throw (e);
@@ -917,11 +864,47 @@ class Communication {
         String key = params.keys.elementAt(i);
         requestBody['${key}_$value'] = params[key].text;
       }
-      Map responseBody = await getData('set-AQI-table', requestBody);
-      print(requestBody);
+      await getData('set-AQI-table', requestBody);
+      // print(requestBody);
       return;
     } catch (e) {
       throw (e);
+    }
+  }
+
+  Future<Map> getCities() async {
+    Map stateCity = {};
+    Jalali now = Jalali.now();
+    try {
+      Uri url = Uri.https('aqms.doe.ir', '/Home/GetAQIDataByRegion/', {
+        'Date': '${now.year}/${now.month}/${now.day} ${now.hour}:00',
+        'type': '1',
+      });
+      print(url);
+      var response = await http.post(url);
+      if (response.statusCode == 200) {
+        Map decode = jsonDecode(response.body);
+        List data = decode['Data'];
+        List.generate(data.length, (index) {
+          stateCity.update(
+            data[index]['StateName_En'],
+            (value) {
+              value.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+              return value;
+            },
+            ifAbsent: () {
+              List _cities = List.empty(growable: true);
+              _cities.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+              return _cities;
+            },
+          );
+        });
+      }
+      print(stateCity);
+      return stateCity;
+    } catch (e) {
+      print(e);
+      return stateCity;
     }
   }
 }

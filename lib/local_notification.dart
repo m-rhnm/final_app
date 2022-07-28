@@ -18,7 +18,7 @@ class LocalNotification {
         android: AndroidNotificationDetails(
           'iCareNotification',
           'iCareNotification channel',
-          'channel for iCare notification',
+          channelDescription: 'channel for iCare notification',
           importance: Importance.max,
           priority: Priority.max,
         ),

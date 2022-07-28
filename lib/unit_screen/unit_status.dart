@@ -225,7 +225,7 @@ class _UnitStatusState extends State<UnitStatus> {
 
   Widget filterContainer(double width, String name, int value) {
     return Tooltip(
-      message: name + ': $value%',
+      message: name + ((value == -1) ? ': Inactive' : ': $value%'),
       verticalOffset: 0,
       margin: EdgeInsets.only(left: width * 0.9 * 0.3 * 0.8),
       child: Padding(
@@ -248,9 +248,11 @@ class _UnitStatusState extends State<UnitStatus> {
                     height: width * 0.9 * 0.3 * 0.8 * 0.13,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(50.0),
-                      color: (value > 50)
-                          ? Color.fromARGB(255, (255 / 50 * (100 - value)).toInt(), 255, 0)
-                          : Color.fromARGB(255, 255, (255 / 50 * value).toInt(), 0),
+                      color: (value == -1)
+                          ? AppTheme.deactive
+                          : (value > 50)
+                              ? Color.fromARGB(255, (255 / 50 * (100 - value)).toInt(), 255, 0)
+                              : Color.fromARGB(255, 255, (255 / 50 * value).toInt(), 0),
                     ),
                   ),
                   Text(
@@ -258,6 +260,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     style: TextStyle(
                       fontFamily: 'WorkSans',
                       fontSize: width * (_isTablet ? 0.03 : 0.035),
+                      color: (value == -1) ? AppTheme.deactive : Colors.black,
                     ),
                   ),
                 ],
@@ -415,38 +418,38 @@ class _UnitStatusState extends State<UnitStatus> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         InkWell(
-          onTap: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  tags = tags + 'sleep';
-                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                  if (_sleep) {
-                    _sleep = false;
-                    _sleepDuration = Duration.zero;
-                  } else {
-                    _boost = false;
-                    _sleepDuration = Duration(hours: 8);
-                    _boostDuration = Duration.zero;
-                    _sleep = true;
-                    _auto = true;
-                    handleSleepTimer();
-                    handleBoostTimer();
-                  }
-                });
-              } else
-                isNotLocalMassage();
-            }
-          },
-          onLongPress: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                pickSleepDuration();
-              } else
-                isNotLocalMassage();
-            }
-          },
+          onTap: _isOn
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    setState(() {
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'sleep';
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                      if (_sleep) {
+                        _sleep = false;
+                        _sleepDuration = Duration.zero;
+                      } else {
+                        _boost = false;
+                        _sleepDuration = Duration(hours: 8);
+                        _boostDuration = Duration.zero;
+                        _sleep = true;
+                        _auto = true;
+                        handleSleepTimer();
+                        handleBoostTimer();
+                      }
+                    });
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
+          onLongPress: _isOn
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    pickSleepDuration();
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
           child: Container(
             padding: EdgeInsets.all(constraints.maxHeight * 0.03),
             width: constraints.maxHeight * 0.22,
@@ -472,38 +475,38 @@ class _UnitStatusState extends State<UnitStatus> {
           ),
         ),
         InkWell(
-          onTap: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  tags = tags + 'boost';
-                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
-                  if (_boost) {
-                    _boost = false;
-                    _boostDuration = Duration.zero;
-                  } else {
-                    _boostDuration = Duration(hours: 8);
-                    _sleepDuration = Duration.zero;
-                    _sleep = false;
-                    _boost = true;
-                    _auto = true;
-                    handleSleepTimer();
-                    handleBoostTimer();
-                  }
-                });
-              } else
-                isNotLocalMassage();
-            }
-          },
-          onLongPress: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                pickBoostDuration();
-              } else
-                isNotLocalMassage();
-            }
-          },
+          onTap: _isOn
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    setState(() {
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'boost';
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+                      if (_boost) {
+                        _boost = false;
+                        _boostDuration = Duration.zero;
+                      } else {
+                        _boostDuration = Duration(hours: 8);
+                        _sleepDuration = Duration.zero;
+                        _sleep = false;
+                        _boost = true;
+                        _auto = true;
+                        handleSleepTimer();
+                        handleBoostTimer();
+                      }
+                    });
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
+          onLongPress: _isOn
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    pickBoostDuration();
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
           child: Container(
             padding: EdgeInsets.all(constraints.maxHeight * 0.03),
             width: constraints.maxHeight * 0.22,
@@ -529,35 +532,35 @@ class _UnitStatusState extends State<UnitStatus> {
           ),
         ),
         InkWell(
-          onTap: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                setState(() {
-                  if (_updateTimer != null) _updateTimer.cancel();
-                  tags = tags + 'uv';
-                  _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
+          onTap: (_isOn && widget._unit.uvLife != -1)
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    setState(() {
+                      if (_updateTimer != null) _updateTimer.cancel();
+                      tags = tags + 'uv';
+                      _updateTimer = Timer.periodic(Duration(seconds: 3), intervalCallback);
 
-                  if (_uv) {
-                    _uv = false;
-                    _uvDuration = Duration.zero;
-                  } else {
-                    _uvDuration = Duration(minutes: 30);
-                    _uv = true;
-                  }
-                });
-                handleUvTimer();
-              } else
-                isNotLocalMassage();
-            }
-          },
-          onLongPress: () {
-            if (_isOn) {
-              if (widget._com.getConnectionType() == Connection.local) {
-                pickUVDuration();
-              } else
-                isNotLocalMassage();
-            }
-          },
+                      if (_uv) {
+                        _uv = false;
+                        _uvDuration = Duration.zero;
+                      } else {
+                        _uvDuration = Duration(minutes: 30);
+                        _uv = true;
+                      }
+                    });
+                    handleUvTimer();
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
+          onLongPress: (_isOn && widget._unit.uvLife != -1)
+              ? () {
+                  if (widget._com.getConnectionType() == Connection.local) {
+                    pickUVDuration();
+                  } else
+                    isNotLocalMassage();
+                }
+              : null,
           child: Container(
             padding: EdgeInsets.all(constraints.maxHeight * 0.03),
             width: constraints.maxHeight * 0.22,
@@ -574,7 +577,7 @@ class _UnitStatusState extends State<UnitStatus> {
             ),
             child: SvgPicture.asset(
               'assets/images/uv_lamp.svg',
-              color: !_isOn
+              color: (!_isOn || widget._unit.uvLife == -1)
                   ? AppTheme.deactive
                   : _uv
                       ? Colors.white
@@ -725,8 +728,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     Text(
                       'Pick Duration',
                       style: TextStyle(
-                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
-                          fontWeight: FontWeight.w500),
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05, fontWeight: FontWeight.w500),
                     ),
                     TextButton(
                       onPressed: () {
@@ -747,8 +749,7 @@ class _UnitStatusState extends State<UnitStatus> {
                       child: Text(
                         'Confirm',
                         style: TextStyle(
-                            color: AppTheme.mainColor,
-                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                            color: AppTheme.mainColor, fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
                       ),
                     ),
                   ],
@@ -817,8 +818,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     Text(
                       'Pick Duration',
                       style: TextStyle(
-                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
-                          fontWeight: FontWeight.w500),
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05, fontWeight: FontWeight.w500),
                     ),
                     TextButton(
                       onPressed: () {
@@ -839,8 +839,7 @@ class _UnitStatusState extends State<UnitStatus> {
                       child: Text(
                         'Confirm',
                         style: TextStyle(
-                            color: AppTheme.mainColor,
-                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                            color: AppTheme.mainColor, fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
                       ),
                     ),
                   ],
@@ -909,8 +908,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     Text(
                       'Pick Duration',
                       style: TextStyle(
-                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05,
-                          fontWeight: FontWeight.w500),
+                          fontSize: _isTablet ? _screenWidth * 0.015 : _screenWidth * 0.05, fontWeight: FontWeight.w500),
                     ),
                     TextButton(
                       onPressed: () {
@@ -928,8 +926,7 @@ class _UnitStatusState extends State<UnitStatus> {
                       child: Text(
                         'Confirm',
                         style: TextStyle(
-                            color: AppTheme.mainColor,
-                            fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
+                            color: AppTheme.mainColor, fontSize: _isTablet ? _screenWidth * 0.012 : _screenWidth * 0.04),
                       ),
                     ),
                   ],

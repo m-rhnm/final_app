@@ -130,6 +130,11 @@ class _ParametersPageState extends State<ParametersPage> {
     super.initState();
   }
 
+  bool _dustFilActive = true;
+  bool _gasFilActive = true;
+  bool _hepaFilActive = true;
+  bool _uvLifeActive = true;
+
   @override
   Widget build(BuildContext context) {
     _screenWidth = MediaQuery.of(context).size.width;
@@ -175,8 +180,7 @@ class _ParametersPageState extends State<ParametersPage> {
                           childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
                           children: [
                             aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
-                            fanSpeedTable(
-                                controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
+                            fanSpeedTable(controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
                             filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
                             filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
                           ],
@@ -204,36 +208,30 @@ class _ParametersPageState extends State<ParametersPage> {
                               children: [
                                 Expanded(
                                     child: textInput(
-                                        title: 'PMx Sensor Life',
-                                        controller: controllers['sensors'][sensor.name]['PmxLS'])),
+                                        title: 'PMx Sensor Life', controller: controllers['sensors'][sensor.name]['PmxLS'])),
                                 Expanded(
                                     child: textInput(
-                                        title: 'PMx Sensor Remain',
-                                        controller: controllers['sensors'][sensor.name]['PmxLSR'])),
+                                        title: 'PMx Sensor Remain', controller: controllers['sensors'][sensor.name]['PmxLSR'])),
                               ],
                             ),
                             Row(
                               children: [
                                 Expanded(
                                     child: textInput(
-                                        title: 'CO2 Sensor Life',
-                                        controller: controllers['sensors'][sensor.name]['Co2LS'])),
+                                        title: 'CO2 Sensor Life', controller: controllers['sensors'][sensor.name]['Co2LS'])),
                                 Expanded(
                                     child: textInput(
-                                        title: 'CO2 Sensor Remain',
-                                        controller: controllers['sensors'][sensor.name]['Co2LSR'])),
+                                        title: 'CO2 Sensor Remain', controller: controllers['sensors'][sensor.name]['Co2LSR'])),
                               ],
                             ),
                             Row(
                               children: [
                                 Expanded(
                                     child: textInput(
-                                        title: 'VOC Sensor Life',
-                                        controller: controllers['sensors'][sensor.name]['vocLS'])),
+                                        title: 'VOC Sensor Life', controller: controllers['sensors'][sensor.name]['vocLS'])),
                                 Expanded(
                                     child: textInput(
-                                        title: 'VOC Sensor Remain',
-                                        controller: controllers['sensors'][sensor.name]['vocLSR'])),
+                                        title: 'VOC Sensor Remain', controller: controllers['sensors'][sensor.name]['vocLSR'])),
                               ],
                             ),
                             Row(
@@ -242,8 +240,7 @@ class _ParametersPageState extends State<ParametersPage> {
                                 ElevatedButton(
                                   onPressed: () {
                                     widget._com
-                                        .setSystemParameters(
-                                            controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
+                                        .setSystemParameters(controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
                                         .then((value) => showConfirm());
                                   },
                                   child: Text(
@@ -288,26 +285,102 @@ class _ParametersPageState extends State<ParametersPage> {
       children: [
         Row(
           children: [
-            Expanded(child: textInput(title: 'Dust Filter Life', controller: values['filterSpan']['dustLS'])),
-            Expanded(child: textInput(title: 'Dust Filter Remain', controller: values['filterSpan']['dustLSR'])),
+            Container(
+                child: Checkbox(
+                    value: _dustFilActive,
+                    onChanged: (val) {
+                      setState(() {
+                        _dustFilActive = val;
+                      });
+                    }),
+                width: _screenWidth * 0.1),
+            Expanded(
+                child: textInput(
+              title: 'Dust Filter Life',
+              controller: values['filterSpan']['dustLS'],
+              enable: _dustFilActive,
+            )),
+            Expanded(
+                child: textInput(
+              title: 'Dust Filter Remain',
+              controller: values['filterSpan']['dustLSR'],
+              enable: _dustFilActive,
+            )),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'Gas Filter Life', controller: values['filterSpan']['gasLS'])),
-            Expanded(child: textInput(title: 'Gas Filter Remain', controller: values['filterSpan']['gasLSR'])),
+            Container(
+                child: Checkbox(
+                    value: _gasFilActive,
+                    onChanged: (val) {
+                      setState(() {
+                        _gasFilActive = val;
+                      });
+                    }),
+                width: _screenWidth * 0.1),
+            Expanded(
+                child: textInput(
+              title: 'Gas Filter Life',
+              controller: values['filterSpan']['gasLS'],
+              enable: _gasFilActive,
+            )),
+            Expanded(
+                child: textInput(
+              title: 'Gas Filter Remain',
+              controller: values['filterSpan']['gasLSR'],
+              enable: _gasFilActive,
+            )),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'HEPA Filter Life', controller: values['filterSpan']['hepaLS'])),
-            Expanded(child: textInput(title: 'HEPA Filter Remain', controller: values['filterSpan']['hepaLSR'])),
+            Container(
+                child: Checkbox(
+                    value: _hepaFilActive,
+                    onChanged: (val) {
+                      setState(() {
+                        _hepaFilActive = val;
+                      });
+                    }),
+                width: _screenWidth * 0.1),
+            Expanded(
+                child: textInput(
+              title: 'HEPA Filter Life',
+              controller: values['filterSpan']['hepaLS'],
+              enable: _hepaFilActive,
+            )),
+            Expanded(
+                child: textInput(
+              title: 'HEPA Filter Remain',
+              controller: values['filterSpan']['hepaLSR'],
+              enable: _hepaFilActive,
+            )),
           ],
         ),
         Row(
           children: [
-            Expanded(child: textInput(title: 'UV Life', controller: values['filterSpan']['uvLS'])),
-            Expanded(child: textInput(title: 'UV Remain', controller: values['filterSpan']['uvLSR'])),
+            Container(
+                child: Checkbox(
+                    value: _uvLifeActive,
+                    onChanged: (val) {
+                      setState(() {
+                        _uvLifeActive = val;
+                      });
+                    }),
+                width: _screenWidth * 0.1),
+            Expanded(
+                child: textInput(
+              title: 'UV Life',
+              controller: values['filterSpan']['uvLS'],
+              enable: _uvLifeActive,
+            )),
+            Expanded(
+                child: textInput(
+              title: 'UV Remain',
+              controller: values['filterSpan']['uvLSR'],
+              enable: _uvLifeActive,
+            )),
           ],
         ),
         Row(
@@ -317,6 +390,10 @@ class _ParametersPageState extends State<ParametersPage> {
               onPressed: () {
                 Map temp = {};
                 temp.addAll(values['filterSpan']);
+                if (!_dustFilActive) temp['dustLSR'] = TextEditingController(text: (-1).toString());
+                if (!_hepaFilActive) temp['hepaLSR'] = TextEditingController(text: (-1).toString());
+                if (!_gasFilActive) temp['gasLSR'] = TextEditingController(text: (-1).toString());
+                if (!_uvLifeActive) temp['uvLSR'] = TextEditingController(text: (-1).toString());
                 temp.addAll(values['filter']);
                 widget._com.setSystemParameters(temp, uadd, 'set-life-span').then((value) => showConfirm());
               },
@@ -593,12 +670,13 @@ class _ParametersPageState extends State<ParametersPage> {
     );
   }
 
-  Widget textInput({String title, TextEditingController controller}) {
+  Widget textInput({String title, TextEditingController controller, enable = true}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: _screenHeight * 0.01, horizontal: _screenWidth * 0.005),
       child: TextField(
+        enabled: enable,
         keyboardType: TextInputType.number,
-        controller: controller,
+        controller: enable ? controller : TextEditingController(text: '-'),
         cursorColor: Colors.grey,
         decoration: InputDecoration(
           enabledBorder: OutlineInputBorder(
@@ -627,7 +705,7 @@ class _ParametersPageState extends State<ParametersPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Parameters change successfully',
+          'Parameters changed successfully',
           style: TextStyle(fontSize: MediaQuery.of(context).size.height * 0.02),
           textAlign: TextAlign.center,
         ),

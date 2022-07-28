@@ -31,7 +31,10 @@ class _SystemConfigState extends State<SystemConfig> {
   List<DeviceInfo> _sensors = [];
   List<int> _selectedSensor;
   Map<int, int> _sysCfg = {};
-  bool _isSending = false, _isTablet = false;
+  bool _isSending = false, _isTablet = false, _cityNotSelected = false;
+  Map _stateCities = {};
+  int _stateId, _cityId;
+  List _cityList = [];
   @override
   void initState() {
     _com = Communication(nuid: widget._nuid);
@@ -44,6 +47,9 @@ class _SystemConfigState extends State<SystemConfig> {
     }
     _selectedSensor = List.generate(_units.length, (index) => null);
     _com.checkLocalConnection(true).then((value) => setState(() {}));
+    _com.getCities().then((value) => setState(() {
+          _stateCities = value;
+        }));
     super.initState();
   }
 
@@ -53,11 +59,12 @@ class _SystemConfigState extends State<SystemConfig> {
     _com = null;
     super.dispose();
   }
-  // @override
-  // void didUpdateWidget(covariant SystemConfig oldWidget) {
-  //   _com.checkLocalConnection(true);
-  //   super.didUpdateWidget(oldWidget);
-  // }
+
+  @override
+  void didUpdateWidget(covariant SystemConfig oldWidget) {
+    // _com.checkLocalConnection(true);
+    super.didUpdateWidget(oldWidget);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +109,7 @@ class _SystemConfigState extends State<SystemConfig> {
             ),
             Container(
               width: _screenWidth * 0.85,
-              height: _screenHeight * 0.45,
+              height: _screenHeight * 0.4,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.0),
                 border: Border.all(
@@ -139,6 +146,92 @@ class _SystemConfigState extends State<SystemConfig> {
                   color: (_com.connection == Connection.local) ? AppTheme.mainColor : Colors.grey,
                   fontSize: _screenHeight * 0.025,
                 ),
+              ),
+            ),
+            Divider(
+              color: AppTheme.mainBackgroud,
+              height: _screenHeight * 0.01,
+            ),
+            Container(
+              width: _screenWidth * 0.85,
+              height: _screenHeight * 0.065,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.only(left: _screenHeight * 0.03, right: _screenHeight * 0.01),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(
+                          color: _cityNotSelected ? Colors.red : AppTheme.mainColor,
+                          width: 1.0,
+                        ),
+                        borderRadius: BorderRadius.horizontal(left: Radius.circular(20.0)),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          isExpanded: true,
+                          style: TextStyle(color: Colors.black),
+                          iconEnabledColor: Colors.black,
+                          value: _stateId,
+                          hint: Text('State'),
+                          items: List.generate(
+                            _stateCities.keys.length,
+                            (index) {
+                              return DropdownMenuItem(
+                                value: index,
+                                child: Text(_stateCities.keys.elementAt(index), overflow: TextOverflow.ellipsis),
+                              );
+                            },
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _stateId = value;
+                              _cityList = _stateCities[_stateCities.keys.elementAt(_stateId)];
+                              _cityId = 0;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.only(left: _screenHeight * 0.03, right: _screenHeight * 0.01),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(
+                          color: _cityNotSelected ? Colors.red : AppTheme.mainColor,
+                          width: 1.0,
+                        ),
+                        borderRadius: BorderRadius.horizontal(right: Radius.circular(20.0)),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          isExpanded: true,
+                          style: TextStyle(color: Colors.black),
+                          iconEnabledColor: Colors.black,
+                          value: _cityId,
+                          hint: Text('City'),
+                          items: List.generate(
+                            _cityList.length,
+                            (index) {
+                              return DropdownMenuItem(
+                                value: index,
+                                child: Text(_cityList[index]['En'], overflow: TextOverflow.ellipsis),
+                              );
+                            },
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _cityId = value;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Divider(
@@ -242,7 +335,12 @@ class _SystemConfigState extends State<SystemConfig> {
                         _sysCfg[_units[i].uadd] = _sensors[_selectedSensor[i]].uadd;
                       }
                     }
-                    if (_isAllMaped) {
+                    _cityNotSelected = false;
+                    if (_cityId == null)
+                      setState(() {
+                        _cityNotSelected = true;
+                      });
+                    if (_isAllMaped && _cityId != null) {
                       setState(() {
                         _validationMode = AutovalidateMode.onUserInteraction;
                       });
@@ -252,7 +350,7 @@ class _SystemConfigState extends State<SystemConfig> {
                         });
                         _com
                             .sensorMapping(_sysCfg)
-                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text))
+                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text, _cityList[_cityId]['Fa']))
                             .onError((error, stackTrace) {
                           print(error);
                           _isSending = false;

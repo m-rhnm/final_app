@@ -67,15 +67,9 @@ class _MyAppState extends State<MyApp> {
             isTablet = Defines.checkisTablet(context);
             if (!isTablet) {
               SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-              SystemChrome.setEnabledSystemUIMode(
-                SystemUiMode.manual,
-                overlays: [
-                  SystemUiOverlay.top, // Shows Status bar and hides Navigation bar
-                ],
-              );
+              // SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top]);
             } else {
-              SystemChrome.setPreferredOrientations(
-                  [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
+              SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
               SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
               Wakelock.enable();
             }

@@ -43,7 +43,7 @@ class _SensorScreenState extends State<SensorScreen> {
         }
       }
     });
-    _chartScale = (widget._com.getConnectionType() == Connection.local) ? ChartScale.hourly : ChartScale.daily;
+    _chartScale = ChartScale.hourly;
 
     timerUpdateCallback(updateTimer);
     super.initState();

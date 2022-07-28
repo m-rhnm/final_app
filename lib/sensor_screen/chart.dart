@@ -14,7 +14,6 @@ class Chart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double _screenHeight = MediaQuery.of(context).size.height;
-    print(_chartScale);
     return Container(
       height: _screenHeight * 0.35,
       child: SfCartesianChart(

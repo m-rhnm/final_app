@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
-  bool _isOnOff, _isTablet = false, _screenInit;
+  bool _isOnOff, _isTablet = false;
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
@@ -44,7 +44,6 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
       Map lastCity = _lastState.getItem('cityCondition');
-      // print(lastCity);
       if (lastCity != null && mounted) {
         setState(() {
           city = lastCity;
@@ -52,32 +51,30 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
     timerCallback(updateTimer);
-    _screenInit = true;
-
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
-    if (widget._com.isReady()) {
-      widget._com.getHomePageState().then((value) {
-        if (value != null && mounted) {
-          setState(() {
-            _homeData = value;
-          });
-          if (widget.isTablet && _screenInit) {
-            widget._com.getHomeChart().then((value) {
-              if (value != null && mounted) {
-                setState(() {
-                  chartData = value;
-                });
-                _screenInit = false;
-              }
-            });
-          }
-        }
-      });
-    }
+    // if (widget._com.isReady()) {
+    //   widget._com.getHomePageState().then((value) {
+    //     if (value != null && mounted) {
+    //       setState(() {
+    //         _homeData = value;
+    //       });
+    //       if (widget.isTablet && _screenInit) {
+    //         widget._com.getHomeChart().then((value) {
+    //           if (value != null && mounted) {
+    //             setState(() {
+    //               chartData = value;
+    //             });
+    //             _screenInit = false;
+    //           }
+    //         });
+    //       }
+    //     }
+    //   });
+    // }
     // widget._com.getCityCondition().then((value) {
     //   if (value != null && mounted) {
     //     setState(() {
@@ -107,13 +104,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         if (widget._com.isReady()) {
-          // HomeScreenData res = await widget._com.getHomePageState();
-          widget.update();
-          // if (res != null) {
-          //   setState(() {
-          //     _homeData = res;
-          //   });
-          // }
+          HomeScreenData res = await widget._com.getHomePageState();
+          if (res != null && mounted) {
+            setState(() {
+              _homeData = res;
+            });
+          }
+          Map cityRes = await widget._com.getCityCondition();
+          if (cityRes != null && mounted) {
+            setState(() {
+              city = cityRes;
+            });
+          }
+
           return;
         }
       },

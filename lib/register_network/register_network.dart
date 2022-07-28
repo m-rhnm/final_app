@@ -102,8 +102,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   }
 
   void onNUIDEnterTap() {
-    Navigator.pushAndRemoveUntil(
-        context, MaterialPageRoute(builder: (context) => MainScreen(widget._user)), (route) => false);
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => MainScreen(widget._user)), (route) => false);
   }
 
   void selectWifiNext(Map selectedNetwork) {
@@ -152,9 +151,9 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     });
   }
 
-  void sysConfNext(Map<int, int> cfg, String phone) async {
+  void sysConfNext(Map<int, int> cfg, String phone, String city) async {
     try {
-      bool res = await Communication(user: widget._user).sendAdminUser(phone);
+      bool res = await Communication(user: widget._user).sendAdminUser(phone, city);
       if (res) {
         setState(() {
           _step = 0;

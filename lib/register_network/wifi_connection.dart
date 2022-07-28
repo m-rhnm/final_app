@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-// import 'package:wifi_iot/wifi_iot.dart';
-import 'package:wifi_flutter/wifi_flutter.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:wifi_scan/wifi_scan.dart';
 
 import '../theme.dart';
 import 'stepProgress.dart';
@@ -22,7 +20,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   AutovalidateMode _validationMode = AutovalidateMode.disabled;
   bool _showPassword = false, _isNetworkSelected = true, _isTablet = false;
   final _wifiPassController = TextEditingController();
-  List<WifiNetwork> ssidList = [];
+  List<WiFiAccessPoint> ssidList = <WiFiAccessPoint>[];
   final _formKey = GlobalKey<FormState>();
 
   int _selectedSSID = 0xFFFF;
@@ -31,6 +29,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
 
   @override
   void initState() {
+    startListeningToScanResults();
     scanWiFi();
     super.initState();
   }
@@ -271,14 +270,22 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   }
 
   void scanWiFi() async {
-    var status = await Permission.location.status;
-    if (!status.isGranted) {
-      await Permission.location.request();
+    if (await WiFiScan.instance.hasCapability()) {
+      setState(() => ssidList = []);
+      final error = await WiFiScan.instance.startScan(askPermissions: true);
+      if (error != null) {
+        print(error);
+      }
     }
-    WifiFlutter.scanNetworks().then((list) {
-      setState(() {
-        ssidList = list.toList();
-      });
+  }
+
+  void startListeningToScanResults() {
+    WiFiScan.instance.onScannedResultsAvailable.listen((result) {
+      if (result.hasError) {
+        print(result.error);
+      } else {
+        setState(() => ssidList = result.value);
+      }
     });
   }
 }

@@ -435,8 +435,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                 children: [
                   RichText(
                     text: TextSpan(
-                      style:
-                          TextStyle(fontSize: _modalHeight * 0.035, color: Colors.black, fontWeight: FontWeight.w300),
+                      style: TextStyle(fontSize: _modalHeight * 0.035, color: Colors.black, fontWeight: FontWeight.w300),
                       children: <TextSpan>[
                         TextSpan(text: 'New '),
                         TextSpan(
@@ -452,9 +451,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                     height: _modalHeight * 0.045,
                   ),
                   SvgPicture.asset(
-                    (device.type == DeviceType.sensor)
-                        ? 'assets/images/sensor_icon.svg'
-                        : 'assets/images/unit_icon.svg',
+                    (device.type == DeviceType.sensor) ? 'assets/images/sensor_icon.svg' : 'assets/images/unit_icon.svg',
                     height: _modalHeight * 0.12,
                     color: AppTheme.mainColor,
                   ),
