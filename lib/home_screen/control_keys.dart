@@ -11,7 +11,8 @@ class ControlKeys extends StatefulWidget {
   final Communication _com;
   final HomeScreenData homeData;
   final Function onChange;
-  ControlKeys(this._com, this.homeData, this.onChange);
+  final bool loading;
+  ControlKeys(this._com, this.homeData, this.onChange, this.loading);
   @override
   _ControlKeysState createState() => _ControlKeysState();
 }
@@ -60,6 +61,7 @@ class _ControlKeysState extends State<ControlKeys> {
       ),
       child: Stack(
         children: [
+          if (widget.loading) LinearProgressIndicator(color: AppTheme.mainColor, backgroundColor: AppTheme.mainBackgroud),
           Padding(
             padding: EdgeInsets.only(
               top: _screenHeight * 0.018,

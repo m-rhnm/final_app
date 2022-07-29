@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
-  bool _isOnOff, _isTablet = false;
+  bool _isOnOff, _isTablet = false, _loading = true;
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
@@ -104,6 +104,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         if (widget._com.isReady()) {
+          if (mounted) {
+            setState(() {
+              _loading = true;
+            });
+          }
           HomeScreenData res = await widget._com.getHomePageState();
           if (res != null && mounted) {
             setState(() {
@@ -114,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (cityRes != null && mounted) {
             setState(() {
               city = cityRes;
+              _loading = false;
             });
           }
 
@@ -129,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ? Stack(
                   children: [
                     AqiComparison(_homeData, city, widget._com),
-                    ControlKeys(widget._com, _homeData, changeHappen),
+                    ControlKeys(widget._com, _homeData, changeHappen, _loading),
                     HealthRecommendation(
                       aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
                     ),
@@ -166,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ],
                                 ),
-                                child: ControlKeys(widget._com, _homeData, changeHappen),
+                                child: ControlKeys(widget._com, _homeData, changeHappen, _loading),
                               ),
                               Container(
                                 width: _screenWidth * 0.35,
@@ -272,6 +278,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void timerCallback(Timer timer) {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+      });
+    }
     if (timer != null) timer.cancel();
     updateTimer = Timer.periodic(Duration(hours: 1), timerCallback);
     if (widget._com.isReady()) {
@@ -279,6 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (value != null && mounted) {
           setState(() {
             _homeData = value;
+            _loading = false;
           });
           if (widget.isTablet) {
             widget._com.getHomeChart().then((value) {

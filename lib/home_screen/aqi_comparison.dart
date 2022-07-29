@@ -1,7 +1,7 @@
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:marquee/marquee.dart';
+import 'package:marquee_widget/marquee_widget.dart';
 import 'package:weather_icons/weather_icons.dart';
 
 import '../defines.dart';
@@ -112,26 +112,21 @@ class _AqiComparisonState extends State<AqiComparison> {
             width: width * 0.4,
             height: height / 7,
             alignment: Alignment.centerLeft,
-            child: widget.city != null && widget.city['data']['city'].length < 10
-                ? Text(
-                    (widget.city == null) ? 'Tehran' : '${widget.city['data']['city']}',
-                    style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: height / 12,
-                    ),
-                  )
-                : Marquee(
-                    text: (widget.city == null) ? 'Tehran' : '${widget.city['data']['city']}',
-                    style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: height / 12,
-                    ),
-                    blankSpace: 50.0,
-                    velocity: 50.0,
-                    pauseAfterRound: Duration(seconds: 1),
-                    startAfter: Duration(seconds: 3),
-                  ),
-          )
+            child: Marquee(
+              child: Text(
+                (widget.city == null) ? 'Tehran' : '${widget.city['data']['city']}',
+                style: TextStyle(
+                  fontFamily: 'WorkSans',
+                  fontSize: height / 12,
+                ),
+              ),
+              animationDuration: Duration(seconds: 3),
+              pauseDuration: Duration(seconds: 1),
+              directionMarguee: DirectionMarguee.oneDirection,
+              autoRepeat: true,
+              forwardAnimation: Curves.easeInOut,
+            ),
+          ),
         ],
       ),
     );

@@ -20,7 +20,7 @@ class UnitScreen extends StatefulWidget {
 class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Unit> units = [];
-  bool _isTablet = false;
+  bool _isTablet = false, _loading = true;
 
   List<List<ChartData>> unitsChart = [];
 
@@ -63,11 +63,17 @@ class _UnitScreenState extends State<UnitScreen> {
       child: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
+          setState(() {
+            _loading = true;
+          });
           List<Unit> res = await widget._com.getUnitsState();
 
-          setState(() {
-            units = res;
-          });
+          if (mounted) {
+            setState(() {
+              units = res;
+              _loading = false;
+            });
+          }
         },
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -78,13 +84,14 @@ class _UnitScreenState extends State<UnitScreen> {
               bottom: _screenHeight * 0.1),
           itemBuilder: (ctx, index) {
             return UnitStatus(
-              unit: units[index],
+              unit: _loading ? Unit() : units[index],
               communication: widget._com,
               update: shouldUpdate,
               chartData: unitsChart.isEmpty ? [] : unitsChart[index],
+              loading: _loading,
             );
           },
-          itemCount: units.length,
+          itemCount: _loading ? 5 : units.length,
         ),
       ),
     );
@@ -99,12 +106,18 @@ class _UnitScreenState extends State<UnitScreen> {
   }
 
   void updateTimerCallback(Timer timer) {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+      });
+    }
     if (timer != null) timer.cancel();
     updateTimer = Timer.periodic(Duration(hours: 1), updateTimerCallback);
     widget._com.getUnitsState().then((value) {
       if (mounted && value.length > 0) {
         setState(() {
           units = value;
+          _loading = false;
         });
         if (widget.isTablet) {
           widget._com.getUnitsChart().then((value) {

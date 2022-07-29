@@ -19,7 +19,6 @@ class Communication {
   bool _ready;
   int _cnt;
   Timer localCheckTimer;
-  // FlutterMdnsPlugin _mdnsPlugin;
 
   static const server_url = 'icare.raiwan.ir';
   static const server_uri = '/api/v1';
@@ -801,7 +800,7 @@ class Communication {
         data = responseBody['data']['notifications'];
       else
         data = [];
-      // print(data);
+      print(data);
       return data;
     } catch (e) {
       print(e);

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:marquee_widget/marquee_widget.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../theme.dart';
 import '../device_info.dart';
@@ -17,11 +18,13 @@ class UnitStatus extends StatefulWidget {
   final Communication _com;
   final Function _update;
   final List<ChartData> _chartData;
-  UnitStatus({Unit unit, Communication communication, Function update, List<ChartData> chartData})
+  final bool _loading;
+  UnitStatus({Unit unit, Communication communication, Function update, List<ChartData> chartData, bool loading})
       : _unit = unit,
         _com = communication,
         _update = update,
-        _chartData = chartData;
+        _chartData = chartData,
+        _loading = loading;
   @override
   _UnitStatusState createState() => _UnitStatusState();
 }
@@ -98,128 +101,205 @@ class _UnitStatusState extends State<UnitStatus> {
     double _screenWidth = MediaQuery.of(context).size.width * (_isTablet ? 0.4 : 1.0);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.03),
-      child: Container(
-        width: _screenWidth * 0.94,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.0),
-          gradient: LinearGradient(colors: [
-            AppTheme.mainColor,
-            Colors.white,
-          ], stops: [
-            0.0,
-            0.7,
-          ], tileMode: TileMode.clamp),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: AspectRatio(
-          aspectRatio: _isTablet ? 3.2 : 2,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.02),
-                  child: Column(
+      child: widget._loading
+          ? Container(
+              width: _screenWidth * 0.94,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(20.0), color: Colors.grey[300]),
+              child: AspectRatio(
+                aspectRatio: _isTablet ? 3.2 : 2,
+                child: Shimmer.fromColors(
+                  baseColor: Colors.grey[200],
+                  highlightColor: Colors.white,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      (widget._com.getUserRole() != 'user')
-                          ? PopupMenuButton(
-                              child: AutoSizeText(
-                                widget._unit.getUnitTitle(),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'WorkSans',
-                                  fontSize: _screenWidth * 0.045,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.02),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Column(
+                                children: [
+                                  filterContainer(_screenWidth, 'Dust Fil', widget._unit.filter1),
+                                  filterContainer(_screenWidth, 'Gas Fil', widget._unit.filter2),
+                                  filterContainer(_screenWidth, 'HEPA Fil', widget._unit.filter3),
+                                  filterContainer(_screenWidth, 'UV Life', widget._unit.uvLife),
+                                ],
                               ),
-                              icon: null,
-                              onSelected: (value) {
-                                if (widget._com.getConnectionType() == Connection.local)
-                                  widget._com.resetUnitfilter(widget._unit, value);
-                                else
-                                  isNotLocalMassage();
-                              },
-                              itemBuilder: (BuildContext context) => [
-                                PopupMenuItem(
-                                  padding: EdgeInsets.all(5),
-                                  value: 'Filter1',
-                                  child: Text('Reset Dust Filter'),
-                                ),
-                                PopupMenuItem(
-                                  padding: EdgeInsets.all(5),
-                                  value: 'Filter2',
-                                  child: Text('Reset Gas Filter'),
-                                ),
-                                PopupMenuItem(
-                                  padding: EdgeInsets.all(5),
-                                  value: 'Filter3',
-                                  child: Text('Reset HEPA Filter'),
-                                ),
-                                PopupMenuItem(
-                                  padding: EdgeInsets.all(5),
-                                  value: 'UV',
-                                  child: Text('Reset UV Life'),
-                                ),
-                              ],
-                            )
-                          : AutoSizeText(
-                              widget._unit.getUnitTitle(),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'WorkSans',
-                                fontSize: _screenWidth * 0.045,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                      Column(
-                        children: [
-                          filterContainer(_screenWidth, 'Dust Fil', widget._unit.filter1),
-                          filterContainer(_screenWidth, 'Gas Fil', widget._unit.filter2),
-                          filterContainer(_screenWidth, 'HEPA Fil', widget._unit.filter3),
-                          filterContainer(_screenWidth, 'UV Life', widget._unit.uvLife),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.05),
+                        width: _screenWidth * 0.9 * 0.73,
+                        height: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(20.0),
+                            bottomRight: Radius.circular(20.0),
+                          ),
+                        ),
+                        child: LayoutBuilder(builder: actuators),
+                      ),
+                      if (_isTablet)
+                        Container(
+                          width: _screenWidth * 0.5,
+                          // color: Colors.red,
+                          child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
+                        ),
                     ],
                   ),
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.05),
-                width: _screenWidth * 0.9 * 0.73,
-                height: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(20.0),
-                    bottomRight: Radius.circular(20.0),
+            )
+          : Container(
+              width: _screenWidth * 0.94,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20.0),
+                gradient: LinearGradient(colors: [
+                  AppTheme.mainColor,
+                  Colors.white,
+                ], stops: [
+                  0.0,
+                  0.7,
+                ], tileMode: TileMode.clamp),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
                   ),
-                  color: Colors.white,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
+                ],
+              ),
+              child: AspectRatio(
+                aspectRatio: _isTablet ? 3.2 : 2,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.02),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            (widget._com.getUserRole() != 'user')
+                                ? PopupMenuButton(
+                                    child: Container(
+                                      width: _screenWidth * 0.24,
+                                      height: _screenWidth * 0.06,
+                                      alignment: Alignment.center,
+                                      child: Marquee(
+                                        child: Text(
+                                          widget._unit.getUnitTitle(),
+                                          style: TextStyle(
+                                            fontFamily: 'WorkSans',
+                                            fontSize: _screenWidth * 0.045,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        animationDuration: Duration(seconds: 3),
+                                        pauseDuration: Duration(seconds: 1),
+                                        directionMarguee: DirectionMarguee.oneDirection,
+                                        autoRepeat: true,
+                                        forwardAnimation: Curves.easeInOut,
+                                      ),
+                                    ),
+                                    icon: null,
+                                    onSelected: (value) {
+                                      if (widget._com.getConnectionType() == Connection.local)
+                                        widget._com.resetUnitfilter(widget._unit, value);
+                                      else
+                                        isNotLocalMassage();
+                                    },
+                                    itemBuilder: (BuildContext context) => [
+                                      PopupMenuItem(
+                                        padding: EdgeInsets.all(5),
+                                        value: 'Filter1',
+                                        child: Text('Reset Dust Filter'),
+                                      ),
+                                      PopupMenuItem(
+                                        padding: EdgeInsets.all(5),
+                                        value: 'Filter2',
+                                        child: Text('Reset Gas Filter'),
+                                      ),
+                                      PopupMenuItem(
+                                        padding: EdgeInsets.all(5),
+                                        value: 'Filter3',
+                                        child: Text('Reset HEPA Filter'),
+                                      ),
+                                      PopupMenuItem(
+                                        padding: EdgeInsets.all(5),
+                                        value: 'UV',
+                                        child: Text('Reset UV Life'),
+                                      ),
+                                    ],
+                                  )
+                                : Container(
+                                    width: _screenWidth * 0.24,
+                                    height: _screenWidth * 0.06,
+                                    alignment: Alignment.center,
+                                    child: Marquee(
+                                      child: Text(
+                                        widget._unit.getUnitTitle(),
+                                        style: TextStyle(
+                                          fontFamily: 'WorkSans',
+                                          fontSize: _screenWidth * 0.045,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      animationDuration: Duration(seconds: 3),
+                                      pauseDuration: Duration(seconds: 1),
+                                      directionMarguee: DirectionMarguee.oneDirection,
+                                      autoRepeat: true,
+                                      forwardAnimation: Curves.easeInOut,
+                                    ),
+                                  ),
+                            Column(
+                              children: [
+                                filterContainer(_screenWidth, 'Dust Fil', widget._unit.filter1),
+                                filterContainer(_screenWidth, 'Gas Fil', widget._unit.filter2),
+                                filterContainer(_screenWidth, 'HEPA Fil', widget._unit.filter3),
+                                filterContainer(_screenWidth, 'UV Life', widget._unit.uvLife),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
+                    Container(
+                      padding: EdgeInsets.symmetric(vertical: _screenWidth * 0.05),
+                      width: _screenWidth * 0.9 * 0.73,
+                      height: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                          topRight: Radius.circular(20.0),
+                          bottomRight: Radius.circular(20.0),
+                        ),
+                        color: Colors.white,
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                      child: LayoutBuilder(builder: actuators),
+                    ),
+                    if (_isTablet)
+                      Container(
+                        width: _screenWidth * 0.5,
+                        // color: Colors.red,
+                        child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
+                      ),
                   ],
                 ),
-                child: LayoutBuilder(builder: actuators),
               ),
-              if (_isTablet)
-                Container(
-                  width: _screenWidth * 0.5,
-                  // color: Colors.red,
-                  child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
-                ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 

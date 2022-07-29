@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:shimmer/shimmer.dart';
 import 'dart:async';
 
 import 'sensor_selector.dart';
@@ -24,7 +25,7 @@ class _SensorScreenState extends State<SensorScreen> {
   int selectedSensor;
   List<ChartData> _chartData = [];
   String sensorType = 'AQI';
-  bool _isTablet = false;
+  bool _isTablet = false, _loading = true, _chartLoading = true;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
@@ -71,9 +72,13 @@ class _SensorScreenState extends State<SensorScreen> {
       body: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
+          setState(() {
+            _loading = true;
+          });
           List<Sensor> res = await widget._com.getSensorsState();
           setState(() {
             sensors = res;
+            _loading = false;
           });
         },
         child: SingleChildScrollView(
@@ -100,12 +105,13 @@ class _SensorScreenState extends State<SensorScreen> {
                             sensor: sensors,
                             communication: widget._com,
                           ),
-                          if (sensors.isNotEmpty) chartScaleSelector(_screenHeight),
-                          if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType),
+                          if (sensors.isNotEmpty) chartScaleSelector(_screenHeight, _loading),
+                          if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType, _loading || _chartLoading),
                           if (sensors.isNotEmpty)
                             SensorsData(
                               sensor: sensors[selectedSensor],
                               selectionCallback: sensorSelectionCallback,
+                              isLoading: _loading,
                             ),
                         ],
                       ),
@@ -165,12 +171,12 @@ class _SensorScreenState extends State<SensorScreen> {
                                     Container(
                                       height: _screenHeight * 0.1,
                                       width: _screenWidth * 0.55,
-                                      child: chartScaleSelector(_screenHeight),
+                                      child: chartScaleSelector(_screenHeight, _loading),
                                     ),
                                     Container(
                                       height: _screenHeight * 0.65,
                                       width: _screenWidth * 0.55,
-                                      child: Chart(_chartScale, _chartData, sensorType),
+                                      child: Chart(_chartScale, _chartData, sensorType, _loading || _chartLoading),
                                     ),
                                   ],
                                 ),
@@ -186,44 +192,57 @@ class _SensorScreenState extends State<SensorScreen> {
     );
   }
 
-  Widget chartScaleSelector(double height) {
+  Widget chartScaleSelector(double height, bool loading) {
     return Padding(
       padding: const EdgeInsets.only(top: 15.0, left: 10.0, right: 10.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          ChartScaleKey(
-            title: 'Weekly',
-            value: (_chartScale == ChartScale.weekly),
-            onTap: () {
-              setState(() {
-                _chartScale = ChartScale.weekly;
-              });
-              updateChartData();
-            },
-          ),
-          ChartScaleKey(
-            title: 'Daily',
-            value: (_chartScale == ChartScale.daily),
-            onTap: () {
-              setState(() {
-                _chartScale = ChartScale.daily;
-              });
-              updateChartData();
-            },
-          ),
-          ChartScaleKey(
-            title: 'Hourly',
-            value: (_chartScale == ChartScale.hourly),
-            onTap: () {
-              setState(() {
-                _chartScale = ChartScale.hourly;
-              });
-              updateChartData();
-            },
-          ),
-        ],
-      ),
+      child: loading
+          ? Shimmer.fromColors(
+              baseColor: Colors.grey[200],
+              highlightColor: Colors.white,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ChartScaleKey(title: '', value: false, onTap: null),
+                  ChartScaleKey(title: '', value: false, onTap: null),
+                  ChartScaleKey(title: '', value: false, onTap: null),
+                ],
+              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ChartScaleKey(
+                  title: 'Weekly',
+                  value: (_chartScale == ChartScale.weekly),
+                  onTap: () {
+                    setState(() {
+                      _chartScale = ChartScale.weekly;
+                    });
+                    updateChartData();
+                  },
+                ),
+                ChartScaleKey(
+                  title: 'Daily',
+                  value: (_chartScale == ChartScale.daily),
+                  onTap: () {
+                    setState(() {
+                      _chartScale = ChartScale.daily;
+                    });
+                    updateChartData();
+                  },
+                ),
+                ChartScaleKey(
+                  title: 'Hourly',
+                  value: (_chartScale == ChartScale.hourly),
+                  onTap: () {
+                    setState(() {
+                      _chartScale = ChartScale.hourly;
+                    });
+                    updateChartData();
+                  },
+                ),
+              ],
+            ),
     );
   }
 
@@ -239,11 +258,17 @@ class _SensorScreenState extends State<SensorScreen> {
   }
 
   void updateChartData() {
+    if (mounted) {
+      setState(() {
+        _chartLoading = true;
+      });
+    }
     if (sensors.length > 0) {
       widget._com.getChartData(sensors[selectedSensor], _chartScale, sensorType).then((value) {
         if (mounted) {
           setState(() {
             _chartData = value;
+            _chartLoading = false;
           });
         }
       });
@@ -251,11 +276,17 @@ class _SensorScreenState extends State<SensorScreen> {
   }
 
   void timerUpdateCallback(Timer timer) {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+      });
+    }
     if (timer != null) timer.cancel();
     updateTimer = Timer.periodic(Duration(hours: 1), timerUpdateCallback);
     widget._com.getSensorsState().then((value) {
       if (value.length > 0 && mounted) {
         setState(() {
+          _loading = false;
           sensors = value;
         });
       }

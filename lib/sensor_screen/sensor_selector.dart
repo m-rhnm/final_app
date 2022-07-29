@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_swiper/flutter_swiper.dart';
+import 'package:marquee_widget/marquee_widget.dart';
 
 import '../theme.dart';
 import '../device_info.dart';
@@ -79,11 +80,23 @@ class _SensorSelectorState extends State<SensorSelector> {
                                             valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                                           ),
                                         ),
-                                      Text(
-                                        widget.sensor[index].getSensorTitle(),
-                                        style: TextStyle(
-                                          fontFamily: 'WorkSans',
-                                          fontSize: _screenHeight * 0.02,
+                                      Container(
+                                        width: _screenHeight * 0.13,
+                                        height: _screenHeight * 0.025,
+                                        alignment: Alignment.center,
+                                        child: Marquee(
+                                          child: Text(
+                                            widget.sensor[index].getSensorTitle(),
+                                            style: TextStyle(
+                                              fontFamily: 'WorkSans',
+                                              fontSize: _screenHeight * 0.02,
+                                            ),
+                                          ),
+                                          animationDuration: Duration(seconds: 3),
+                                          pauseDuration: Duration(seconds: 1),
+                                          directionMarguee: DirectionMarguee.oneDirection,
+                                          autoRepeat: true,
+                                          forwardAnimation: Curves.easeInOut,
                                         ),
                                       ),
                                     ],
@@ -130,11 +143,23 @@ class _SensorSelectorState extends State<SensorSelector> {
                                     ),
                                   ],
                                 )
-                              : Text(
-                                  widget.sensor[index].getSensorTitle(),
-                                  style: TextStyle(
-                                    fontFamily: 'WorkSans',
-                                    fontSize: _screenHeight * 0.02,
+                              : Container(
+                                  width: _screenHeight * 0.13,
+                                  height: _screenHeight * 0.025,
+                                  alignment: Alignment.center,
+                                  child: Marquee(
+                                    child: Text(
+                                      widget.sensor[index].getSensorTitle(),
+                                      style: TextStyle(
+                                        fontFamily: 'WorkSans',
+                                        fontSize: _screenHeight * 0.02,
+                                      ),
+                                    ),
+                                    animationDuration: Duration(seconds: 3),
+                                    pauseDuration: Duration(seconds: 1),
+                                    directionMarguee: DirectionMarguee.oneDirection,
+                                    autoRepeat: true,
+                                    forwardAnimation: Curves.easeInOut,
                                   ),
                                 ),
                         ),
