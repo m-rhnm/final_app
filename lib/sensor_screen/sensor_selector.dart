@@ -11,7 +11,8 @@ class SensorSelector extends StatefulWidget {
   final Function indexChanged;
   final List<Sensor> sensor;
   final Communication com;
-  SensorSelector({this.indexChanged, this.sensor, Communication communication}) : com = communication;
+  final bool loadingFailed;
+  SensorSelector({this.indexChanged, this.sensor, this.loadingFailed, Communication communication}) : com = communication;
   @override
   _SensorSelectorState createState() => _SensorSelectorState();
 }
@@ -85,12 +86,30 @@ class _SensorSelectorState extends State<SensorSelector> {
                                         height: _screenHeight * 0.025,
                                         alignment: Alignment.center,
                                         child: Marquee(
-                                          child: Text(
-                                            widget.sensor[index].getSensorTitle(),
-                                            style: TextStyle(
-                                              fontFamily: 'WorkSans',
-                                              fontSize: _screenHeight * 0.02,
-                                            ),
+                                          child: Row(
+                                            children: [
+                                              if (widget.loadingFailed)
+                                                Container(
+                                                  width: _screenHeight * 0.01,
+                                                  height: _screenHeight * 0.01,
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: Color(0xFFF73A61),
+                                                  ),
+                                                ),
+                                              if (widget.loadingFailed)
+                                                VerticalDivider(
+                                                  color: Colors.transparent,
+                                                  width: _screenHeight * 0.01,
+                                                ),
+                                              Text(
+                                                widget.sensor[index].getSensorTitle(),
+                                                style: TextStyle(
+                                                  fontFamily: 'WorkSans',
+                                                  fontSize: _screenHeight * 0.02,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                           animationDuration: Duration(seconds: 3),
                                           pauseDuration: Duration(seconds: 1),
@@ -148,12 +167,30 @@ class _SensorSelectorState extends State<SensorSelector> {
                                   height: _screenHeight * 0.025,
                                   alignment: Alignment.center,
                                   child: Marquee(
-                                    child: Text(
-                                      widget.sensor[index].getSensorTitle(),
-                                      style: TextStyle(
-                                        fontFamily: 'WorkSans',
-                                        fontSize: _screenHeight * 0.02,
-                                      ),
+                                    child: Row(
+                                      children: [
+                                        if (widget.loadingFailed)
+                                          Container(
+                                            width: _screenHeight * 0.01,
+                                            height: _screenHeight * 0.01,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Color(0xFFF73A61),
+                                            ),
+                                          ),
+                                        if (widget.loadingFailed)
+                                          VerticalDivider(
+                                            color: Colors.transparent,
+                                            width: _screenHeight * 0.01,
+                                          ),
+                                        Text(
+                                          widget.sensor[index].getSensorTitle(),
+                                          style: TextStyle(
+                                            fontFamily: 'WorkSans',
+                                            fontSize: _screenHeight * 0.02,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     animationDuration: Duration(seconds: 3),
                                     pauseDuration: Duration(seconds: 1),

@@ -350,7 +350,12 @@ class _SystemConfigState extends State<SystemConfig> {
                         });
                         _com
                             .sensorMapping(_sysCfg)
-                            .then((value) => widget._onNext(_sysCfg, _adminUsernameController.text, _cityList[_cityId]['Fa']))
+                            .then((value) => widget._onNext(
+                                  _sysCfg,
+                                  _adminUsernameController.text,
+                                  _cityList[_cityId]['Fa'],
+                                  _cityList[_cityId]['En'],
+                                ))
                             .onError((error, stackTrace) {
                           print(error);
                           _isSending = false;

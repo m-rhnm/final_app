@@ -130,11 +130,6 @@ class _ParametersPageState extends State<ParametersPage> {
     super.initState();
   }
 
-  bool _dustFilActive = true;
-  bool _gasFilActive = true;
-  bool _hepaFilActive = true;
-  bool _uvLifeActive = true;
-
   @override
   Widget build(BuildContext context) {
     _screenWidth = MediaQuery.of(context).size.width;
@@ -287,10 +282,12 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             Container(
                 child: Checkbox(
-                    value: _dustFilActive,
+                    value: values['filterSpan']['dustLSR'].text != (-1).toString(),
                     onChanged: (val) {
                       setState(() {
-                        _dustFilActive = val;
+                        val
+                            ? values['filterSpan']['dustLSR'] = TextEditingController(text: (100).toString())
+                            : values['filterSpan']['dustLSR'] = TextEditingController(text: (-1).toString());
                       });
                     }),
                 width: _screenWidth * 0.1),
@@ -298,13 +295,13 @@ class _ParametersPageState extends State<ParametersPage> {
                 child: textInput(
               title: 'Dust Filter Life',
               controller: values['filterSpan']['dustLS'],
-              enable: _dustFilActive,
+              enable: values['filterSpan']['dustLSR'].text != (-1).toString(),
             )),
             Expanded(
                 child: textInput(
               title: 'Dust Filter Remain',
               controller: values['filterSpan']['dustLSR'],
-              enable: _dustFilActive,
+              enable: values['filterSpan']['dustLSR'].text != (-1).toString(),
             )),
           ],
         ),
@@ -312,10 +309,12 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             Container(
                 child: Checkbox(
-                    value: _gasFilActive,
+                    value: values['filterSpan']['gasLSR'].text != (-1).toString(),
                     onChanged: (val) {
                       setState(() {
-                        _gasFilActive = val;
+                        val
+                            ? values['filterSpan']['gasLSR'] = TextEditingController(text: (100).toString())
+                            : values['filterSpan']['gasLSR'] = TextEditingController(text: (-1).toString());
                       });
                     }),
                 width: _screenWidth * 0.1),
@@ -323,13 +322,13 @@ class _ParametersPageState extends State<ParametersPage> {
                 child: textInput(
               title: 'Gas Filter Life',
               controller: values['filterSpan']['gasLS'],
-              enable: _gasFilActive,
+              enable: values['filterSpan']['gasLSR'].text != (-1).toString(),
             )),
             Expanded(
                 child: textInput(
               title: 'Gas Filter Remain',
               controller: values['filterSpan']['gasLSR'],
-              enable: _gasFilActive,
+              enable: values['filterSpan']['gasLSR'].text != (-1).toString(),
             )),
           ],
         ),
@@ -337,10 +336,12 @@ class _ParametersPageState extends State<ParametersPage> {
           children: [
             Container(
                 child: Checkbox(
-                    value: _hepaFilActive,
+                    value: values['filterSpan']['hepaLSR'].text != (-1).toString(),
                     onChanged: (val) {
                       setState(() {
-                        _hepaFilActive = val;
+                        val
+                            ? values['filterSpan']['hepaLSR'] = TextEditingController(text: (100).toString())
+                            : values['filterSpan']['hepaLSR'] = TextEditingController(text: (-1).toString());
                       });
                     }),
                 width: _screenWidth * 0.1),
@@ -348,38 +349,41 @@ class _ParametersPageState extends State<ParametersPage> {
                 child: textInput(
               title: 'HEPA Filter Life',
               controller: values['filterSpan']['hepaLS'],
-              enable: _hepaFilActive,
+              enable: values['filterSpan']['hepaLSR'].text != (-1).toString(),
             )),
             Expanded(
                 child: textInput(
               title: 'HEPA Filter Remain',
               controller: values['filterSpan']['hepaLSR'],
-              enable: _hepaFilActive,
+              enable: values['filterSpan']['hepaLSR'].text != (-1).toString(),
             )),
           ],
         ),
         Row(
           children: [
             Container(
-                child: Checkbox(
-                    value: _uvLifeActive,
-                    onChanged: (val) {
-                      setState(() {
-                        _uvLifeActive = val;
-                      });
-                    }),
-                width: _screenWidth * 0.1),
+              child: Checkbox(
+                  value: values['filterSpan']['uvLSR'].text != (-1).toString(),
+                  onChanged: (val) {
+                    setState(() {
+                      val
+                          ? values['filterSpan']['uvLSR'] = TextEditingController(text: (100).toString())
+                          : values['filterSpan']['uvLSR'] = TextEditingController(text: (-1).toString());
+                    });
+                  }),
+              width: _screenWidth * 0.1,
+            ),
             Expanded(
                 child: textInput(
               title: 'UV Life',
               controller: values['filterSpan']['uvLS'],
-              enable: _uvLifeActive,
+              enable: values['filterSpan']['uvLSR'].text != (-1).toString(),
             )),
             Expanded(
                 child: textInput(
               title: 'UV Remain',
               controller: values['filterSpan']['uvLSR'],
-              enable: _uvLifeActive,
+              enable: values['filterSpan']['uvLSR'].text != (-1).toString(),
             )),
           ],
         ),
@@ -390,10 +394,6 @@ class _ParametersPageState extends State<ParametersPage> {
               onPressed: () {
                 Map temp = {};
                 temp.addAll(values['filterSpan']);
-                if (!_dustFilActive) temp['dustLSR'] = TextEditingController(text: (-1).toString());
-                if (!_hepaFilActive) temp['hepaLSR'] = TextEditingController(text: (-1).toString());
-                if (!_gasFilActive) temp['gasLSR'] = TextEditingController(text: (-1).toString());
-                if (!_uvLifeActive) temp['uvLSR'] = TextEditingController(text: (-1).toString());
                 temp.addAll(values['filter']);
                 widget._com.setSystemParameters(temp, uadd, 'set-life-span').then((value) => showConfirm());
               },

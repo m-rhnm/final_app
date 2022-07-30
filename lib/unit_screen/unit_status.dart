@@ -19,12 +19,15 @@ class UnitStatus extends StatefulWidget {
   final Function _update;
   final List<ChartData> _chartData;
   final bool _loading;
-  UnitStatus({Unit unit, Communication communication, Function update, List<ChartData> chartData, bool loading})
+  final bool _loadingFailed;
+  UnitStatus(
+      {Unit unit, Communication communication, Function update, List<ChartData> chartData, bool loading, bool loadingFailed})
       : _unit = unit,
         _com = communication,
         _update = update,
         _chartData = chartData,
-        _loading = loading;
+        _loading = loading,
+        _loadingFailed = loadingFailed;
   @override
   _UnitStatusState createState() => _UnitStatusState();
 }
@@ -194,13 +197,31 @@ class _UnitStatusState extends State<UnitStatus> {
                                       height: _screenWidth * 0.06,
                                       alignment: Alignment.center,
                                       child: Marquee(
-                                        child: Text(
-                                          widget._unit.getUnitTitle(),
-                                          style: TextStyle(
-                                            fontFamily: 'WorkSans',
-                                            fontSize: _screenWidth * 0.045,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                        child: Row(
+                                          children: [
+                                            if (widget._loadingFailed)
+                                              Container(
+                                                width: _screenWidth * 0.02,
+                                                height: _screenWidth * 0.02,
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Color(0xFFF73A61),
+                                                ),
+                                              ),
+                                            if (widget._loadingFailed)
+                                              VerticalDivider(
+                                                color: Colors.transparent,
+                                                width: _screenWidth * 0.02,
+                                              ),
+                                            Text(
+                                              widget._unit.getUnitTitle(),
+                                              style: TextStyle(
+                                                fontFamily: 'WorkSans',
+                                                fontSize: _screenWidth * 0.045,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                         animationDuration: Duration(seconds: 3),
                                         pauseDuration: Duration(seconds: 1),
@@ -244,13 +265,31 @@ class _UnitStatusState extends State<UnitStatus> {
                                     height: _screenWidth * 0.06,
                                     alignment: Alignment.center,
                                     child: Marquee(
-                                      child: Text(
-                                        widget._unit.getUnitTitle(),
-                                        style: TextStyle(
-                                          fontFamily: 'WorkSans',
-                                          fontSize: _screenWidth * 0.045,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                      child: Row(
+                                        children: [
+                                          if (widget._loadingFailed)
+                                            Container(
+                                              width: _screenWidth * 0.02,
+                                              height: _screenWidth * 0.02,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Color(0xFFF73A61),
+                                              ),
+                                            ),
+                                          if (widget._loadingFailed)
+                                            VerticalDivider(
+                                              color: Colors.transparent,
+                                              width: _screenWidth * 0.02,
+                                            ),
+                                          Text(
+                                            widget._unit.getUnitTitle(),
+                                            style: TextStyle(
+                                              fontFamily: 'WorkSans',
+                                              fontSize: _screenWidth * 0.045,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       animationDuration: Duration(seconds: 3),
                                       pauseDuration: Duration(seconds: 1),

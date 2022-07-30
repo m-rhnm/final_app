@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -29,8 +28,8 @@ class Communication {
     _ready = false;
     _user = user;
     _cnt = 0;
-    localCheckTimer = Timer.periodic(Duration(seconds: 60), (timer) {
-      checkLocalConnection(true);
+    localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
+      checkLocalConnection(nuid != null);
     });
   }
 
@@ -58,6 +57,7 @@ class Communication {
             },
           );
           if (response.statusCode == 200) {
+            _ready = true;
             if (checkNUID) {
               Map decode = jsonDecode(response.body);
               if (decode['status'] == 'true') {
@@ -69,6 +69,7 @@ class Communication {
           }
         }
       } on Exception catch (e) {
+        _ready = true;
         print(e);
       }
     }
@@ -109,7 +110,7 @@ class Communication {
 
   Future<Map> getData(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
-    print(_bodyString);
+    // print(_bodyString);
     try {
       Uri url = Uri.http((connection == Connection.local) ? '$_localUrl' : server_url,
           (connection == Connection.local) ? '/$uri' : server_uri + '/$uri');
@@ -137,7 +138,7 @@ class Communication {
 
   Future<Map> getDataFromServer(String uri, Map requestBody) async {
     String _bodyString = jsonEncode(requestBody);
-    print(_bodyString);
+    // print(_bodyString);
     try {
       Uri url = Uri.http(server_url, server_uri + '/$uri');
       print(url);
@@ -258,6 +259,7 @@ class Communication {
       }
       return sensors;
     } catch (e) {
+      sensors = [];
       print(e);
     }
     return sensors;
@@ -269,9 +271,9 @@ class Communication {
       'ts': now,
       'nuid': _nuid,
     };
+    Map responseBody;
     try {
-      Map responseBody = await getData('get-home-page-data', requestBody);
-      // print(responseBody);
+      responseBody = await getData('get-home-page-data', requestBody);
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['home'];
       else if (connection == Connection.internet) responseBody = null;
@@ -296,6 +298,7 @@ class Communication {
       return home;
     } catch (e) {
       print(e);
+      responseBody = null;
     }
     return null;
   }
@@ -343,74 +346,20 @@ class Communication {
     }
   }
 
-  Future<Position> _determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
-    // Test if location services are enabled.
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      // Location services are not enabled don't continue
-      // accessing the position and request users of the
-      // App to enable the location services.
-      return Future.error('Location services are disabled.');
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        // Permissions are denied, next time you could try
-        // requesting permissions again (this is also where
-        // Android's shouldShowRequestPermissionRationale
-        // returned true. According to Android guidelines
-        // your App should show an explanatory UI now.
-        return Future.error('Location permissions are denied');
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      // Permissions are denied forever, handle appropriately.
-      return Future.error('Location permissions are permanently denied, we cannot request permissions.');
-    }
-
-    // When we reach here, permissions are granted and we can
-    // continue accessing the position of the device.
-    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
-  }
-
   Future<Map> getCityCondition() async {
     try {
-      Position pos = await _determinePosition();
-      Uri url = Uri.http('api.openweathermap.org', '/geo/1.0/reverse', {
-        'lat': '${pos.latitude}',
-        'lon': '${pos.longitude}',
-        'appid': 'dc877081a208bbcfb1eafa7e1908f92c',
-      });
-      var response = await http.get(url);
-      String cityName;
-      if (response.statusCode == 200) {
-        List<dynamic> decode = jsonDecode(response.body);
-        cityName = decode[0]['name'];
-      }
-
-      url = Uri.http('api.airvisual.com', '/v2/nearest_city', {
-        'lat': '${pos.latitude}',
-        'lon': '${pos.longitude}',
-        'key': 'a374d50d-f50f-41ab-b2ba-8f32c3ec9f7e',
-      });
-      response = await http.get(url);
-      if (response.statusCode == 200) {
-        Map decode = jsonDecode(response.body);
-        decode['data']['city'] = cityName;
-        // print(decode);
-        return decode;
-      }
+      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      Map requestBody = {
+        'ts': now,
+        'nuid': _nuid,
+      };
+      Map responseBody = await getDataFromServer('weather-data', requestBody);
+      print(responseBody['data']['weather']);
+      return (responseBody['data']['weather']);
     } catch (error) {
       print(error);
       return null;
     }
-    return null;
   }
 
   Future<bool> registerSetSSID(String ssid, String pass, String nuid) async {
@@ -483,7 +432,7 @@ class Communication {
     return null;
   }
 
-  Future<bool> sendAdminUser(String phone, String city) async {
+  Future<bool> sendAdminUser(String phone, String city, String cityEn) async {
     try {
       Uri url = Uri.http(server_url, server_uri + '/network/register');
       print(url);
@@ -493,7 +442,7 @@ class Communication {
           'Accept': 'application/json',
           'Authorization': 'Bearer ' + _user['token'],
         },
-        body: {'phone': phone, 'city': city},
+        body: {'phone': phone, 'city': city, 'city_en': cityEn},
       );
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
@@ -665,7 +614,6 @@ class Communication {
   }
 
   Future<List<ChartData>> getChartData(Sensor sensor, ChartScale scale, String sensorName) async {
-    Connection lastConnection = connection;
     try {
       List<ChartData> data = [];
       connection = Connection.internet;
@@ -682,13 +630,12 @@ class Communication {
                 ? 'hourly'
                 : 'weekly',
       };
-      Map responseBody = await getData('chart', requestBody);
+      Map responseBody = await getDataFromServer('chart', requestBody);
       // print(responseBody);
       if (responseBody['status'] == 200)
         responseBody = responseBody['data'];
       else
         responseBody = {};
-      connection = lastConnection;
       // print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
@@ -705,7 +652,6 @@ class Communication {
       return data;
     } catch (e) {
       print(e);
-      connection = lastConnection;
     }
     return [];
   }
@@ -800,7 +746,7 @@ class Communication {
         data = responseBody['data']['notifications'];
       else
         data = [];
-      print(data);
+      // print(data);
       return data;
     } catch (e) {
       print(e);

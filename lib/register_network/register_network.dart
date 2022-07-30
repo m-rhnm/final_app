@@ -151,9 +151,9 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     });
   }
 
-  void sysConfNext(Map<int, int> cfg, String phone, String city) async {
+  void sysConfNext(Map<int, int> cfg, String phone, String city, String cityEn) async {
     try {
-      bool res = await Communication(user: widget._user).sendAdminUser(phone, city);
+      bool res = await Communication(user: widget._user).sendAdminUser(phone, city, cityEn);
       if (res) {
         setState(() {
           _step = 0;

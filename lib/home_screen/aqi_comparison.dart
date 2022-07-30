@@ -49,7 +49,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                 outdoorSituation(
                   _containerWidth,
                   _containerHeight,
-                  (widget.city == null) ? 85 : widget.city['data']['current']['pollution']['aqius'],
+                  (widget.city == null) ? 85 : widget.city['aqi'],
                 ),
                 location(_containerWidth, _containerHeight),
                 notification(_containerWidth, _containerHeight),
@@ -71,7 +71,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                   _screenWidth * 0.35,
                   _screenHeight * 0.25,
                   widget.homeScreenData.aqi,
-                  (widget.city == null) ? 85 : widget.city['data']['current']['pollution']['aqius'],
+                  (widget.city == null) ? 85 : widget.city['aqi'],
                   widget.homeScreenData.temp,
                   widget.homeScreenData.hum,
                 )
@@ -114,7 +114,7 @@ class _AqiComparisonState extends State<AqiComparison> {
             alignment: Alignment.centerLeft,
             child: Marquee(
               child: Text(
-                (widget.city == null) ? 'Tehran' : '${widget.city['data']['city']}',
+                (widget.city == null) ? 'Tehran' : '${widget.city['city']}',
                 style: TextStyle(
                   fontFamily: 'WorkSans',
                   fontSize: height / 12,
@@ -362,60 +362,51 @@ class _AqiComparisonState extends State<AqiComparison> {
                 Icon(
                   (widget.city == null)
                       ? WeatherIcons.day_sunny
-                      : (widget.city['data']['current']['weather']['ic'] == '01d')
+                      : (widget.city['weather'] == '01d')
                           ? WeatherIcons.day_sunny
-                          : (widget.city['data']['current']['weather']['ic'] == '01n')
+                          : (widget.city['weather'] == '01n')
                               ? WeatherIcons.night_clear
-                              : (widget.city['data']['current']['weather']['ic'] == '02d')
+                              : (widget.city['weather'] == '02d')
                                   ? WeatherIcons.day_cloudy
-                                  : (widget.city['data']['current']['weather']['ic'] == '02n')
+                                  : (widget.city['weather'] == '02n')
                                       ? WeatherIcons.night_cloudy
-                                      : (widget.city['data']['current']['weather']['ic'] == '03d')
+                                      : (widget.city['weather'] == '03d')
                                           ? WeatherIcons.cloud
-                                          : (widget.city['data']['current']['weather']['ic'] == '03n')
+                                          : (widget.city['weather'] == '03n')
                                               ? WeatherIcons.cloud
-                                              : (widget.city['data']['current']['weather']['ic'] == '04d')
+                                              : (widget.city['weather'] == '04d')
                                                   ? WeatherIcons.cloudy
-                                                  : (widget.city['data']['current']['weather']['ic'] == '04n')
+                                                  : (widget.city['weather'] == '04n')
                                                       ? WeatherIcons.cloudy
-                                                      : (widget.city['data']['current']['weather']['ic'] == '09d')
+                                                      : (widget.city['weather'] == '09d')
                                                           ? WeatherIcons.showers
-                                                          : (widget.city['data']['current']['weather']['ic'] == '09n')
+                                                          : (widget.city['weather'] == '09n')
                                                               ? WeatherIcons.showers
-                                                              : (widget.city['data']['current']['weather']['ic'] == '10d')
+                                                              : (widget.city['weather'] == '10d')
                                                                   ? WeatherIcons.day_showers
-                                                                  : (widget.city['data']['current']['weather']['ic'] == '10n')
+                                                                  : (widget.city['weather'] == '10n')
                                                                       ? WeatherIcons.night_showers
-                                                                      : (widget.city['data']['current']['weather']['ic'] == '11d')
+                                                                      : (widget.city['weather'] == '11d')
                                                                           ? WeatherIcons.thunderstorm
-                                                                          : (widget.city['data']['current']['weather']['ic'] ==
-                                                                                  '11n')
+                                                                          : (widget.city['weather'] == '11n')
                                                                               ? WeatherIcons.thunderstorm
-                                                                              : (widget.city['data']['current']['weather']
-                                                                                          ['ic'] ==
-                                                                                      '13d')
+                                                                              : (widget.city['weather'] == '13d')
                                                                                   ? WeatherIcons.snow
-                                                                                  : (widget.city['data']['current']['weather']
-                                                                                              ['ic'] ==
-                                                                                          '13n')
+                                                                                  : (widget.city['weather'] == '13n')
                                                                                       ? WeatherIcons.snow
-                                                                                      : (widget.city['data']['current']['weather']
-                                                                                                  ['ic'] ==
-                                                                                              '50d')
+                                                                                      : (widget.city['weather'] == '50d')
                                                                                           ? WeatherIcons.dust
-                                                                                          : (widget.city['data']['current']
-                                                                                                      ['weather']['ic'] ==
-                                                                                                  '50n')
+                                                                                          : (widget.city['weather'] == '50n')
                                                                                               ? WeatherIcons.dust
                                                                                               : WeatherIcons.alien,
-                  size: constraints.maxHeight * 0.69 * 0.12,
+                  size: constraints.maxHeight * 0.075,
                 ),
                 Container(
                   width: 15,
                 ),
                 Center(
                   child: Text(
-                    (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['tp']}°',
+                    (widget.city == null) ? '' : '${widget.city['tmp_max'].round()}°',
                     style: TextStyle(
                       fontFamily: 'WorkSans',
                       fontSize: constraints.maxHeight / 18,
@@ -440,7 +431,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                   size: constraints.maxHeight * 0.69 * 0.07,
                 ),
                 Text(
-                  (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['ws']}',
+                  (widget.city == null) ? '' : '${widget.city['wind_speed']}',
                   style: TextStyle(
                     fontFamily: 'WorkSans',
                     fontSize: constraints.maxHeight / 25,
@@ -457,7 +448,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                   size: constraints.maxHeight * 0.69 * 0.07,
                 ),
                 Text(
-                  (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['hu']}%',
+                  (widget.city == null) ? '' : '${widget.city['humidity']}%',
                   style: TextStyle(
                     fontFamily: 'WorkSans',
                     fontSize: constraints.maxHeight / 25,
@@ -752,14 +743,14 @@ class _AqiComparisonState extends State<AqiComparison> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        (widget.city == null) ? '' : '${widget.city['data']['city']}',
+                        (widget.city == null) ? '' : '${widget.city['city']}',
                         style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontSize: height / 8,
                         ),
                       ),
                       Text(
-                        (widget.city == null) ? '' : '${widget.city['data']['country']}',
+                        'Iran',
                         style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontSize: height / 15,
@@ -788,54 +779,43 @@ class _AqiComparisonState extends State<AqiComparison> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(
-                      (widget.city == null)
+                      (true) //widget.city == null
                           ? WeatherIcons.day_sunny
-                          : (widget.city['data']['current']['weather']['ic'] == '01d')
+                          : (widget.city['weather'] == '01d')
                               ? WeatherIcons.day_sunny
-                              : (widget.city['data']['current']['weather']['ic'] == '01n')
+                              : (widget.city['weather'] == '01n')
                                   ? WeatherIcons.night_clear
-                                  : (widget.city['data']['current']['weather']['ic'] == '02d')
+                                  : (widget.city['weather'] == '02d')
                                       ? WeatherIcons.day_cloudy
-                                      : (widget.city['data']['current']['weather']['ic'] == '02n')
+                                      : (widget.city['weather'] == '02n')
                                           ? WeatherIcons.night_cloudy
-                                          : (widget.city['data']['current']['weather']['ic'] == '03d')
+                                          : (widget.city['weather'] == '03d')
                                               ? WeatherIcons.cloud
-                                              : (widget.city['data']['current']['weather']['ic'] == '03n')
+                                              : (widget.city['weather'] == '03n')
                                                   ? WeatherIcons.cloud
-                                                  : (widget.city['data']['current']['weather']['ic'] == '04d')
+                                                  : (widget.city['weather'] == '04d')
                                                       ? WeatherIcons.cloudy
-                                                      : (widget.city['data']['current']['weather']['ic'] == '04n')
+                                                      : (widget.city['weather'] == '04n')
                                                           ? WeatherIcons.cloudy
-                                                          : (widget.city['data']['current']['weather']['ic'] == '09d')
+                                                          : (widget.city['weather'] == '09d')
                                                               ? WeatherIcons.showers
-                                                              : (widget.city['data']['current']['weather']['ic'] == '09n')
+                                                              : (widget.city['weather'] == '09n')
                                                                   ? WeatherIcons.showers
-                                                                  : (widget.city['data']['current']['weather']['ic'] == '10d')
+                                                                  : (widget.city['weather'] == '10d')
                                                                       ? WeatherIcons.day_showers
-                                                                      : (widget.city['data']['current']['weather']['ic'] == '10n')
+                                                                      : (widget.city['weather'] == '10n')
                                                                           ? WeatherIcons.night_showers
-                                                                          : (widget.city['data']['current']['weather']['ic'] ==
-                                                                                  '11d')
+                                                                          : (widget.city['weather'] == '11d')
                                                                               ? WeatherIcons.thunderstorm
-                                                                              : (widget.city['data']['current']['weather']
-                                                                                          ['ic'] ==
-                                                                                      '11n')
+                                                                              : (widget.city['weather'] == '11n')
                                                                                   ? WeatherIcons.thunderstorm
-                                                                                  : (widget.city['data']['current']['weather']
-                                                                                              ['ic'] ==
-                                                                                          '13d')
+                                                                                  : (widget.city['weather'] == '13d')
                                                                                       ? WeatherIcons.snow
-                                                                                      : (widget.city['data']['current']['weather']
-                                                                                                  ['ic'] ==
-                                                                                              '13n')
+                                                                                      : (widget.city['weather'] == '13n')
                                                                                           ? WeatherIcons.snow
-                                                                                          : (widget.city['data']['current']
-                                                                                                      ['weather']['ic'] ==
-                                                                                                  '50d')
+                                                                                          : (widget.city['weather'] == '50d')
                                                                                               ? WeatherIcons.dust
-                                                                                              : (widget.city['data']['current']
-                                                                                                          ['weather']['ic'] ==
-                                                                                                      '50n')
+                                                                                              : (widget.city['weather'] == '50n')
                                                                                                   ? WeatherIcons.dust
                                                                                                   : WeatherIcons.alien,
                       size: height / 3.5,
@@ -845,7 +825,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                       child: Column(
                         children: [
                           Text(
-                            (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['tp']}°C',
+                            (widget.city == null) ? '' : '${widget.city['tmp_max'].round()}°C',
                             style: TextStyle(
                               fontFamily: 'WorkSans',
                               fontSize: height / 7,
@@ -873,7 +853,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                         ),
                         VerticalDivider(color: Colors.transparent, width: 10),
                         Text(
-                          (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['ws']}',
+                          (widget.city == null) ? '' : '${widget.city['wind_speed']}',
                           style: TextStyle(
                             fontFamily: 'WorkSans',
                             fontSize: height / 12,
@@ -891,7 +871,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                         ),
                         VerticalDivider(color: Colors.transparent, width: 5),
                         Text(
-                          (widget.city == null) ? '' : '${widget.city['data']['current']['weather']['hu']}%',
+                          (widget.city == null) ? '' : '${widget.city['humidity']}%',
                           style: TextStyle(
                             fontFamily: 'WorkSans',
                             fontSize: height / 12,

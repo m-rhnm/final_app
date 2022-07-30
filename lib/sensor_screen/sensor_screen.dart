@@ -25,7 +25,7 @@ class _SensorScreenState extends State<SensorScreen> {
   int selectedSensor;
   List<ChartData> _chartData = [];
   String sensorType = 'AQI';
-  bool _isTablet = false, _loading = true, _chartLoading = true;
+  bool _isTablet = false, _loading = true, _chartLoading = true, _loadingFailed = false;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
@@ -39,9 +39,7 @@ class _SensorScreenState extends State<SensorScreen> {
       // print(lastSensorsState);
       if (lastSensorsState != null) {
         for (int i = 0; i < lastSensorsState.length; i++) sensors.add(Sensor().fromMap(lastSensorsState[i]));
-        if (mounted) {
-          setState(() {});
-        }
+        if (mounted) setState(() {});
       }
     });
     _chartScale = ChartScale.hourly;
@@ -72,14 +70,7 @@ class _SensorScreenState extends State<SensorScreen> {
       body: RefreshIndicator(
         color: AppTheme.mainColor,
         onRefresh: () async {
-          setState(() {
-            _loading = true;
-          });
-          List<Sensor> res = await widget._com.getSensorsState();
-          setState(() {
-            sensors = res;
-            _loading = false;
-          });
+          await refreshData();
         },
         child: SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(),
@@ -104,6 +95,7 @@ class _SensorScreenState extends State<SensorScreen> {
                             indexChanged: sensorSelectorChanged,
                             sensor: sensors,
                             communication: widget._com,
+                            loadingFailed: _loadingFailed,
                           ),
                           if (sensors.isNotEmpty) chartScaleSelector(_screenHeight, _loading),
                           if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType, _loading || _chartLoading),
@@ -275,23 +267,30 @@ class _SensorScreenState extends State<SensorScreen> {
     }
   }
 
-  void timerUpdateCallback(Timer timer) {
+  Future<void> refreshData() async {
     if (mounted) {
       setState(() {
         _loading = true;
+        _loadingFailed = false;
       });
     }
+    bool _failed = true;
+    List<Sensor> data = await widget._com.getSensorsState();
+    if (data.length > 0) {
+      sensors = data;
+      _failed = false;
+      updateChartData();
+    }
+
+    _loading = false;
+    _loadingFailed = _failed;
+    if (mounted) setState(() {});
+  }
+
+  void timerUpdateCallback(Timer timer) {
     if (timer != null) timer.cancel();
     updateTimer = Timer.periodic(Duration(hours: 1), timerUpdateCallback);
-    widget._com.getSensorsState().then((value) {
-      if (value.length > 0 && mounted) {
-        setState(() {
-          _loading = false;
-          sensors = value;
-        });
-      }
-      updateChartData();
-    });
+    refreshData();
   }
 }
 

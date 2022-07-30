@@ -22,7 +22,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  Communication communication;
+  Communication communication = Communication();
   int _currentIndex;
   bool _isTablet = false;
   double _screenWidth, _screenHeight;
@@ -48,15 +48,9 @@ class _MainScreenState extends State<MainScreen> {
         }),
       );
     });
-
+    communication.dispose();
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
-    communication.checkLocalConnection(true).then((value) {
-      if (mounted) {
-        setState(() {
-          communication.setReady();
-        });
-      }
-    });
+    communication.checkLocalConnection(true).then((value) => setState(() {}));
     _currentIndex = 0;
     super.initState();
   }
@@ -66,83 +60,98 @@ class _MainScreenState extends State<MainScreen> {
     _isTablet = Defines.checkisTablet(context);
     _screenWidth = MediaQuery.of(context).size.width;
     _screenHeight = MediaQuery.of(context).size.height;
-    return WillPopScope(
-      onWillPop: () async {
-        if (_currentIndex != 0) {
-          setState(() {
-            _currentIndex = 0;
-          });
-          return false;
-        }
-        return true;
-      },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          backgroundColor: _isTablet ? AppTheme.mainColor : AppTheme.mainBackgroud,
-          body: !_isTablet
-              ? Stack(
-                  children: [
-                    (_currentIndex == 0)
-                        ? HomeScreen(communication, update, _isTablet)
-                        : (_currentIndex == 1)
-                            ? SensorScreen(communication)
-                            : (_currentIndex == 2)
-                                ? UnitScreen(communication, _isTablet)
-                                : ProfileScreen(communication),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: BottomNavigation(
-                        currentIndex: _currentIndex,
-                        onTap: _navigationTap,
-                      ),
-                    ),
-                  ],
-                )
-              : Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        width: _screenWidth * 0.82,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(_screenHeight * 0.06),
-                            bottomLeft: Radius.circular(_screenHeight * 0.06),
-                          ),
-                          color: AppTheme.mainBackgroud,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 20,
+    return FutureBuilder(
+      future: Future<bool>.value(communication.isReady()),
+      builder: (BuildContext context, snapshot) {
+        if (snapshot.data == true) {
+          return WillPopScope(
+            onWillPop: () async {
+              if (_currentIndex != 0) {
+                setState(() {
+                  _currentIndex = 0;
+                });
+                return false;
+              }
+              return true;
+            },
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.dark,
+              child: Scaffold(
+                backgroundColor: _isTablet ? AppTheme.mainColor : AppTheme.mainBackgroud,
+                body: !_isTablet
+                    ? Stack(
+                        children: [
+                          (_currentIndex == 0)
+                              ? HomeScreen(communication, update, _isTablet)
+                              : (_currentIndex == 1)
+                                  ? SensorScreen(communication)
+                                  : (_currentIndex == 2)
+                                      ? UnitScreen(communication, _isTablet)
+                                      : ProfileScreen(communication),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: BottomNavigation(
+                              currentIndex: _currentIndex,
+                              onTap: _navigationTap,
                             ),
-                          ],
-                        ),
-                        child: (_currentIndex == 0)
-                            ? HomeScreen(communication, update, _isTablet)
-                            : (_currentIndex == 1)
-                                ? SensorScreen(communication)
-                                : (_currentIndex == 2)
-                                    ? UnitScreen(communication, _isTablet)
-                                    : (_currentIndex == 3)
-                                        ? ProfileScreen(communication)
-                                        : Container(),
-                        //     : (_currentIndex == 1)
-                        //         ? SensorScreen(communication)
-                        //         : (_currentIndex == 2)
-                        //             ? UnitScreen(communication)
-                        //             : ProfileScreen(communication),
+                          ),
+                        ],
+                      )
+                    : Stack(
+                        children: [
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              width: _screenWidth * 0.82,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(_screenHeight * 0.06),
+                                  bottomLeft: Radius.circular(_screenHeight * 0.06),
+                                ),
+                                color: AppTheme.mainBackgroud,
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 20,
+                                  ),
+                                ],
+                              ),
+                              child: (_currentIndex == 0)
+                                  ? HomeScreen(communication, update, _isTablet)
+                                  : (_currentIndex == 1)
+                                      ? SensorScreen(communication)
+                                      : (_currentIndex == 2)
+                                          ? UnitScreen(communication, _isTablet)
+                                          : (_currentIndex == 3)
+                                              ? ProfileScreen(communication)
+                                              : Container(),
+                            ),
+                          ),
+                          TabletNavigation(
+                            currentIndex: _currentIndex,
+                            onTap: _navigationTap,
+                            communication: communication,
+                          ),
+                        ],
                       ),
-                    ),
-                    TabletNavigation(
-                      currentIndex: _currentIndex,
-                      onTap: _navigationTap,
-                      communication: communication,
-                    ),
-                  ],
+              ),
+            ),
+          );
+        } else {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Container(
+                height: MediaQuery.of(context).size.height * 0.31,
+                child: Image.asset(
+                  'assets/images/splash.png',
+                  fit: BoxFit.fitHeight,
                 ),
-        ),
-      ),
+              ),
+            ),
+          );
+        }
+      },
     );
   }
 

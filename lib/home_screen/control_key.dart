@@ -108,7 +108,11 @@ class _ControlKeyState extends State<ControlKey> {
                 child: Container(
                   height: widget.constraints.maxHeight * 0.06,
                   decoration: BoxDecoration(
-                      color: (_duration > Duration.zero) ? AppTheme.mainColor : Color(0xFFBCBCBC),
+                      color: _duration.inSeconds == -1
+                          ? AppTheme.deactive
+                          : (_duration > Duration.zero)
+                              ? AppTheme.mainColor
+                              : Color(0xFFBCBCBC),
                       borderRadius: BorderRadius.all(Radius.circular(10.0))),
                 ),
               ),
@@ -124,7 +128,7 @@ class _ControlKeyState extends State<ControlKey> {
                     SvgPicture.asset(
                       widget.image,
                       height: widget.constraints.maxWidth * 0.35,
-                      // color: widget.isActive ? Colors.black : AppTheme.deactive,
+                      color: _duration.inSeconds == -1 ? AppTheme.deactive : Colors.black,
                     ),
                     Container(
                       height: widget.constraints.maxHeight * 0.07,
@@ -134,7 +138,7 @@ class _ControlKeyState extends State<ControlKey> {
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: widget.constraints.maxWidth * 0.15,
-                        // color: widget.isActive ? Colors.black : AppTheme.deactive,
+                        color: _duration.inSeconds == -1 ? AppTheme.deactive : Colors.black,
                       ),
                     ),
                   ],
@@ -154,9 +158,7 @@ class _ControlKeyState extends State<ControlKey> {
                   ),
                   if (_duration > Duration.zero)
                     Text(
-                      (_duration.inHours > 9)
-                          ? _duration.toString().substring(0, 5)
-                          : _duration.toString().substring(0, 4),
+                      (_duration.inHours > 9) ? _duration.toString().substring(0, 5) : _duration.toString().substring(0, 4),
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: widget.constraints.maxWidth * 0.13,
@@ -168,286 +170,284 @@ class _ControlKeyState extends State<ControlKey> {
           ),
         ),
       ),
-      onTap: () {
-        if (widget.isActive) {
-          setState(() {
-            if (_duration <= Duration.zero) {
-              _duration = widget.text == 'Sleep'
-                  ? Duration(hours: 8)
-                  : _duration = widget.text == 'Boost' ? Duration(hours: 1) : Duration(minutes: 30);
-              handleTimer(false);
-            } else {
-              if (_durationTimer != null) _durationTimer.cancel();
-              if (_calendarTimer != null) _calendarTimer.cancel();
-              _duration = Duration.zero;
-            }
-          });
-          widget.onTapCallback(_duration);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Container(
-              height: 18,
-              alignment: Alignment.center,
-              child: Text("Can't change system state"),
-            ),
-          ));
-        }
-      },
-      onLongPress: () {
-        if (widget.isActive) {
-          (widget.text == 'Sleep' || widget.text == 'UV')
-              ? showModalBottomSheet(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.0),
-                      topRight: Radius.circular(20.0),
-                    ),
+      onTap: _duration.inSeconds == -1
+          ? null
+          : () {
+              if (widget.isActive) {
+                setState(() {
+                  if (_duration <= Duration.zero) {
+                    _duration = widget.text == 'Sleep'
+                        ? Duration(hours: 8)
+                        : _duration = widget.text == 'Boost' ? Duration(hours: 1) : Duration(minutes: 30);
+                    handleTimer(false);
+                  } else {
+                    if (_durationTimer != null) _durationTimer.cancel();
+                    if (_calendarTimer != null) _calendarTimer.cancel();
+                    _duration = Duration.zero;
+                  }
+                });
+                widget.onTapCallback(_duration);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Container(
+                    height: 18,
+                    alignment: Alignment.center,
+                    child: Text("Can't change system state"),
                   ),
-                  context: context,
-                  builder: (BuildContext context) {
-                    _calendarStartSet = Duration.zero;
-                    _calendarStopSet = Duration.zero;
-                    return Container(
-                      height: (_calenderStart != Duration.zero || _calenderStop != Duration.zero) ? 320 : 270,
-                      width: double.infinity,
-                      child: Stack(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: Color(0xFFBCBCBC),
-                                    fontSize: widget.constraints.maxWidth * 0.18,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Schedule',
-                                style: TextStyle(
-                                    fontSize: widget.constraints.maxWidth * 0.23, fontWeight: FontWeight.w500),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  if (_calendarStartSet == Duration.zero) {
-                                    if (_calenderStart == Duration.zero)
-                                      _calenderStart = Duration(
-                                        hours: DateTime.now().hour,
-                                        minutes: DateTime.now().minute,
-                                      );
-                                  } else
-                                    _calenderStart = _calendarStartSet;
-                                  if (_calendarStopSet == Duration.zero) {
-                                    if (_calenderStop == Duration.zero) {
-                                      _calenderStop = Duration(
-                                        hours: DateTime.now().hour,
-                                        minutes: DateTime.now().minute,
-                                      );
-                                    }
-                                  } else
-                                    _calenderStop = _calendarStopSet;
-                                  widget.calenderSet(_calenderStart, _calenderStop);
-                                  handleTimer(false);
-                                  setState(() {});
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Confirm',
-                                  style:
-                                      TextStyle(color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.18),
-                                ),
-                              ),
-                            ],
+                ));
+              }
+            },
+      onLongPress: _duration.inSeconds == -1
+          ? null
+          : () {
+              if (widget.isActive) {
+                (widget.text == 'Sleep' || widget.text == 'UV')
+                    ? showModalBottomSheet(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(20.0),
+                            topRight: Radius.circular(20.0),
                           ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                        ),
+                        context: context,
+                        builder: (BuildContext context) {
+                          _calendarStartSet = Duration.zero;
+                          _calendarStopSet = Duration.zero;
+                          return Container(
+                            height: (_calenderStart != Duration.zero || _calenderStop != Duration.zero) ? 320 : 270,
+                            width: double.infinity,
+                            child: Stack(
                               children: [
-                                Divider(
-                                  color: Colors.grey,
-                                ),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      'Start Time',
-                                      style: TextStyle(
-                                        fontSize: widget.constraints.maxWidth * 0.18,
-                                        fontWeight: FontWeight.w500,
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(
+                                        'Cancel',
+                                        style: TextStyle(
+                                          color: Color(0xFFBCBCBC),
+                                          fontSize: widget.constraints.maxWidth * 0.18,
+                                        ),
                                       ),
                                     ),
-                                    VerticalDivider(color: Colors.white),
                                     Text(
-                                      'Stop Time',
-                                      style: TextStyle(
-                                        fontSize: widget.constraints.maxWidth * 0.18,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Container(
-                                      alignment: Alignment.topCenter,
-                                      width: _screenWidth * 0.49,
-                                      height: 200,
-                                      child: CupertinoDatePicker(
-                                        initialDateTime: (_calenderStart == Duration.zero &&
-                                                _calenderStop == Duration.zero)
-                                            ? DateTime.now()
-                                            : DateTime.parse(
-                                                "2012-02-27 ${_calenderStart.toString().split('.').first.padLeft(8, "0")}"),
-                                        use24hFormat: false,
-                                        mode: CupertinoDatePickerMode.time,
-                                        onDateTimeChanged: scheduleStartChange,
-                                      ),
+                                      'Schedule',
+                                      style: TextStyle(fontSize: widget.constraints.maxWidth * 0.23, fontWeight: FontWeight.w500),
                                     ),
-                                    Container(
-                                      alignment: Alignment.topCenter,
-                                      width: _screenWidth * 0.49,
-                                      height: 200,
-                                      child: CupertinoDatePicker(
-                                        initialDateTime: (_calenderStart == Duration.zero &&
-                                                _calenderStop == Duration.zero)
-                                            ? DateTime.now()
-                                            : DateTime.parse(
-                                                "2012-02-27 ${_calenderStop.toString().split('.').first.padLeft(8, "0")}"),
-                                        use24hFormat: false,
-                                        mode: CupertinoDatePickerMode.time,
-                                        onDateTimeChanged: scheduleStopChange,
+                                    TextButton(
+                                      onPressed: () {
+                                        if (_calendarStartSet == Duration.zero) {
+                                          if (_calenderStart == Duration.zero)
+                                            _calenderStart = Duration(
+                                              hours: DateTime.now().hour,
+                                              minutes: DateTime.now().minute,
+                                            );
+                                        } else
+                                          _calenderStart = _calendarStartSet;
+                                        if (_calendarStopSet == Duration.zero) {
+                                          if (_calenderStop == Duration.zero) {
+                                            _calenderStop = Duration(
+                                              hours: DateTime.now().hour,
+                                              minutes: DateTime.now().minute,
+                                            );
+                                          }
+                                        } else
+                                          _calenderStop = _calendarStopSet;
+                                        widget.calenderSet(_calenderStart, _calenderStop);
+                                        handleTimer(false);
+                                        setState(() {});
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(
+                                        'Confirm',
+                                        style: TextStyle(color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.18),
                                       ),
                                     ),
                                   ],
                                 ),
-                                if (_calenderStart != Duration.zero || _calenderStop != Duration.zero)
-                                  TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _duration = Duration.zero;
-                                        _calenderStart = Duration.zero;
-                                        _calenderStop = Duration.zero;
-                                      });
-                                      if (_durationTimer != null) _durationTimer.cancel();
-                                      if (_calendarTimer != null) _calendarTimer.cancel();
-                                      widget.calenderSet(_calenderStart, _calenderStop);
-                                      handleTimer(false);
-                                      Navigator.pop(context);
-                                    },
-                                    child: Text(
-                                      'Remove Calendar',
-                                      style: TextStyle(
-                                        color: Colors.red,
-                                        fontSize: widget.constraints.maxWidth * 0.18,
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Divider(
+                                        color: Colors.grey,
+                                      ),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Text(
+                                            'Start Time',
+                                            style: TextStyle(
+                                              fontSize: widget.constraints.maxWidth * 0.18,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          VerticalDivider(color: Colors.white),
+                                          Text(
+                                            'Stop Time',
+                                            style: TextStyle(
+                                              fontSize: widget.constraints.maxWidth * 0.18,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            alignment: Alignment.topCenter,
+                                            width: _screenWidth * 0.49,
+                                            height: 200,
+                                            child: CupertinoDatePicker(
+                                              initialDateTime: (_calenderStart == Duration.zero && _calenderStop == Duration.zero)
+                                                  ? DateTime.now()
+                                                  : DateTime.parse(
+                                                      "2012-02-27 ${_calenderStart.toString().split('.').first.padLeft(8, "0")}"),
+                                              use24hFormat: false,
+                                              mode: CupertinoDatePickerMode.time,
+                                              onDateTimeChanged: scheduleStartChange,
+                                            ),
+                                          ),
+                                          Container(
+                                            alignment: Alignment.topCenter,
+                                            width: _screenWidth * 0.49,
+                                            height: 200,
+                                            child: CupertinoDatePicker(
+                                              initialDateTime: (_calenderStart == Duration.zero && _calenderStop == Duration.zero)
+                                                  ? DateTime.now()
+                                                  : DateTime.parse(
+                                                      "2012-02-27 ${_calenderStop.toString().split('.').first.padLeft(8, "0")}"),
+                                              use24hFormat: false,
+                                              mode: CupertinoDatePickerMode.time,
+                                              onDateTimeChanged: scheduleStopChange,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (_calenderStart != Duration.zero || _calenderStop != Duration.zero)
+                                        TextButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              _duration = Duration.zero;
+                                              _calenderStart = Duration.zero;
+                                              _calenderStop = Duration.zero;
+                                            });
+                                            if (_durationTimer != null) _durationTimer.cancel();
+                                            if (_calendarTimer != null) _calendarTimer.cancel();
+                                            widget.calenderSet(_calenderStart, _calenderStop);
+                                            handleTimer(false);
+                                            Navigator.pop(context);
+                                          },
+                                          child: Text(
+                                            'Remove Calendar',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontSize: widget.constraints.maxWidth * 0.18,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : showModalBottomSheet(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(20.0),
+                            topRight: Radius.circular(20.0),
+                          ),
+                        ),
+                        context: context,
+                        builder: (BuildContext context) {
+                          return Container(
+                            height: 255,
+                            width: double.infinity,
+                            child: Stack(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(
+                                        'Cancel',
+                                        style: TextStyle(
+                                          color: Color(0xFFBCBCBC),
+                                          fontSize: widget.constraints.maxWidth * 0.18,
+                                        ),
                                       ),
                                     ),
+                                    Text(
+                                      'Pick Duration',
+                                      style: TextStyle(fontSize: widget.constraints.maxWidth * 0.23, fontWeight: FontWeight.w500),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          _duration = _durationSelector;
+                                        });
+                                        if (_durationSelector == Duration.zero) {
+                                          setState(() {
+                                            _duration = Duration(hours: 8);
+                                          });
+                                        }
+                                        widget.onTapCallback(_duration);
+                                        handleTimer(false);
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(
+                                        'Confirm',
+                                        style: TextStyle(color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.18),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Divider(
+                                        color: Colors.grey,
+                                      ),
+                                      Container(
+                                        alignment: Alignment.topCenter,
+                                        height: 200,
+                                        child: CupertinoTimerPicker(
+                                          onTimerDurationChanged: change,
+                                          mode: CupertinoTimerPickerMode.hm,
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                )
-              : showModalBottomSheet(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.0),
-                      topRight: Radius.circular(20.0),
-                    ),
+                          );
+                        },
+                      );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Container(
+                    height: 18,
+                    alignment: Alignment.center,
+                    child: Text("Can't change system state"),
                   ),
-                  context: context,
-                  builder: (BuildContext context) {
-                    return Container(
-                      height: 255,
-                      width: double.infinity,
-                      child: Stack(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: Color(0xFFBCBCBC),
-                                    fontSize: widget.constraints.maxWidth * 0.18,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Pick Duration',
-                                style: TextStyle(
-                                    fontSize: widget.constraints.maxWidth * 0.23, fontWeight: FontWeight.w500),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _duration = _durationSelector;
-                                  });
-                                  if (_durationSelector == Duration.zero) {
-                                    setState(() {
-                                      _duration = Duration(hours: 8);
-                                    });
-                                  }
-                                  widget.onTapCallback(_duration);
-                                  handleTimer(false);
-                                  Navigator.pop(context);
-                                },
-                                child: Text(
-                                  'Confirm',
-                                  style:
-                                      TextStyle(color: Color(0xFF54D2C3), fontSize: widget.constraints.maxWidth * 0.18),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Divider(
-                                  color: Colors.grey,
-                                ),
-                                Container(
-                                  alignment: Alignment.topCenter,
-                                  height: 200,
-                                  child: CupertinoTimerPicker(
-                                    onTimerDurationChanged: change,
-                                    mode: CupertinoTimerPickerMode.hm,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Container(
-              height: 18,
-              alignment: Alignment.center,
-              child: Text("Can't change system state"),
-            ),
-          ));
-        }
-      },
+                ));
+              }
+            },
     );
   }
 
@@ -511,8 +511,8 @@ class _ControlKeyState extends State<ControlKey> {
       }
       if (_duration == Duration.zero) {
         if (_calendarTimer != null) _calendarTimer.cancel();
-        _calendarTimer = Timer.periodic(
-            _calenderStart > now ? _calenderStart - now : _calenderStart - now + Duration(hours: 24), (timer) {
+        _calendarTimer =
+            Timer.periodic(_calenderStart > now ? _calenderStart - now : _calenderStart - now + Duration(hours: 24), (timer) {
           timer.cancel();
           if (mounted) {
             setState(() {
