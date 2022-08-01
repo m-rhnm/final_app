@@ -25,6 +25,7 @@ void main() async {
   LocalNotification.initialize();
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(notificationBgHandler);
+
   runApp(MyApp());
 }
 
@@ -39,7 +40,7 @@ class _MyAppState extends State<MyApp> {
   bool _isReady = false;
   @override
   void initState() {
-    Future.delayed(Duration(seconds: 2)).then((value) {
+    Future.delayed(Duration(seconds: 3)).then((value) {
       setState(() {
         _isReady = true;
       });

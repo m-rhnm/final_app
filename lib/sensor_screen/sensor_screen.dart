@@ -239,7 +239,6 @@ class _SensorScreenState extends State<SensorScreen> {
   }
 
   void sensorSelectorChanged(int idx) {
-    print(idx);
     selectedSensor = idx;
     updateChartData();
   }

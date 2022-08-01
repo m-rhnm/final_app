@@ -122,21 +122,20 @@ class _SensorSelectorState extends State<SensorSelector> {
                                   ),
                                   icon: null,
                                   onSelected: (value) {
-                                    if (widget.com.getConnectionType() == Connection.local) {
-                                      if (value == 'log') {
-                                        setState(() {
-                                          _download = true;
-                                        });
-                                        widget.com.downloadLog(widget.sensor[index]).then((value) {
-                                          if (mounted) {
-                                            setState(() {
-                                              _download = false;
-                                            });
-                                          }
-                                        });
-                                      } else
-                                        widget.com.resetSensorLife(widget.sensor[index], value);
-                                    } else
+                                    if (value == 'log') {
+                                      setState(() {
+                                        _download = true;
+                                      });
+                                      widget.com.downloadLog(widget.sensor[index]).then((value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            _download = false;
+                                          });
+                                        }
+                                      });
+                                    } else if (widget.com.getConnectionType() == Connection.local)
+                                      widget.com.resetSensorLife(widget.sensor[index], value);
+                                    else
                                       isNotLocalMassage();
                                   },
                                   itemBuilder: (BuildContext context) => [

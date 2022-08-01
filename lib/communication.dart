@@ -55,7 +55,7 @@ class Communication {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
             },
-          );
+          ).timeout(Duration(seconds: 5), onTimeout: () => http.Response('Failed', 404));
           if (response.statusCode == 200) {
             _ready = true;
             if (checkNUID) {
@@ -66,9 +66,13 @@ class Communication {
             } else {
               connection = Connection.local;
             }
+          } else {
+            _ready = true;
           }
+        } else {
+          _ready = true;
         }
-      } on Exception catch (e) {
+      } catch (e) {
         _ready = true;
         print(e);
       }
@@ -354,12 +358,14 @@ class Communication {
         'nuid': _nuid,
       };
       Map responseBody = await getDataFromServer('weather-data', requestBody);
+      Map city = {'aqi': 0};
       print(responseBody['data']['weather']);
+      city['aqi'] = responseBody['data']['weather']['aqi'];
       return (responseBody['data']['weather']);
     } catch (error) {
       print(error);
-      return null;
     }
+    return null;
   }
 
   Future<bool> registerSetSSID(String ssid, String pass, String nuid) async {
@@ -616,7 +622,6 @@ class Communication {
   Future<List<ChartData>> getChartData(Sensor sensor, ChartScale scale, String sensorName) async {
     try {
       List<ChartData> data = [];
-      connection = Connection.internet;
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
         'ts': now,
@@ -716,21 +721,15 @@ class Communication {
 
   Future<void> downloadLog(Sensor sensor) async {
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
-      Map requestBody = {
-        'ts': now,
-        'nuid': _nuid,
-        'UAdd': sensor.getSensorID(),
-        'Log': 1,
-      };
-      Map responseBody = await getData('sensor', requestBody);
-      var status = await Permission.storage.status;
-      if (!status.isGranted) {
-        await Permission.storage.request();
-      }
-      Directory tempDir = Directory('/storage/emulated/0/Download');
-      var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}';
-      await File(filePath).writeAsString(responseBody.toString());
+      // var status = await Permission.storage.status;
+      // if (!status.isGranted) {
+      //   await Permission.storage.request();
+      // }
+      // Directory tempDir = Directory('/storage/emulated/0/Download');
+      // var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.zip';
+
+      // await File(filePath).writeAsBytes(response.data);
+      // print(response.data);
       return;
     } catch (e) {
       print(e);
@@ -746,7 +745,7 @@ class Communication {
         data = responseBody['data']['notifications'];
       else
         data = [];
-      // print(data);
+      print(data);
       return data;
     } catch (e) {
       print(e);
@@ -754,26 +753,25 @@ class Communication {
     return [];
   }
 
-  Future<void> readNotification(String id) async {
+  Future<bool> readNotification(String id) async {
     try {
-      await getDataFromServer('notification/read/$id', {});
-
-      // print(responseBody);
+      Map responseBody = await getDataFromServer('notification/read/$id', {});
+      if (responseBody['status'] == 200) return true;
     } catch (e) {
       print(e);
     }
-    return;
+    return false;
   }
 
-  Future<void> readAllNotifications() async {
+  Future<bool> readAllNotifications() async {
     try {
-      await getData('notification/read-all', {});
+      Map responseBody = await getData('notification/read-all', {});
 
-      // print(responseBody);
+      if (responseBody['status'] == 200) return true;
     } catch (e) {
       print(e);
     }
-    return;
+    return false;
   }
 
   Future<void> setSystemParameters(Map params, int uadd, String uri) async {

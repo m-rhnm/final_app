@@ -160,7 +160,7 @@ class Chart extends StatelessWidget {
                   dateTimeString = '${j.year}/${j.month}/${j.day}';
                 } else if (_chartScale == ChartScale.hourly) {
                   dateTimeString =
-                      '${j.year}/${j.month}/${j.day} ${args.chartPointInfo.chartDataPoint.x.hour}\u205A${args.chartPointInfo.chartDataPoint.x.minute}';
+                      '${j.year}/${j.month}/${j.day} ${args.chartPointInfo.chartDataPoint.x.hour.toString().padLeft(2, '0')}\u205A${args.chartPointInfo.chartDataPoint.x.minute.toString().padLeft(2, '0')}';
                 } else if (_chartScale == ChartScale.weekly) {
                   dateTimeString = '${j.year}/${j.month}/${j.day}';
                 }

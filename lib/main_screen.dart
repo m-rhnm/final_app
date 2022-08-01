@@ -22,7 +22,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  Communication communication = Communication();
+  Communication communication;
   int _currentIndex;
   bool _isTablet = false;
   double _screenWidth, _screenHeight;
@@ -48,11 +48,17 @@ class _MainScreenState extends State<MainScreen> {
         }),
       );
     });
-    communication.dispose();
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
     communication.checkLocalConnection(true).then((value) => setState(() {}));
     _currentIndex = 0;
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    communication.dispose();
+    communication = null;
+    super.dispose();
   }
 
   @override

@@ -137,8 +137,7 @@ class _SignUpState extends State<SignUp> {
                       ),
                       if (!widget._isNew)
                         TextFormField(
-                          validator: (value) =>
-                              (value.length < 6) ? 'Password should contain more than 6 characters' : null,
+                          validator: (value) => (value.length < 6) ? 'Password should contain more than 6 characters' : null,
                           controller: _curPasswordController,
                           obscureText: !_showPassword,
                           cursorColor: Colors.grey,
@@ -165,8 +164,7 @@ class _SignUpState extends State<SignUp> {
                         ),
 
                       TextFormField(
-                        validator: (value) =>
-                            (value.length < 6) ? 'Password should contain more than 6 characters' : null,
+                        validator: (value) => (value.length < 6) ? 'Password should contain more than 6 characters' : null,
                         controller: _passwordController,
                         obscureText: !_showPassword,
                         cursorColor: Colors.grey,
@@ -313,8 +311,8 @@ class _SignUpState extends State<SignUp> {
                                       setState(() {
                                         _isLoading = true;
                                       });
-                                      Map response = await Communication().sendSignUp(_usernameController.text,
-                                          _passwordController.text, _phoneNumberController.text);
+                                      Map response = await Communication().sendSignUp(
+                                          _usernameController.text, _passwordController.text, _phoneNumberController.text);
                                       if (response != null && response['status'] == 200) {
                                         Navigator.pushReplacement(
                                           context,
@@ -328,7 +326,7 @@ class _SignUpState extends State<SignUp> {
                                           SnackBar(
                                             backgroundColor: Colors.red[700],
                                             content: Text(
-                                              response['data']['error'],
+                                              response == null ? 'Connection Error!' : response['data']['error'],
                                               style: TextStyle(fontSize: _screenHeight * 0.02),
                                               textAlign: TextAlign.center,
                                             ),
