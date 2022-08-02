@@ -19,7 +19,7 @@ class Communication {
   int _cnt;
   Timer localCheckTimer;
 
-  static const server_url = 'icare.raiwan.ir';
+  static const server_url = 'app.icare-iaq.com'; //'icare.raiwan.ir';
   static const server_uri = '/api/v1';
 
   Communication({String nuid, String url, Map user}) {
@@ -217,7 +217,7 @@ class Communication {
     try {
       Map responseBody = await getData('set-unit-data', _requestBody);
       if (responseBody != null) {
-        print(responseBody);
+        // print(responseBody);
         return int.parse(responseBody['FS']);
       }
     } catch (e) {
@@ -238,7 +238,7 @@ class Communication {
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['sensors'];
       else if (connection == Connection.internet) responseBody = null;
-      print(responseBody);
+      // print(responseBody);
       for (int i = 0; i < responseBody.length; i++) {
         String key = responseBody.keys.elementAt(i);
         if (key != 'nuid' && key != 'network') {
@@ -281,7 +281,7 @@ class Communication {
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['home'];
       else if (connection == Connection.internet) responseBody = null;
-      print(responseBody);
+      // print(responseBody);
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
@@ -342,8 +342,9 @@ class Communication {
       if (type == 'UVC') 'UStop': stop.inSeconds,
     };
     try {
-      Map responseBody = await getData('set-calendar', requestBody);
-      print(responseBody);
+      await getData('set-calendar', requestBody);
+      // Map responseBody = await getData('set-calendar', requestBody);
+      // print(responseBody);
       return;
     } catch (e) {
       print(e);
@@ -359,7 +360,7 @@ class Communication {
       };
       Map responseBody = await getDataFromServer('weather-data', requestBody);
       Map city = {'aqi': 0};
-      print(responseBody['data']['weather']);
+      // print(responseBody['data']['weather']);
       city['aqi'] = responseBody['data']['weather']['aqi'];
       return (responseBody['data']['weather']);
     } catch (error) {
@@ -392,7 +393,7 @@ class Communication {
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
 
-        print(res);
+        // print(res);
         return res;
       }
     } catch (error) {
@@ -409,7 +410,7 @@ class Communication {
           headers: {'Accept': 'application/json'}, body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
-        print(res);
+        // print(res);
         return res;
       }
     } catch (error) {
@@ -428,7 +429,7 @@ class Communication {
       });
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
-        print(res);
+        // print(res);
         return res;
       }
     } catch (error) {
@@ -452,7 +453,7 @@ class Communication {
       );
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
-        print(res);
+        // print(res);
         if (res['status'] == 200)
           return true;
         else
@@ -484,7 +485,7 @@ class Communication {
     Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
     try {
       Map responseBody = await getData('reset-factory', requestBody);
-      print(responseBody);
+      // print(responseBody);
       return responseBody;
     } catch (e) {
       throw (e);
@@ -501,8 +502,9 @@ class Communication {
       requestBody['UAdd${devices[i].uadd}'] = devices[i].name;
     }
     try {
-      Map responseBody = await getData('set-device-name', requestBody);
-      print(responseBody);
+      await getData('set-device-name', requestBody);
+      // Map responseBody = await getData('set-device-name', requestBody);
+      // print(responseBody);
       return;
     } catch (e) {
       throw (e);
@@ -520,8 +522,9 @@ class Communication {
       requestBody['Unit$key'] = 'Sensor${mapping[key]}';
     }
     try {
-      Map responseBody = await getData('sensor-mapping', requestBody);
-      print(responseBody);
+      await getData('sensor-mapping', requestBody);
+      // Map responseBody = await getData('sensor-mapping', requestBody);
+      // print(responseBody);
       return;
     } catch (e) {
       throw (e);
@@ -541,7 +544,7 @@ class Communication {
       );
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
-        print(res);
+        // print(res);
         return res;
       }
     } catch (e) {
@@ -567,8 +570,9 @@ class Communication {
         },
       );
       if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-        print(res);
+        jsonDecode(response.body);
+        // Map res = jsonDecode(response.body);
+        // print(res);
         return true;
       }
     } catch (e) {
@@ -590,8 +594,9 @@ class Communication {
         if (tag == 'Filter3') 'fil3LSR': 100,
         if (tag == 'UV') 'uvLSR': 100,
       };
-      Map responseBody = await getData('set-life-span', requestBody);
-      print(responseBody);
+      await getData('set-life-span', requestBody);
+      // Map responseBody = await getData('set-life-span', requestBody);
+      // print(responseBody);
       return;
     } catch (e) {
       print(e);
@@ -610,8 +615,9 @@ class Communication {
         if (tag == 'VOC') 'vocLSR': 100,
         if (tag == 'CO2') 'Co2LSR': 100,
       };
-      Map responseBody = await getData('set-life-span', requestBody);
-      print(responseBody);
+      await getData('set-life-span', requestBody);
+      // Map responseBody = await getData('set-life-span', requestBody);
+      // print(responseBody);
       return;
     } catch (e) {
       print(e);
@@ -627,7 +633,6 @@ class Communication {
         'ts': now,
         'nuid': _nuid,
         'name': sensor.getSensorTitle(),
-        'Log': 0,
         'type': sensorName,
         'scale': scale == ChartScale.daily
             ? 'daily'
@@ -721,15 +726,25 @@ class Communication {
 
   Future<void> downloadLog(Sensor sensor) async {
     try {
-      // var status = await Permission.storage.status;
-      // if (!status.isGranted) {
-      //   await Permission.storage.request();
-      // }
-      // Directory tempDir = Directory('/storage/emulated/0/Download');
-      // var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.zip';
+      var status = await Permission.storage.status;
+      if (!status.isGranted) {
+        await Permission.storage.request();
+      }
+      Directory tempDir = Directory('/storage/emulated/0/Download');
+      var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.xlsx';
 
-      // await File(filePath).writeAsBytes(response.data);
-      // print(response.data);
+      Uri url = Uri.http(server_url, server_uri + '/sensors-excel', {
+        'uadd': sensor.getSensorID().toString(),
+      });
+      print(url);
+      var response = await http.get(url, headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + _user['token'],
+      });
+      // print(sensor.getSensorID().toString());
+      await File(filePath).writeAsBytes(response.bodyBytes);
+      // print(_user['token']);
       return;
     } catch (e) {
       print(e);
@@ -745,7 +760,7 @@ class Communication {
         data = responseBody['data']['notifications'];
       else
         data = [];
-      print(data);
+      // print(data);
       return data;
     } catch (e) {
       print(e);
@@ -843,7 +858,7 @@ class Communication {
           );
         });
       }
-      print(stateCity);
+      // print(stateCity);
       return stateCity;
     } catch (e) {
       print(e);
