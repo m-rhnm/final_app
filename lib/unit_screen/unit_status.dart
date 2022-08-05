@@ -20,14 +20,22 @@ class UnitStatus extends StatefulWidget {
   final List<ChartData> _chartData;
   final bool _loading;
   final bool _loadingFailed;
+  final bool _loadingChart;
   UnitStatus(
-      {Unit unit, Communication communication, Function update, List<ChartData> chartData, bool loading, bool loadingFailed})
+      {Unit unit,
+      Communication communication,
+      Function update,
+      List<ChartData> chartData,
+      bool loading,
+      bool loadingFailed,
+      bool loadingChart})
       : _unit = unit,
         _com = communication,
         _update = update,
         _chartData = chartData,
         _loading = loading,
-        _loadingFailed = loadingFailed;
+        _loadingFailed = loadingFailed,
+        _loadingChart = loadingChart;
   @override
   _UnitStatusState createState() => _UnitStatusState();
 }
@@ -152,7 +160,7 @@ class _UnitStatusState extends State<UnitStatus> {
                         Container(
                           width: _screenWidth * 0.5,
                           // color: Colors.red,
-                          child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
+                          child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : [], widget._loadingChart),
                         ),
                     ],
                   ),
@@ -333,7 +341,7 @@ class _UnitStatusState extends State<UnitStatus> {
                       Container(
                         width: _screenWidth * 0.5,
                         // color: Colors.red,
-                        child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : []),
+                        child: UnitChart(widget._chartData.isNotEmpty ? widget._chartData : [], widget._loadingChart),
                       ),
                   ],
                 ),

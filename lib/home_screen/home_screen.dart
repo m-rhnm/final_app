@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer _updateInterval;
   String tags = '';
   Map city;
-  bool _isOnOff, _isTablet = false, _loading = true, _loadingFailed = false;
+  bool _isOnOff, _isTablet = false, _loading = true, _loadingFailed = false, _loadingChart = false;
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
@@ -131,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 width: _screenWidth * 0.35,
                                 height: _screenHeight * 0.16,
                                 child: HealthRecommendation(
-                                  aqi: (city == null) ? 85 : city['data']['current']['pollution']['aqius'],
+                                  aqi: (city == null) ? 85 : city['aqi'],
                                 ),
                               ),
                             ],
@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   width: double.infinity,
                                   height: _screenHeight * 0.39,
-                                  padding: EdgeInsets.only(right: 10),
+                                  padding: _loadingChart ? EdgeInsets.all(0.0) : EdgeInsets.only(right: 10),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(_screenHeight * 0.03),
@@ -198,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ],
                                   ),
-                                  child: HomeChart(chartData),
+                                  child: HomeChart(chartData, _loadingChart),
                                 ),
                               ],
                             ),
@@ -241,10 +241,12 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _loading = true;
         _loadingFailed = false;
+        _loadingChart = true;
       });
     }
 
     bool _failed = true;
+    chartData = [];
     if (widget._com.isReady()) {
       HomeScreenData res = await widget._com.getHomePageState();
       if (res != null) {
@@ -253,14 +255,19 @@ class _HomeScreenState extends State<HomeScreen> {
         if (cityRes != null) {
           city = cityRes;
           _failed = false;
-        }
-        if (widget.isTablet) {
-          List<ChartData> chartDate = await widget._com.getHomeChart();
-          if (chartDate != null) chartData = chartDate;
+          _loading = false;
+          _loadingFailed = _failed;
+          if (mounted) setState(() {});
+
+          if (widget.isTablet) {
+            List<ChartData> chart = await widget._com.getHomeChart();
+            chartData = chart;
+          }
         }
       }
     }
     _loading = false;
+    _loadingChart = false;
     _loadingFailed = _failed;
     if (mounted) setState(() {});
   }

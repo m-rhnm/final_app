@@ -431,7 +431,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                   size: constraints.maxHeight * 0.69 * 0.07,
                 ),
                 Text(
-                  (widget.city == null) ? '' : '${widget.city['wind_speed']}',
+                  (widget.city == null) ? '' : widget.city['wind_speed'].toStringAsFixed(2),
                   style: TextStyle(
                     fontFamily: 'WorkSans',
                     fontSize: constraints.maxHeight / 25,
@@ -745,14 +745,12 @@ class _AqiComparisonState extends State<AqiComparison> {
                       Text(
                         (widget.city == null) ? '' : '${widget.city['city']}',
                         style: TextStyle(
-                          fontFamily: 'WorkSans',
                           fontSize: height / 8,
                         ),
                       ),
                       Text(
                         'Iran',
                         style: TextStyle(
-                          fontFamily: 'WorkSans',
                           fontSize: height / 15,
                         ),
                       ),
@@ -775,67 +773,47 @@ class _AqiComparisonState extends State<AqiComparison> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      (true) //widget.city == null
+                Icon(
+                  (widget.city == null)
+                      ? WeatherIcons.day_sunny
+                      : (widget.city['weather'] == '01d')
                           ? WeatherIcons.day_sunny
-                          : (widget.city['weather'] == '01d')
-                              ? WeatherIcons.day_sunny
-                              : (widget.city['weather'] == '01n')
-                                  ? WeatherIcons.night_clear
-                                  : (widget.city['weather'] == '02d')
-                                      ? WeatherIcons.day_cloudy
-                                      : (widget.city['weather'] == '02n')
-                                          ? WeatherIcons.night_cloudy
-                                          : (widget.city['weather'] == '03d')
+                          : (widget.city['weather'] == '01n')
+                              ? WeatherIcons.night_clear
+                              : (widget.city['weather'] == '02d')
+                                  ? WeatherIcons.day_cloudy
+                                  : (widget.city['weather'] == '02n')
+                                      ? WeatherIcons.night_cloudy
+                                      : (widget.city['weather'] == '03d')
+                                          ? WeatherIcons.cloud
+                                          : (widget.city['weather'] == '03n')
                                               ? WeatherIcons.cloud
-                                              : (widget.city['weather'] == '03n')
-                                                  ? WeatherIcons.cloud
-                                                  : (widget.city['weather'] == '04d')
+                                              : (widget.city['weather'] == '04d')
+                                                  ? WeatherIcons.cloudy
+                                                  : (widget.city['weather'] == '04n')
                                                       ? WeatherIcons.cloudy
-                                                      : (widget.city['weather'] == '04n')
-                                                          ? WeatherIcons.cloudy
-                                                          : (widget.city['weather'] == '09d')
+                                                      : (widget.city['weather'] == '09d')
+                                                          ? WeatherIcons.showers
+                                                          : (widget.city['weather'] == '09n')
                                                               ? WeatherIcons.showers
-                                                              : (widget.city['weather'] == '09n')
-                                                                  ? WeatherIcons.showers
-                                                                  : (widget.city['weather'] == '10d')
-                                                                      ? WeatherIcons.day_showers
-                                                                      : (widget.city['weather'] == '10n')
-                                                                          ? WeatherIcons.night_showers
-                                                                          : (widget.city['weather'] == '11d')
+                                                              : (widget.city['weather'] == '10d')
+                                                                  ? WeatherIcons.day_showers
+                                                                  : (widget.city['weather'] == '10n')
+                                                                      ? WeatherIcons.night_showers
+                                                                      : (widget.city['weather'] == '11d')
+                                                                          ? WeatherIcons.thunderstorm
+                                                                          : (widget.city['weather'] == '11n')
                                                                               ? WeatherIcons.thunderstorm
-                                                                              : (widget.city['weather'] == '11n')
-                                                                                  ? WeatherIcons.thunderstorm
-                                                                                  : (widget.city['weather'] == '13d')
+                                                                              : (widget.city['weather'] == '13d')
+                                                                                  ? WeatherIcons.snow
+                                                                                  : (widget.city['weather'] == '13n')
                                                                                       ? WeatherIcons.snow
-                                                                                      : (widget.city['weather'] == '13n')
-                                                                                          ? WeatherIcons.snow
-                                                                                          : (widget.city['weather'] == '50d')
+                                                                                      : (widget.city['weather'] == '50d')
+                                                                                          ? WeatherIcons.dust
+                                                                                          : (widget.city['weather'] == '50n')
                                                                                               ? WeatherIcons.dust
-                                                                                              : (widget.city['weather'] == '50n')
-                                                                                                  ? WeatherIcons.dust
-                                                                                                  : WeatherIcons.alien,
-                      size: height / 3.5,
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(left: width * 0.06),
-                      child: Column(
-                        children: [
-                          Text(
-                            (widget.city == null) ? '' : '${widget.city['tmp_max'].round()}°C',
-                            style: TextStyle(
-                              fontFamily: 'WorkSans',
-                              fontSize: height / 7,
-                              fontWeight: FontWeight.normal,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  ],
+                                                                                              : WeatherIcons.alien,
+                  size: height / 2.5,
                 ),
                 Divider(
                   color: Colors.transparent,
@@ -844,39 +822,49 @@ class _AqiComparisonState extends State<AqiComparison> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          WeatherIcons.strong_wind,
-                          size: height / 12,
-                        ),
-                        VerticalDivider(color: Colors.transparent, width: 10),
-                        Text(
-                          (widget.city == null) ? '' : '${widget.city['wind_speed']}',
-                          style: TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: height / 12,
-                            fontWeight: FontWeight.normal,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      (widget.city == null) ? '' : '${widget.city['tmp_max'].round()}°C',
+                      style: TextStyle(
+                        fontSize: height / 6,
+                        fontWeight: FontWeight.w300,
+                      ),
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Column(
                       children: [
-                        Icon(
-                          WeatherIcons.humidity,
-                          size: height / 12,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              WeatherIcons.strong_wind,
+                              size: height / 12,
+                            ),
+                            VerticalDivider(color: Colors.transparent, width: 10),
+                            Text(
+                              (widget.city == null) ? '' : '${widget.city['wind_speed']}',
+                              style: TextStyle(
+                                fontSize: height / 12,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ],
                         ),
-                        VerticalDivider(color: Colors.transparent, width: 5),
-                        Text(
-                          (widget.city == null) ? '' : '${widget.city['humidity']}%',
-                          style: TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: height / 12,
-                            fontWeight: FontWeight.normal,
-                          ),
+                        Divider(height: _screenHeight * 0.01),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              WeatherIcons.humidity,
+                              size: height / 12,
+                            ),
+                            VerticalDivider(color: Colors.transparent, width: 5),
+                            Text(
+                              (widget.city == null) ? '' : '${widget.city['humidity']}%',
+                              style: TextStyle(
+                                fontSize: height / 12,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -20,7 +20,7 @@ class UnitScreen extends StatefulWidget {
 class _UnitScreenState extends State<UnitScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Unit> units = [];
-  bool _isTablet = false, _loading = true, _loadingFailed = false;
+  bool _isTablet = false, _loading = true, _loadingFailed = false, _loadingChart = false;
 
   List<List<ChartData>> unitsChart = [];
 
@@ -74,9 +74,10 @@ class _UnitScreenState extends State<UnitScreen> {
               unit: _loading ? Unit() : units[index],
               communication: widget._com,
               update: shouldUpdate,
-              chartData: unitsChart.isEmpty ? [] : unitsChart[index],
+              chartData: unitsChart.isEmpty | _loadingChart ? [] : unitsChart[index],
               loading: _loading,
               loadingFailed: _loadingFailed,
+              loadingChart: _loadingChart,
             );
           },
           itemCount: _loading ? 5 : units.length,
@@ -98,25 +99,26 @@ class _UnitScreenState extends State<UnitScreen> {
       setState(() {
         _loading = true;
         _loadingFailed = false;
+        _loadingChart = true;
       });
     }
     bool _failed = true;
+    unitsChart = [];
     List<Unit> uintData = await widget._com.getUnitsState();
     if (uintData.length > 0) {
       units = uintData;
       _failed = false;
+      _loading = false;
+      _loadingFailed = _failed;
+      if (mounted) setState(() {});
       if (widget.isTablet) {
-        widget._com.getUnitsChart().then((value) {
-          if (value.length > 0 && mounted) {
-            setState(() {
-              unitsChart = value;
-            });
-          }
-        });
+        List<List<ChartData>> chart = await widget._com.getUnitsChart();
+        unitsChart = chart;
       }
     }
     _loading = false;
     _loadingFailed = _failed;
+    _loadingChart = false;
     if (mounted) setState(() {});
   }
 

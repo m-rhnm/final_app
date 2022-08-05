@@ -63,11 +63,20 @@ class _ControlKeysState extends State<ControlKeys> {
       child: Stack(
         children: [
           if (widget.loading | widget.loadingFailed)
-            LinearProgressIndicator(
-              color: widget.loadingFailed ? Color(0xFFF73A61) : AppTheme.mainColor,
-              backgroundColor: AppTheme.mainBackgroud,
-              value: widget.loadingFailed ? 100 : null,
-            ),
+            _isTablet
+                ? Padding(
+                    padding: EdgeInsets.symmetric(horizontal: _screenHeight * 0.03),
+                    child: LinearProgressIndicator(
+                      color: widget.loadingFailed ? Color(0xFFF73A61) : AppTheme.mainColor,
+                      backgroundColor: Colors.white,
+                      value: widget.loadingFailed ? 100 : null,
+                    ),
+                  )
+                : LinearProgressIndicator(
+                    color: widget.loadingFailed ? Color(0xFFF73A61) : AppTheme.mainColor,
+                    backgroundColor: AppTheme.mainBackgroud,
+                    value: widget.loadingFailed ? 100 : null,
+                  ),
           Padding(
             padding: EdgeInsets.only(
               top: _screenHeight * 0.018,

@@ -131,6 +131,7 @@ class _SensorScreenState extends State<SensorScreen> {
                               indexChanged: sensorSelectorChanged,
                               sensor: sensors,
                               communication: widget._com,
+                              loadingFailed: _loadingFailed,
                             ),
                           ),
                           Container(
@@ -156,6 +157,7 @@ class _SensorScreenState extends State<SensorScreen> {
                                   child: SensorsData(
                                     sensor: sensors[selectedSensor],
                                     selectionCallback: sensorSelectionCallback,
+                                    isLoading: _loading,
                                   ),
                                 ),
                                 Column(

@@ -641,7 +641,7 @@ class Communication {
                 : 'weekly',
       };
       Map responseBody = await getDataFromServer('chart', requestBody);
-      // print(responseBody);
+      print(responseBody);
       if (responseBody['status'] == 200)
         responseBody = responseBody['data'];
       else
@@ -724,12 +724,11 @@ class Communication {
     return homeChartData;
   }
 
-  Future<void> downloadLog(Sensor sensor) async {
+  Future<String> downloadLog(Sensor sensor) async {
     try {
-      var status = await Permission.storage.status;
-      if (!status.isGranted) {
-        await Permission.storage.request();
-      }
+      if (!await Permission.storage.status.isGranted) await Permission.storage.request();
+      if (!await Permission.manageExternalStorage.status.isGranted) await Permission.manageExternalStorage.request();
+
       Directory tempDir = Directory('/storage/emulated/0/Download');
       var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.xlsx';
 
@@ -744,8 +743,10 @@ class Communication {
       });
       // print(sensor.getSensorID().toString());
       await File(filePath).writeAsBytes(response.bodyBytes);
+
+      // OpenFile.open(filePath);
       // print(_user['token']);
-      return;
+      return filePath;
     } catch (e) {
       print(e);
     }
@@ -756,11 +757,10 @@ class Communication {
     try {
       Map responseBody = await getDataFromServer('notification/list', {});
       List<dynamic> data;
-      if (responseBody['status'] == 200)
+      if (responseBody['status'] == 200 && responseBody['data']['notifications'] != null)
         data = responseBody['data']['notifications'];
       else
         data = [];
-      // print(data);
       return data;
     } catch (e) {
       print(e);
@@ -780,7 +780,7 @@ class Communication {
 
   Future<bool> readAllNotifications() async {
     try {
-      Map responseBody = await getData('notification/read-all', {});
+      Map responseBody = await getDataFromServer('notification/read-all', {});
 
       if (responseBody['status'] == 200) return true;
     } catch (e) {

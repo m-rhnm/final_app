@@ -137,59 +137,87 @@ class _SensorsDataState extends State<SensorsData> {
                     ),
             ),
           )
-        : ListView(
-            padding: EdgeInsets.all(_screenHeight * 0.01),
-            children: List.generate(
-              8,
-              (index) => Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: _screenWidth * 0.005,
-                  vertical: _screenHeight * 0.013,
-                ),
-                child: InkWell(
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(15.0),
-                      border: Border.all(
-                        color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.white,
-                        width: 1,
+        : widget.isLoading
+            ? Shimmer.fromColors(
+                baseColor: Colors.grey[200],
+                highlightColor: Colors.white,
+                child: ListView(
+                  padding: EdgeInsets.all(_screenHeight * 0.01),
+                  children: List.generate(
+                    8,
+                    (index) => Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: _screenWidth * 0.005,
+                        vertical: _screenHeight * 0.013,
                       ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.black.withOpacity(0.1),
-                          blurRadius: 5,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15.0),
                         ),
-                      ],
+                        child: AspectRatio(
+                          aspectRatio: 2.4,
+                        ),
+                      ),
                     ),
-                    child: AspectRatio(aspectRatio: 2.4, child: sensorNameValue(index, _screenHeight)),
                   ),
-                  onTap: () {
-                    setState(() {
-                      _selectedSensor = index;
-                      widget.selectionCallback((_selectedSensor == 0)
-                          ? 'AQI'
-                          : (_selectedSensor == 1)
-                              ? 'Pm2.5'
-                              : (_selectedSensor == 2)
-                                  ? 'Pm10'
-                                  : (_selectedSensor == 3)
-                                      ? 'Pm1'
-                                      : (_selectedSensor == 4)
-                                          ? 'Temp'
-                                          : (_selectedSensor == 5)
-                                              ? 'Hum'
-                                              : (_selectedSensor == 6)
-                                                  ? 'Co2'
-                                                  : 'VOC');
-                    });
-                  },
                 ),
-              ),
-            ),
-          );
+              )
+            : ListView(
+                padding: EdgeInsets.all(_screenHeight * 0.01),
+                children: List.generate(
+                  8,
+                  (index) => Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _screenWidth * 0.005,
+                      vertical: _screenHeight * 0.013,
+                    ),
+                    child: InkWell(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: _screenWidth * 0.02),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15.0),
+                          border: Border.all(
+                            color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.white,
+                            width: 1,
+                          ),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: (_selectedSensor == index) ? AppTheme.mainColor : Colors.black.withOpacity(0.1),
+                              blurRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: AspectRatio(aspectRatio: 2.4, child: sensorNameValue(index, _screenHeight)),
+                      ),
+                      onTap: () {
+                        setState(() {
+                          _selectedSensor = index;
+                          widget.selectionCallback((_selectedSensor == 0)
+                              ? 'AQI'
+                              : (_selectedSensor == 1)
+                                  ? 'Pm2.5'
+                                  : (_selectedSensor == 2)
+                                      ? 'Pm10'
+                                      : (_selectedSensor == 3)
+                                          ? 'Pm1'
+                                          : (_selectedSensor == 4)
+                                              ? 'Temp'
+                                              : (_selectedSensor == 5)
+                                                  ? 'Hum'
+                                                  : (_selectedSensor == 6)
+                                                      ? 'Co2'
+                                                      : 'VOC');
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              );
   }
 
   Widget sensorNameValue(int idx, double height) {

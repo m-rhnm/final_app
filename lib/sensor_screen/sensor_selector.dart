@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_swiper/flutter_swiper.dart';
 import 'package:marquee_widget/marquee_widget.dart';
+import 'package:open_file/open_file.dart';
 
 import '../theme.dart';
 import '../device_info.dart';
@@ -127,16 +128,21 @@ class _SensorSelectorState extends State<SensorSelector> {
                                         _download = true;
                                       });
                                       widget.com.downloadLog(widget.sensor[index]).then((value) {
-                                        if (mounted) {
-                                          setState(() {
-                                            _download = false;
-                                          });
+                                        if (value != null) {
+                                          if (mounted) {
+                                            setState(() {
+                                              _download = false;
+                                            });
+                                            fileDownloaded(value);
+                                          }
+                                        } else {
+                                          showError('Failed to download log!');
                                         }
                                       });
                                     } else if (widget.com.getConnectionType() == Connection.local)
                                       widget.com.resetSensorLife(widget.sensor[index], value);
                                     else
-                                      isNotLocalMassage();
+                                      showError("Can't change system state!");
                                   },
                                   itemBuilder: (BuildContext context) => [
                                     PopupMenuItem(
@@ -248,15 +254,125 @@ class _SensorSelectorState extends State<SensorSelector> {
     );
   }
 
-  void isNotLocalMassage() {
+  void showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        backgroundColor: Colors.red[700],
         content: Container(
           height: 18,
           alignment: Alignment.center,
-          child: Text("Can't change system state"),
+          child: Text(msg),
         ),
       ),
+    );
+  }
+
+  void fileDownloaded(String path) {
+    showModalBottomSheet(
+      backgroundColor: AppTheme.mainBackgroud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
+      context: context,
+      builder: (BuildContext context) {
+        double _modalHeight = MediaQuery.of(context).size.height;
+        double _modalWidth = MediaQuery.of(context).size.width;
+        return Container(
+          padding: EdgeInsets.only(
+            top: _modalHeight * 0.03,
+            left: _isTablet ? _modalWidth * 0.3 : 0,
+            right: _isTablet ? _modalWidth * 0.3 : 0,
+          ),
+          alignment: Alignment.center,
+          height: _modalHeight * 0.25,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: _modalHeight * 0.022,
+                    color: Colors.black,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(text: 'Sensor log data downloaded on\n'),
+                    TextSpan(
+                      text: '/Download/${path.split('/').last}',
+                      style: TextStyle(color: AppTheme.mainColor),
+                    ),
+                    TextSpan(text: '.\nDo you want to open the file?'),
+                  ],
+                ),
+              ),
+              Divider(
+                color: AppTheme.mainBackgroud,
+                height: _modalHeight * 0.05,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _isTablet ? _modalWidth * 0.18 : _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'No',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: AppTheme.mainColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _isTablet ? _modalWidth * 0.18 : _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Yes',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () async {
+                      try {
+                        Navigator.pop(context);
+                        OpenResult res = await OpenFile.open(path);
+                        if (res.type != ResultType.done) showError(res.message);
+                      } catch (e) {
+                        showError('Failed to open file!');
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
