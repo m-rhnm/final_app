@@ -42,7 +42,7 @@ class Communication {
     if (connection != Connection.local) {
       String ip = await WiFiForIoTPlugin.getIP();
       final splitIp = ip.split('.');
-      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
+      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '171';
 
       try {
         if (splitIp[0] != '0') {
@@ -408,9 +408,9 @@ class Communication {
       print(url);
       var response = await http.post(url,
           headers: {'Accept': 'application/json'}, body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
+      print(response.statusCode);
       if (response.statusCode == 200) {
         Map res = jsonDecode(response.body);
-        // print(res);
         return res;
       }
     } catch (error) {
@@ -641,7 +641,7 @@ class Communication {
                 : 'weekly',
       };
       Map responseBody = await getDataFromServer('chart', requestBody);
-      print(responseBody);
+      // print(responseBody);
       if (responseBody['status'] == 200)
         responseBody = responseBody['data'];
       else

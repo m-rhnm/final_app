@@ -260,7 +260,7 @@ class _NotificationPopupCardState extends State<NotificationPopupCard> {
                                     if (widget.notifList[index]['is_important'] == 'Permanent')
                                       Icon(
                                         Icons.warning_rounded,
-                                        size: _screenHeight * 0.025,
+                                        size: _screenHeight * 0.02,
                                         color: AppTheme.mainColor,
                                       )
                                   ],
@@ -332,7 +332,7 @@ class _NotificationPopupCardState extends State<NotificationPopupCard> {
                                       if (widget.notifList[index]['is_important'] == 'Permanent')
                                         Icon(
                                           Icons.warning_rounded,
-                                          size: _screenHeight * 0.025,
+                                          size: _screenHeight * 0.02,
                                           color: AppTheme.mainColor,
                                         )
                                     ],

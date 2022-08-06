@@ -100,8 +100,7 @@ class _SignInState extends State<SignIn> {
                         ),
                       ),
                       TextFormField(
-                        validator: (value) =>
-                            (value.length < 6) ? 'Password should contain more than 6 characters' : null,
+                        validator: (value) => (value.length < 6) ? 'Password should contain more than 6 characters' : null,
                         controller: _passwordController,
                         obscureText: !_showPassword,
                         cursorColor: Colors.grey,
@@ -170,12 +169,26 @@ class _SignInState extends State<SignIn> {
                                 });
                                 FocusScope.of(context).requestFocus(FocusNode());
                                 if (_formKey.currentState.validate()) {
+                                  String token = '1234';
+                                  setState(() {
+                                    _isLoadig = true;
+                                  });
                                   try {
-                                    setState(() {
-                                      _isLoadig = true;
-                                    });
                                     FirebaseMessaging messaging = FirebaseMessaging.instance;
-                                    String token = await messaging.getToken();
+                                    token = await messaging.getToken();
+                                  } catch (e) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        backgroundColor: Colors.red[700],
+                                        content: Text(
+                                          'Push Notification service UNAVAILABLE',
+                                          style: TextStyle(fontSize: _screenHeight * 0.02),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  try {
                                     Map response = await Communication()
                                         .sendSignIn(_phoneNumberController.text, _passwordController.text, token);
 
@@ -217,9 +230,12 @@ class _SignInState extends State<SignIn> {
                                       );
                                     }
                                   } catch (e) {
-                                    setState(() {
-                                      _isLoadig = false;
-                                    });
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoadig = false;
+                                      });
+                                    }
+                                    print(e);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         backgroundColor: Colors.red[700],
