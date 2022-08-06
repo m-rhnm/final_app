@@ -715,7 +715,11 @@ class Communication {
         data = [];
       for (int i = 0; i < data.length; i++) {
         // String key = data.keys.elementAt(i);
-        homeChartData.add(ChartData(DateTime.parse(data[i]['date']), int.parse(data[i]['AQI'])));
+        homeChartData.add(ChartData(
+          DateTime.parse(data[i]['date']),
+          data[i]['AQI'] != null ? int.parse(data[i]['AQI']) : -1,
+          secondValue: data[i]['AQI_out'] != null ? data[i]['AQI_out'] : -1,
+        ));
       }
     } catch (e) {
       print(e);

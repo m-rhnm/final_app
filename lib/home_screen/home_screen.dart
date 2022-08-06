@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   width: double.infinity,
                                   height: _screenHeight * 0.39,
-                                  padding: _loadingChart ? EdgeInsets.all(0.0) : EdgeInsets.only(right: 10),
+                                  padding: _loadingChart | chartData.isEmpty ? EdgeInsets.all(0.0) : EdgeInsets.only(right: 10),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(_screenHeight * 0.03),

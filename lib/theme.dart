@@ -5,6 +5,7 @@ class AppTheme {
   static const Color darkenBackground = Color(0xFFE4E4E4);
   static const Color deactive = Color(0xFFE0E0E0);
   static const Color mainColor = Color(0xFF54D2C3);
+  static const Color invertColor = Color(0xFFAB2D3C);
   static const int mainColorCode = 0xFF54D2C3;
 
   static const Map<int, Color> mainColorSwatch = {

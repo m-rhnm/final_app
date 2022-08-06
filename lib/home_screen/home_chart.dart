@@ -47,94 +47,85 @@ class HomeChart extends StatelessWidget {
                 ],
               ),
             )
-          : Column(
-              children: [
-                Container(
-                  padding: EdgeInsets.only(top: 5.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: _screenHeight * 0.015,
-                        height: _screenHeight * 0.015,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: AppTheme.mainColor),
-                      ),
-                      VerticalDivider(
-                        width: 5.0,
-                      ),
-                      Text(
-                        'Indoor AQI',
-                        style: TextStyle(fontSize: _screenHeight * 0.02),
-                      ),
-                      VerticalDivider(),
-                      Container(
-                        width: _screenHeight * 0.015,
-                        height: _screenHeight * 0.015,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red[700]),
-                      ),
-                      VerticalDivider(
-                        width: 5.0,
-                      ),
-                      Text(
-                        'Outdoor AQI',
-                        style: TextStyle(fontSize: _screenHeight * 0.02),
-                      ),
-                    ],
+          : SfCartesianChart(
+              enableAxisAnimation: true,
+              plotAreaBorderWidth: 0,
+              primaryXAxis: DateTimeAxis(
+                autoScrollingDelta: 24,
+                autoScrollingDeltaType: DateTimeIntervalType.hours,
+                autoScrollingMode: AutoScrollingMode.end,
+                majorGridLines: MajorGridLines(width: 0),
+                axisLine: AxisLine(width: 0),
+                intervalType: DateTimeIntervalType.hours,
+              ),
+              primaryYAxis: NumericAxis(
+                majorGridLines: MajorGridLines(width: 0.5),
+                axisLine: AxisLine(width: 0),
+                anchorRangeToVisiblePoints: true,
+                autoScrollingMode: AutoScrollingMode.end,
+                rangePadding: ChartRangePadding.normal,
+              ),
+              zoomPanBehavior: ZoomPanBehavior(
+                enablePanning: true,
+                zoomMode: ZoomMode.x,
+              ),
+              legend: Legend(
+                isVisible: true,
+                position: LegendPosition.top,
+                height: '0%',
+                alignment: ChartAlignment.far,
+                orientation: LegendItemOrientation.horizontal,
+                isResponsive: true,
+                offset: Offset(_screenHeight * 0.17, 10.0),
+                toggleSeriesVisibility: true,
+              ),
+              title: ChartTitle(
+                text: 'AQI',
+                textStyle: TextStyle(fontSize: _screenHeight * 0.02),
+              ),
+              series: <SplineAreaSeries<ChartData, DateTime>>[
+                SplineAreaSeries<ChartData, DateTime>(
+                  dataSource: _data,
+                  xValueMapper: (ChartData data, _) => data.time,
+                  yValueMapper: (ChartData data, _) => data.secondValue == -1 ? null : data.secondValue,
+                  splineType: SplineType.monotonic,
+                  cardinalSplineTension: 1,
+                  borderColor: AppTheme.invertColor,
+                  borderWidth: 2,
+                  color: AppTheme.invertColor.withOpacity(0.1),
+                  legendIconType: LegendIconType.circle,
+                  legendItemText: 'Outdoor',
+                  emptyPointSettings: EmptyPointSettings(
+                    mode: EmptyPointMode.average,
                   ),
                 ),
-                Expanded(
-                  child: SfCartesianChart(
-                    enableAxisAnimation: true,
-                    plotAreaBorderWidth: 0,
-                    primaryXAxis: DateTimeAxis(
-                      autoScrollingDelta: 24,
-                      autoScrollingDeltaType: DateTimeIntervalType.hours,
-                      autoScrollingMode: AutoScrollingMode.end,
-                      majorGridLines: MajorGridLines(width: 0),
-                      axisLine: AxisLine(width: 0),
-                      intervalType: DateTimeIntervalType.hours,
-                    ),
-                    primaryYAxis: NumericAxis(
-                      minimum: 0,
-                      majorGridLines: MajorGridLines(width: 0.5),
-                      axisLine: AxisLine(width: 0),
-                      anchorRangeToVisiblePoints: true,
-                      rangePadding: ChartRangePadding.normal,
-                    ),
-                    zoomPanBehavior: ZoomPanBehavior(
-                      enablePanning: true,
-                      zoomMode: ZoomMode.x,
-                    ),
-                    series: <SplineAreaSeries<ChartData, DateTime>>[
-                      SplineAreaSeries<ChartData, DateTime>(
-                        dataSource: _data,
-                        xValueMapper: (ChartData data, _) => data.time,
-                        yValueMapper: (ChartData data, _) => data.value,
-                        splineType: SplineType.monotonic,
-                        cardinalSplineTension: 1,
-                        borderColor: AppTheme.mainColor,
-                        borderWidth: 2,
-                        color: AppTheme.mainColor.withOpacity(0.2),
-                        isVisible: true,
-                        // borderGradient: LinearGradient(colors: [
-                        //   Colors.lightBlue,
-                        //   Colors.lightBlue.withOpacity(0.1),
-                        // ]),
-                        // width: 3,
-                      ),
-                    ],
-                    trackballBehavior: TrackballBehavior(enable: true, lineDashArray: [5, 5], hideDelay: 2.0),
-                    onTrackballPositionChanging: (args) {
-                      Jalali j = Jalali.fromDateTime(args.chartPointInfo.chartDataPoint.x);
-                      String dateTimeString;
-                      dateTimeString =
-                          '${j.year}/${j.month}/${j.day} ${args.chartPointInfo.chartDataPoint.x.hour.toString().padLeft(2, '0')}\u205A${args.chartPointInfo.chartDataPoint.x.minute.toString().padLeft(2, '0')}';
-                      String valueString = '${args.chartPointInfo.chartDataPoint.y}';
-                      args.chartPointInfo.label = '$dateTimeString\n$valueString';
-                    },
-                  ),
-                ),
+                SplineAreaSeries<ChartData, DateTime>(
+                    dataSource: _data,
+                    xValueMapper: (ChartData data, _) => data.time,
+                    yValueMapper: (ChartData data, _) => data.value == -1 ? null : data.value,
+                    splineType: SplineType.monotonic,
+                    cardinalSplineTension: 1,
+                    borderColor: AppTheme.mainColor,
+                    borderWidth: 2,
+                    color: AppTheme.mainColor.withOpacity(0.3),
+                    legendIconType: LegendIconType.circle,
+                    legendItemText: 'Indoor'),
               ],
+              trackballBehavior: TrackballBehavior(
+                enable: true,
+                lineDashArray: [5, 5],
+                hideDelay: 2.0,
+              ),
+              onTrackballPositionChanging: (args) {
+                Jalali j = Jalali.fromDateTime(args.chartPointInfo.chartDataPoint.x);
+                String dateTimeString;
+                dateTimeString =
+                    '${j.year}/${j.month}/${j.day} ${args.chartPointInfo.chartDataPoint.x.hour.toString().padLeft(2, '0')}\u205A${args.chartPointInfo.chartDataPoint.x.minute.toString().padLeft(2, '0')}';
+                String valueString = '${args.chartPointInfo.chartDataPoint.y.round()}';
+                args.chartPointInfo.label = '$dateTimeString\n$valueString';
+                args.chartPointInfo.seriesRendererDetails.seriesColor =
+                    args.chartPointInfo.seriesIndex == 1 ? AppTheme.mainColor : AppTheme.invertColor;
+              },
             ),
     );
   }

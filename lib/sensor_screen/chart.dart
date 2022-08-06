@@ -172,9 +172,10 @@ class Chart extends StatelessWidget {
 }
 
 class ChartData {
-  ChartData(this.time, this.value);
+  ChartData(this.time, this.value, {this.secondValue});
   final DateTime time;
   final int value;
+  final int secondValue;
 }
 
 enum ChartScale { weekly, daily, hourly }
