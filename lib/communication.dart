@@ -42,7 +42,7 @@ class Communication {
     if (connection != Connection.local) {
       String ip = await WiFiForIoTPlugin.getIP();
       final splitIp = ip.split('.');
-      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '171';
+      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
 
       try {
         if (splitIp[0] != '0') {
