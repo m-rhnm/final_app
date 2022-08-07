@@ -281,13 +281,13 @@ class Communication {
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['home'];
       else if (connection == Connection.internet) responseBody = null;
-      // print(responseBody);
+      print(responseBody);
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
         temp: int.parse(responseBody['Temp']),
         co2: int.parse(responseBody['Co2']),
-        onOff: int.parse(responseBody['Md']) != 0,
+        onOff: responseBody['Md'].runtimeType == int ? (responseBody['Md'] != 0) : (int.parse(responseBody['Md']) != 0),
         sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
         boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
         uvDuration: Duration(seconds: int.parse(responseBody['UVT'])),
