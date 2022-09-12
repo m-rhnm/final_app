@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void changeHappen(HomeScreenData data, String tag) {
     tags = tags + tag;
     if (_updateInterval != null) _updateInterval.cancel();
-    _updateInterval = Timer.periodic(Duration(seconds: 3), (timer) {
+    _updateInterval = Timer.periodic(Duration(seconds: 1), (timer) {
       timer.cancel();
       intervalCallback(data);
     });

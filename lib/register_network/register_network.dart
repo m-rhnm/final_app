@@ -32,7 +32,8 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
   @override
   void initState() {
     if (widget._step != null) _step = widget._step;
-
+    _devices.add(DeviceInfo(uadd: 1, name: 'sdfsdf', type: DeviceType.unit));
+    _devices.add(DeviceInfo(uadd: 2, name: 'hjkhjkhjk', type: DeviceType.sensor));
     super.initState();
   }
 
@@ -151,13 +152,14 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
     });
   }
 
-  void sysConfNext(Map<int, int> cfg, String phone, String city, String cityEn) async {
+  Future<bool> sysConfNext(Map<int, int> cfg, String phone, String city, String cityEn) async {
     try {
       bool res = await Communication(user: widget._user).sendAdminUser(phone, city, cityEn);
       if (res) {
         setState(() {
           _step = 0;
         });
+        return true;
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -169,9 +171,11 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
             ),
           ),
         );
+        return false;
       }
     } catch (e) {
       print(e);
+      return false;
     }
   }
 

@@ -51,7 +51,7 @@ class _UnitStatusState extends State<UnitStatus> {
 
   String tags = '';
 
-  bool _isTablet = false;
+  bool _isTablet = false, _isShowingBottomMsg = false;
 
   @override
   void initState() {
@@ -225,8 +225,8 @@ class _UnitStatusState extends State<UnitStatus> {
                                               widget._unit.getUnitTitle(),
                                               style: TextStyle(
                                                 fontFamily: 'WorkSans',
-                                                fontSize: _screenWidth * 0.045,
-                                                fontWeight: FontWeight.w500,
+                                                fontSize: _isTablet ? _screenWidth * 0.04 : _screenWidth * 0.045,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ],
@@ -293,8 +293,8 @@ class _UnitStatusState extends State<UnitStatus> {
                                             widget._unit.getUnitTitle(),
                                             style: TextStyle(
                                               fontFamily: 'WorkSans',
-                                              fontSize: _screenWidth * 0.045,
-                                              fontWeight: FontWeight.w500,
+                                              fontSize: _isTablet ? _screenWidth * 0.04 : _screenWidth * 0.045,
+                                              fontWeight: FontWeight.w400,
                                             ),
                                           ),
                                         ],
@@ -386,7 +386,7 @@ class _UnitStatusState extends State<UnitStatus> {
                     '$name',
                     style: TextStyle(
                       fontFamily: 'WorkSans',
-                      fontSize: width * (_isTablet ? 0.03 : 0.035),
+                      fontSize: width * (_isTablet ? 0.028 : 0.035),
                       color: (value == -1) ? AppTheme.deactive : Colors.black,
                     ),
                   ),
@@ -493,7 +493,7 @@ class _UnitStatusState extends State<UnitStatus> {
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontFamily: 'WorkSans',
-                  fontSize: _auto ? constraints.maxWidth * 0.15 * 0.8 : constraints.maxWidth * 0.15 * 0.6,
+                  fontSize: _auto ? constraints.maxWidth * 0.13 * 0.8 : constraints.maxWidth * 0.13 * 0.6,
                   color: _isOn ? Colors.black : AppTheme.deactive,
                   fontWeight: FontWeight.w100),
             ),
@@ -694,7 +694,7 @@ class _UnitStatusState extends State<UnitStatus> {
             height: constraints.maxHeight * 0.22,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7.0),
-              color: (_uv && _isOn) ? AppTheme.mainColor : Colors.white,
+              color: (_uv && _isOn && widget._unit.uvLife != -1) ? AppTheme.mainColor : Colors.white,
               boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: Colors.black.withOpacity(0.2),
@@ -1149,14 +1149,21 @@ class _UnitStatusState extends State<UnitStatus> {
   }
 
   void isNotLocalMassage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Container(
-          height: 18,
-          alignment: Alignment.center,
-          child: Text("Can't change system state"),
-        ),
-      ),
-    );
+    if (!_isShowingBottomMsg) {
+      _isShowingBottomMsg = true;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+            SnackBar(
+              content: Container(
+                height: 18,
+                alignment: Alignment.center,
+                child: Text("Can't change system state"),
+              ),
+              backgroundColor: Colors.black54.withOpacity(0.8),
+            ),
+          )
+          .closed
+          .then((value) => _isShowingBottomMsg = false);
+    }
   }
 }

@@ -271,7 +271,7 @@ class _NotificationPopupCardState extends State<NotificationPopupCard> {
                               ],
                             )
                           : Dismissible(
-                              direction: _isTablet ? DismissDirection.endToStart : DismissDirection.startToEnd,
+                              direction: DismissDirection.horizontal,
                               key: Key(widget.notifList[index]['id']),
                               confirmDismiss: (dir) => widget.com.readNotification(_notifList[index]['id']),
                               onDismissed: (dir) {

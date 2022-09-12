@@ -135,6 +135,7 @@ class _SystemConfigState extends State<SystemConfig> {
                             units: _units,
                             sensors: _sensors,
                             communication: _com,
+                            nuid: widget._nuid,
                           ),
                         ),
                       );
@@ -350,12 +351,19 @@ class _SystemConfigState extends State<SystemConfig> {
                         });
                         _com
                             .sensorMapping(_sysCfg)
-                            .then((value) => widget._onNext(
+                            .then((value) => widget
+                                    ._onNext(
                                   _sysCfg,
                                   _adminUsernameController.text,
                                   _cityList[_cityId]['Fa'],
                                   _cityList[_cityId]['En'],
-                                ))
+                                )
+                                    .then((val) {
+                                  if (val == false)
+                                    setState(() {
+                                      _isSending = false;
+                                    });
+                                }))
                             .onError((error, stackTrace) {
                           print(error);
                           _isSending = false;

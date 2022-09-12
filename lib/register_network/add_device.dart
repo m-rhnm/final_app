@@ -667,11 +667,18 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       ),
                     ),
                     onTap: () {
-                      _isSending = true;
+                      setState(() {
+                        _isSending = true;
+                      });
                       try {
                         _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
                         Navigator.pop(context);
                       } on Exception catch (_) {
+                        if (mounted) {
+                          setState(() {
+                            _isSending = false;
+                          });
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             backgroundColor: Colors.red[700],

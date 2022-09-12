@@ -69,6 +69,9 @@ class Chart extends StatelessWidget {
                     : (_chartScale == ChartScale.hourly)
                         ? DateTimeIntervalType.hours
                         : DateTimeIntervalType.months,
+                isVisible: true,
+                enableAutoIntervalOnZooming: true,
+                interval: 4.0,
               ),
               primaryYAxis: NumericAxis(
                 rangePadding: ChartRangePadding.normal,

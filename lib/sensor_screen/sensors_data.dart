@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -221,6 +222,22 @@ class _SensorsDataState extends State<SensorsData> {
   }
 
   Widget sensorNameValue(int idx, double height) {
+    String value = (idx == 0)
+        ? widget.sensor.aqi.toString()
+        : (idx == 1)
+            ? widget.sensor.pm25.toString()
+            : (idx == 2)
+                ? widget.sensor.pm10.toString()
+                : (idx == 3)
+                    ? widget.sensor.pm1.toString()
+                    : (idx == 4)
+                        ? widget.sensor.temp.toString()
+                        : (idx == 5)
+                            ? widget.sensor.hum.toString()
+                            : (idx == 6)
+                                ? widget.sensor.co2.toString()
+                                : widget.sensor.aq.toString();
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -287,94 +304,85 @@ class _SensorsDataState extends State<SensorsData> {
                                           fontFamily: 'WorkSans',
                                         ),
                                       ),
-        Row(
-          children: [
-            Text(
-              (idx == 0)
-                  ? widget.sensor.aqi.toString()
-                  : (idx == 1)
-                      ? widget.sensor.pm25.toString()
-                      : (idx == 2)
-                          ? widget.sensor.pm10.toString()
-                          : (idx == 3)
-                              ? widget.sensor.pm1.toString()
-                              : (idx == 4)
-                                  ? widget.sensor.temp.toString()
-                                  : (idx == 5)
-                                      ? widget.sensor.hum.toString()
-                                      : (idx == 6)
-                                          ? widget.sensor.co2.toString()
-                                          : widget.sensor.aq.toString(),
-              style: TextStyle(
-                fontSize: height * 0.025,
-                fontFamily: 'WorkSans',
-              ),
-            ),
-            (idx == 0)
-                ? Text(
-                    ' ',
+        (value == '-1')
+            ? Icon(
+                CupertinoIcons.clear_circled,
+                size: height * 0.025,
+              )
+            : Row(
+                children: [
+                  Text(
+                    value,
                     style: TextStyle(
-                      fontSize: height * 0.012,
+                      fontSize: height * 0.025,
                       fontFamily: 'WorkSans',
                     ),
-                  )
-                : (idx == 1)
-                    ? Text(
-                        ' \u00b5g/m\u00b3',
-                        style: TextStyle(
-                          fontSize: height * 0.012,
-                          fontFamily: 'WorkSans',
-                        ),
-                      )
-                    : (idx == 2)
-                        ? Text(
-                            ' \u00b5g/m\u00b3',
-                            style: TextStyle(
-                              fontSize: height * 0.012,
-                              fontFamily: 'WorkSans',
-                            ),
-                          )
-                        : (idx == 3)
-                            ? Text(
-                                ' \u00b5g/m\u00b3',
-                                style: TextStyle(
-                                  fontSize: height * 0.012,
-                                  fontFamily: 'WorkSans',
-                                ),
-                              )
-                            : (idx == 4)
-                                ? Text(
-                                    ' \u00b0C',
-                                    style: TextStyle(
-                                      fontSize: height * 0.012,
-                                      fontFamily: 'WorkSans',
-                                    ),
-                                  )
-                                : (idx == 5)
-                                    ? Text(
-                                        ' %',
-                                        style: TextStyle(
-                                          fontSize: height * 0.012,
-                                          fontFamily: 'WorkSans',
-                                        ),
-                                      )
-                                    : (idx == 6)
-                                        ? Text(
-                                            ' ppm',
-                                            style: TextStyle(
-                                              fontSize: height * 0.012,
-                                              fontFamily: 'WorkSans',
-                                            ),
-                                          )
-                                        : Text(
-                                            ' ',
-                                            style: TextStyle(
-                                              fontSize: height * 0.012,
-                                              fontFamily: 'WorkSans',
-                                            ),
+                  ),
+                  (idx == 0)
+                      ? Text(
+                          ' ',
+                          style: TextStyle(
+                            fontSize: height * 0.012,
+                            fontFamily: 'WorkSans',
+                          ),
+                        )
+                      : (idx == 1)
+                          ? Text(
+                              ' \u00b5g/m\u00b3',
+                              style: TextStyle(
+                                fontSize: height * 0.012,
+                                fontFamily: 'WorkSans',
+                              ),
+                            )
+                          : (idx == 2)
+                              ? Text(
+                                  ' \u00b5g/m\u00b3',
+                                  style: TextStyle(
+                                    fontSize: height * 0.012,
+                                    fontFamily: 'WorkSans',
+                                  ),
+                                )
+                              : (idx == 3)
+                                  ? Text(
+                                      ' \u00b5g/m\u00b3',
+                                      style: TextStyle(
+                                        fontSize: height * 0.012,
+                                        fontFamily: 'WorkSans',
+                                      ),
+                                    )
+                                  : (idx == 4)
+                                      ? Text(
+                                          ' \u00b0C',
+                                          style: TextStyle(
+                                            fontSize: height * 0.012,
+                                            fontFamily: 'WorkSans',
                                           ),
-          ],
-        )
+                                        )
+                                      : (idx == 5)
+                                          ? Text(
+                                              ' %',
+                                              style: TextStyle(
+                                                fontSize: height * 0.012,
+                                                fontFamily: 'WorkSans',
+                                              ),
+                                            )
+                                          : (idx == 6)
+                                              ? Text(
+                                                  ' ppm',
+                                                  style: TextStyle(
+                                                    fontSize: height * 0.012,
+                                                    fontFamily: 'WorkSans',
+                                                  ),
+                                                )
+                                              : Text(
+                                                  ' ',
+                                                  style: TextStyle(
+                                                    fontSize: height * 0.012,
+                                                    fontFamily: 'WorkSans',
+                                                  ),
+                                                ),
+                ],
+              )
       ],
     );
   }

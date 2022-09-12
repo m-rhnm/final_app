@@ -140,7 +140,7 @@ class Communication {
     return null;
   }
 
-  Future<Map> getDataFromServer(String uri, Map requestBody) async {
+  Future<Map> getDataFromServer(String uri, Map requestBody, {bool register = false}) async {
     String _bodyString = jsonEncode(requestBody);
     // print(_bodyString);
     try {
@@ -149,7 +149,7 @@ class Communication {
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + _user['token'],
+        if (!register) 'Authorization': 'Bearer ' + _user['token'],
       });
       if (response.statusCode == 200) {
         if (connection == Connection.noConnection) connection = Connection.internet;
@@ -376,7 +376,12 @@ class Communication {
       var response = await http.post(url,
           body: jsonEncode({'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri}));
       if (response.statusCode == 200) {
-        return true;
+        Map res = await getDataFromServer(
+          'network/setup',
+          {'type': 'connection', 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri},
+          register: true,
+        );
+        if (res['status'] == 200) return true;
       }
     } catch (e) {
       throw (e);
@@ -498,11 +503,24 @@ class Communication {
       'ts': now,
       'nuid': _nuid,
     };
-    for (int i = 0; i < devices.length; i++) {
-      requestBody['UAdd${devices[i].uadd}'] = devices[i].name;
-    }
     try {
+      for (int i = 0; i < devices.length; i++) {
+        requestBody['UAdd${devices[i].uadd}'] = devices[i].name;
+      }
       await getData('set-device-name', requestBody);
+
+      requestBody = {
+        'nuid': _nuid,
+        'type': 'name',
+      };
+      for (int i = 0; i < devices.length; i++) {
+        if (devices[i].type == DeviceType.unit)
+          requestBody['Unit${devices[i].uadd}'] = devices[i].name;
+        else
+          requestBody['Sensor${devices[i].uadd}'] = devices[i].name;
+      }
+      Map res = await getDataFromServer('network/setup', requestBody, register: true);
+      if (res['status'] != 200) throw Exception('server error!');
       // Map responseBody = await getData('set-device-name', requestBody);
       // print(responseBody);
       return;
@@ -523,6 +541,9 @@ class Communication {
     }
     try {
       await getData('sensor-mapping', requestBody);
+      requestBody['type'] = 'map';
+      Map res = await getDataFromServer('network/setup', requestBody, register: true);
+      if (res['status'] != 200) throw Exception('server error!');
       // Map responseBody = await getData('sensor-mapping', requestBody);
       // print(responseBody);
       return;
@@ -832,6 +853,71 @@ class Communication {
     } catch (e) {
       throw (e);
     }
+  }
+
+  Future<bool> sendSystemParams(Map params, String nuid) async {
+    try {
+      Map requestBody = {
+        'type': 'param',
+        'nuid': nuid,
+        'units': {},
+        'sensors': {
+          'general': {},
+        }
+      };
+
+      Map units = params['units'];
+      for (int i = 0; i < units.length; i++) {
+        String name = units.keys.elementAt(i);
+        Map unit = units[name];
+        requestBody['units'].addAll({name: {}});
+
+        for (int j = 0; j < unit.length; j++) {
+          String param = unit.keys.elementAt(j);
+          Map data = unit[param];
+          requestBody['units'][name].addAll({param: {}});
+
+          for (int k = 0; k < data.length; k++) {
+            String tag = data.keys.elementAt(k);
+            requestBody['units'][name][param].addAll({
+              tag: data[tag].text,
+            });
+          }
+        }
+      }
+
+      Map sensors = params['sensors'];
+      for (int i = 0; i < sensors.length; i++) {
+        String name = sensors.keys.elementAt(i);
+        Map sensor = sensors[name];
+
+        if (name != 'pm2.5' && name != 'pm10' && name != 'aqi') {
+          requestBody['sensors'].addAll({
+            name: {'sensorlife': {}}
+          });
+          for (int j = 0; j < sensor.length; j++) {
+            String param = sensor.keys.elementAt(j);
+            requestBody['sensors'][name]['sensorlife'].addAll({
+              param: sensor[param].text,
+            });
+          }
+        } else {
+          requestBody['sensors']['general'].addAll({name: {}});
+          for (int j = 0; j < sensor.length; j++) {
+            String param = sensor.keys.elementAt(j);
+            requestBody['sensors']['general'][name].addAll({
+              '${param}_$name': sensor[param].text,
+            });
+          }
+        }
+      }
+      print(requestBody);
+      Map responseBody = await getDataFromServer('network/setup', requestBody);
+      if (responseBody['status'] == 200) return true;
+    } catch (e) {
+      print(e);
+    }
+    return false;
   }
 
   Future<Map> getCities() async {

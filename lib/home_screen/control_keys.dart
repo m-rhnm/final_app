@@ -215,6 +215,7 @@ class _ControlKeysState extends State<ControlKeys> {
             ),
             child: OnOffButton(
               isActive: (widget._com.getConnectionType() != Connection.noConnection),
+              connection: widget._com.getConnectionType(),
               value: _homeData.systemOn,
               onTap: turnOnOffTap,
             ),

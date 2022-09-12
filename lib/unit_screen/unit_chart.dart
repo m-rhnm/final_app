@@ -57,6 +57,9 @@ class UnitChart extends StatelessWidget {
                 autoScrollingMode: AutoScrollingMode.end,
                 majorGridLines: MajorGridLines(width: 0),
                 intervalType: DateTimeIntervalType.hours,
+                isVisible: true,
+                enableAutoIntervalOnZooming: true,
+                interval: 4.0,
               ),
               title: ChartTitle(text: 'Fan Speed', textStyle: TextStyle(fontSize: 12)),
               primaryYAxis: NumericAxis(

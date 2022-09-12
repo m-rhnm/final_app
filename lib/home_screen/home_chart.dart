@@ -57,10 +57,12 @@ class HomeChart extends StatelessWidget {
                 majorGridLines: MajorGridLines(width: 0),
                 axisLine: AxisLine(width: 0),
                 intervalType: DateTimeIntervalType.hours,
+                isVisible: true,
+                enableAutoIntervalOnZooming: true,
+                interval: 4.0,
               ),
               primaryYAxis: NumericAxis(
                 majorGridLines: MajorGridLines(width: 0.5),
-                axisLine: AxisLine(width: 0),
                 anchorRangeToVisiblePoints: true,
                 autoScrollingMode: AutoScrollingMode.end,
                 rangePadding: ChartRangePadding.normal,

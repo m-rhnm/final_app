@@ -47,6 +47,7 @@ class _ControlKeyState extends State<ControlKey> {
   Duration _calendarStartSet = Duration.zero, _calendarStopSet = Duration.zero;
 
   Duration _calenderStart, _calenderStop;
+  bool _snackBarIsShowing = false;
   @override
   void initState() {
     _duration = widget.dur;
@@ -188,13 +189,7 @@ class _ControlKeyState extends State<ControlKey> {
                 });
                 widget.onTapCallback(_duration);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Container(
-                    height: 18,
-                    alignment: Alignment.center,
-                    child: Text("Can't change system state"),
-                  ),
-                ));
+                showBottomMessage("Can't change system state");
               }
             },
       onLongPress: _duration.inSeconds == -1
@@ -439,13 +434,7 @@ class _ControlKeyState extends State<ControlKey> {
                         },
                       );
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Container(
-                    height: 18,
-                    alignment: Alignment.center,
-                    child: Text("Can't change system state"),
-                  ),
-                ));
+                showBottomMessage("Can't change system state");
               }
             },
     );
@@ -548,6 +537,25 @@ class _ControlKeyState extends State<ControlKey> {
           }
         });
       }
+    }
+  }
+
+  void showBottomMessage(String msg) {
+    if (!_snackBarIsShowing) {
+      _snackBarIsShowing = true;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+            SnackBar(
+              content: Container(
+                height: 18,
+                alignment: Alignment.center,
+                child: Text(msg),
+              ),
+              backgroundColor: Colors.black54.withOpacity(0.8),
+            ),
+          )
+          .closed
+          .then((value) => _snackBarIsShowing = false);
     }
   }
 }

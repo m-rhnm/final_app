@@ -83,7 +83,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                                           ),
                                         ),
                                       Container(
-                                        width: _screenHeight * 0.13,
+                                        width: _isTablet ? _screenHeight * 0.23 : _screenHeight * 0.13,
                                         height: _screenHeight * 0.025,
                                         alignment: Alignment.center,
                                         child: Marquee(
@@ -168,7 +168,7 @@ class _SensorSelectorState extends State<SensorSelector> {
                                   ],
                                 )
                               : Container(
-                                  width: _screenHeight * 0.13,
+                                  width: _isTablet ? _screenHeight * 0.23 : _screenHeight * 0.13,
                                   height: _screenHeight * 0.025,
                                   alignment: Alignment.center,
                                   child: Marquee(

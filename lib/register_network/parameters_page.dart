@@ -9,17 +9,19 @@ class ParametersPage extends StatefulWidget {
   final List<DeviceInfo> _units;
   final List<DeviceInfo> _sensors;
   final Communication _com;
-  ParametersPage({List<DeviceInfo> units, List<DeviceInfo> sensors, Communication communication})
+  final String _nuid;
+  ParametersPage({List<DeviceInfo> units, List<DeviceInfo> sensors, Communication communication, String nuid})
       : _units = units,
         _sensors = sensors,
-        _com = communication;
+        _com = communication,
+        _nuid = nuid;
 
   @override
   _ParametersPageState createState() => _ParametersPageState();
 }
 
 class _ParametersPageState extends State<ParametersPage> {
-  bool _isTablet = false;
+  bool _isTablet = false, _isSending = false;
   double _screenWidth, _screenHeight;
 
   Map controllers = {'units': {}, 'sensors': {}};
@@ -141,13 +143,16 @@ class _ParametersPageState extends State<ParametersPage> {
         onTap: () {
           FocusScope.of(context).requestFocus(FocusNode());
         },
-        child: SingleChildScrollView(
+        child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
             vertical: _screenHeight * 0.03,
           ),
           child: Column(
             children: [
+              SizedBox(
+                height: _screenHeight * 0.03,
+              ),
               Text(
                 'System Parameters',
                 style: TextStyle(fontSize: _screenHeight * 0.035),
@@ -155,115 +160,189 @@ class _ParametersPageState extends State<ParametersPage> {
               SizedBox(
                 height: _screenHeight * 0.05,
               ),
-              Column(
-                children: [
-                  ExpansionTile(
-                    initiallyExpanded: true,
-                    childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                    title: Text(
-                      'Unit\'s Parameters',
-                      style: TextStyle(fontSize: _screenHeight * 0.022),
-                    ),
-                    children: List.generate(
-                      widget._units.length,
-                      (index) {
-                        return ExpansionTile(
-                          title: Text(
-                            '${widget._units[index].name}',
-                            style: TextStyle(fontSize: _screenHeight * 0.02),
-                          ),
-                          childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                          children: [
-                            aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
-                            fanSpeedTable(controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
-                            filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
-                            filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                  ExpansionTile(
-                    initiallyExpanded: true,
-                    childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                    title: Text(
-                      'ُSensor\'s Parameters',
-                      style: TextStyle(fontSize: _screenHeight * 0.022),
-                    ),
+              Container(
+                height: _screenHeight * 0.73,
+                child: SingleChildScrollView(
+                  child: Column(
                     children: [
-                      for (DeviceInfo sensor in widget._sensors)
-                        ExpansionTile(
-                          title: Text(
-                            '${sensor.name}',
-                            style: TextStyle(fontSize: _screenHeight * 0.02),
-                          ),
-                          childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                          children: [
-                            Row(
+                      ExpansionTile(
+                        initiallyExpanded: true,
+                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                        title: Text(
+                          'Unit\'s Parameters',
+                          style: TextStyle(fontSize: _screenHeight * 0.022),
+                        ),
+                        children: List.generate(
+                          widget._units.length,
+                          (index) {
+                            return ExpansionTile(
+                              title: Text(
+                                '${widget._units[index].name}',
+                                style: TextStyle(fontSize: _screenHeight * 0.02),
+                              ),
+                              childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
                               children: [
-                                Expanded(
-                                    child: textInput(
-                                        title: 'PMx Sensor Life', controller: controllers['sensors'][sensor.name]['PmxLS'])),
-                                Expanded(
-                                    child: textInput(
-                                        title: 'PMx Sensor Remain', controller: controllers['sensors'][sensor.name]['PmxLSR'])),
+                                aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
+                                fanSpeedTable(
+                                    controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
+                                filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
+                                filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
                               ],
-                            ),
-                            Row(
+                            );
+                          },
+                        ),
+                      ),
+                      ExpansionTile(
+                        initiallyExpanded: true,
+                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                        title: Text(
+                          'ُSensor\'s Parameters',
+                          style: TextStyle(fontSize: _screenHeight * 0.022),
+                        ),
+                        children: [
+                          for (DeviceInfo sensor in widget._sensors)
+                            ExpansionTile(
+                              title: Text(
+                                '${sensor.name}',
+                                style: TextStyle(fontSize: _screenHeight * 0.02),
+                              ),
+                              childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
                               children: [
-                                Expanded(
-                                    child: textInput(
-                                        title: 'CO2 Sensor Life', controller: controllers['sensors'][sensor.name]['Co2LS'])),
-                                Expanded(
-                                    child: textInput(
-                                        title: 'CO2 Sensor Remain', controller: controllers['sensors'][sensor.name]['Co2LSR'])),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                Expanded(
-                                    child: textInput(
-                                        title: 'VOC Sensor Life', controller: controllers['sensors'][sensor.name]['vocLS'])),
-                                Expanded(
-                                    child: textInput(
-                                        title: 'VOC Sensor Remain', controller: controllers['sensors'][sensor.name]['vocLSR'])),
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                ElevatedButton(
-                                  onPressed: () {
-                                    widget._com
-                                        .setSystemParameters(controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
-                                        .then((value) => showConfirm());
-                                  },
-                                  child: Text(
-                                    'Apply',
-                                    style: TextStyle(color: Colors.white),
-                                  ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'PMx Sensor Life', controller: controllers['sensors'][sensor.name]['PmxLS'])),
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'PMx Sensor Remain',
+                                            controller: controllers['sensors'][sensor.name]['PmxLSR'])),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'CO2 Sensor Life', controller: controllers['sensors'][sensor.name]['Co2LS'])),
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'CO2 Sensor Remain',
+                                            controller: controllers['sensors'][sensor.name]['Co2LSR'])),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'VOC Sensor Life', controller: controllers['sensors'][sensor.name]['vocLS'])),
+                                    Expanded(
+                                        child: textInput(
+                                            title: 'VOC Sensor Remain',
+                                            controller: controllers['sensors'][sensor.name]['vocLSR'])),
+                                  ],
+                                ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        widget._com
+                                            .setSystemParameters(
+                                                controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
+                                            .then((value) => showConfirm());
+                                      },
+                                      child: Text(
+                                        'Apply',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-                          ],
+                        ],
+                      ),
+                      ExpansionTile(
+                        initiallyExpanded: true,
+                        title: Text(
+                          'AQI Table',
+                          style: TextStyle(fontSize: _screenHeight * 0.022),
                         ),
+                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                        children: [
+                          rangeSelector('PM2.5 Ranges', controllers['sensors']['pm2.5'], 'PM2.5'),
+                          rangeSelector('PM10 Ranges', controllers['sensors']['pm10'], 'PM10'),
+                          rangeSelector('AQI Ranges', controllers['sensors']['aqi'], 'AQI'),
+                        ],
+                      ),
                     ],
                   ),
-                  ExpansionTile(
-                    initiallyExpanded: true,
-                    title: Text(
-                      'AQI Table',
-                      style: TextStyle(fontSize: _screenHeight * 0.022),
+                ),
+              ),
+              SizedBox(
+                height: _screenHeight * 0.02,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: _screenHeight * 0.02,
+                        color: AppTheme.mainColor,
+                      ),
                     ),
-                    childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                    children: [
-                      rangeSelector('PM2.5 Ranges', controllers['sensors']['pm2.5'], 'PM2.5'),
-                      rangeSelector('PM10 Ranges', controllers['sensors']['pm10'], 'PM10'),
-                      rangeSelector('AQI Ranges', controllers['sensors']['aqi'], 'AQI'),
-                    ],
+                  ),
+                  VerticalDivider(color: AppTheme.mainBackgroud),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _screenHeight * 0.05,
+                      width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: (_isSending)
+                            ? Container(
+                                height: _screenHeight * 0.03,
+                                width: _screenHeight * 0.03,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.0,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : Text(
+                                'Done',
+                                style: TextStyle(
+                                  fontSize: _screenHeight * 0.025,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                    onTap: () {
+                      setState(() {
+                        _isSending = true;
+                      });
+                      widget._com.sendSystemParams(controllers, widget._nuid).then((value) {
+                        if (mounted) {
+                          setState(() {
+                            _isSending = false;
+                          });
+                          if (value) Navigator.pop(context);
+                        }
+                      });
+                    },
                   ),
                 ],
-              ),
+              )
             ],
           ),
         ),
@@ -394,7 +473,7 @@ class _ParametersPageState extends State<ParametersPage> {
               onPressed: () {
                 Map temp = {};
                 temp.addAll(values['filterSpan']);
-                temp.addAll(values['filter']);
+                // temp.addAll(values['filter']);
                 widget._com.setSystemParameters(temp, uadd, 'set-life-span').then((value) => showConfirm());
               },
               child: Text(
@@ -531,7 +610,7 @@ class _ParametersPageState extends State<ParametersPage> {
             ElevatedButton(
               onPressed: () {
                 Map temp = {};
-                temp.addAll(values['filterSpan']);
+                // temp.addAll(values['filterSpan']);
                 temp.addAll(values['filter']);
                 widget._com.setSystemParameters(temp, uadd, 'set-filter-param').then((value) => showConfirm());
               },

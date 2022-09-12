@@ -2,6 +2,7 @@ import 'package:final_app/register_network/register_network.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../theme.dart';
 import '../log_in/signup.dart';
@@ -19,6 +20,18 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _isTablet = false;
+  PackageInfo packageInfo;
+
+  @override
+  void initState() {
+    PackageInfo.fromPlatform().then((value) {
+      setState(() {
+        packageInfo = value;
+      });
+    });
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     double _notificationHeight = MediaQuery.of(context).padding.top;
@@ -100,11 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                     icon: CupertinoIcons.person_alt),
                 profileItem(
-                    height: _screenHeight,
-                    width: _screenWidth,
-                    title: 'About us',
-                    onPressed: null,
-                    icon: CupertinoIcons.info),
+                    height: _screenHeight, width: _screenWidth, title: 'About us', onPressed: null, icon: CupertinoIcons.info),
                 profileItem(
                     height: _screenHeight,
                     width: _screenWidth,
@@ -116,36 +125,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: _screenWidth,
                     title: 'Change AP',
                     onPressed: () {
-                      if (widget.com.getConnectionType() == Connection.local) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => RegisterNetwork(
-                              step: 1,
-                              isNew: false,
-                              user: widget.com.getUser(),
-                            ),
+                      // if (widget.com.getConnectionType() == Connection.local) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisterNetwork(
+                            step: 1,
+                            isNew: false,
+                            user: widget.com.getUser(),
                           ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Container(
-                              height: 18,
-                              alignment: Alignment.center,
-                              child: Text("Connection is not Local"),
-                            ),
-                          ),
-                        );
-                      }
+                        ),
+                      );
+                      // } else {
+                      //   ScaffoldMessenger.of(context).showSnackBar(
+                      //     SnackBar(
+                      //       content: Container(
+                      //         height: 18,
+                      //         alignment: Alignment.center,
+                      //         child: Text("Connection is not Local"),
+                      //       ),
+                      //     ),
+                      //   );
+                      // }
                     },
                     icon: Icons.wifi_rounded),
                 profileItem(
-                    height: _screenHeight,
-                    width: _screenWidth,
-                    title: 'Log out',
-                    onPressed: logoutConfirm,
-                    icon: Icons.logout),
+                    height: _screenHeight, width: _screenWidth, title: 'Log out', onPressed: logoutConfirm, icon: Icons.logout),
+                Divider(
+                  height: _screenHeight * 0.05,
+                  color: Colors.transparent,
+                ),
+                Column(
+                  children: [
+                    Text(
+                      'iCare',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: _screenHeight * 0.025,
+                      ),
+                    ),
+                    Text(
+                      (packageInfo == null) ? '-.-.-' : packageInfo.version,
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: _screenHeight * 0.015,
+                      ),
+                    ),
+                  ],
+                ),
 
                 // if (widget.com.getUserRole() == 'setup')
                 //   profileItem(
@@ -164,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 //       },
                 //       icon: Icons.settings_backup_restore),
                 Divider(
-                  height: _screenHeight * 0.1,
+                  height: _screenHeight * 0.05,
                   color: AppTheme.mainBackgroud,
                 ),
               ],
