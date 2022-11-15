@@ -1,3 +1,4 @@
+import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
 import 'package:wifi_scan/wifi_scan.dart';
 
@@ -8,10 +9,12 @@ import '../defines.dart';
 class WifiConnectionScreen extends StatefulWidget {
   final Function _onNext, _onBack;
   final bool _isNew;
-  WifiConnectionScreen({Function next, Function back, bool isNew})
+  final String _nuid;
+  WifiConnectionScreen({Function next, Function back, bool isNew, String nuid})
       : _onNext = next,
         _onBack = back,
-        _isNew = isNew;
+        _isNew = isNew,
+        _nuid = nuid;
   @override
   _WifiConnectionScreenState createState() => _WifiConnectionScreenState();
 }
@@ -45,6 +48,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
     double _screenWidth = MediaQuery.of(context).size.width;
     double _screenHeight = MediaQuery.of(context).size.height;
     _isTablet = Defines.checkisTablet(context);
+    bool _loading = false;
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).requestFocus(FocusNode());
@@ -235,29 +239,47 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
                     ),
                     child: Align(
                       alignment: Alignment.center,
-                      child: Text(
-                        'Next',
-                        style: TextStyle(
-                          fontSize: _screenHeight * 0.025,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: _loading
+                          ? Container(
+                              height: _screenHeight * 0.03,
+                              width: _screenHeight * 0.03,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3.0,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              'Next',
+                              style: TextStyle(
+                                fontSize: _screenHeight * 0.025,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                   onTap: () {
-                    setState(() {
-                      _validationMode = AutovalidateMode.onUserInteraction;
-                    });
-                    if (_selectedSSID != 0xFFFF) {
-                      if (_formKey.currentState.validate()) {
-                        _selectedNetwork['SSID'] = ssidList[_selectedSSID].ssid;
-                        _selectedNetwork['Pass'] = _wifiPassController.text;
-                        widget._onNext(_selectedNetwork);
-                      }
-                    } else {
+                    if (!_loading) {
                       setState(() {
-                        _isNetworkSelected = false;
+                        _validationMode = AutovalidateMode.onUserInteraction;
                       });
+                      if (_selectedSSID != 0xFFFF) {
+                        if (_formKey.currentState.validate()) {
+                          setState(() {
+                            _loading = true;
+                          });
+                          _selectedNetwork['SSID'] = ssidList[_selectedSSID].ssid;
+                          _selectedNetwork['Pass'] = _wifiPassController.text;
+                          Communication()
+                              .sendSSID2Server(ssidList[_selectedSSID].ssid, _wifiPassController.text, widget._nuid)
+                              .then((value) {
+                            if (value) widget._onNext(_selectedNetwork);
+                          });
+                        }
+                      } else {
+                        setState(() {
+                          _isNetworkSelected = false;
+                        });
+                      }
                     }
                   },
                 ),
@@ -271,7 +293,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
 
   void scanWiFi() async {
     if (await WiFiScan.instance.hasCapability()) {
-      setState(() => ssidList = []);
+      if (mounted) setState(() => ssidList = []);
       final error = await WiFiScan.instance.startScan(askPermissions: true);
       if (error != null) {
         print(error);
@@ -284,7 +306,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
       if (result.hasError) {
         print(result.error);
       } else {
-        setState(() => ssidList = result.value);
+        if (mounted) setState(() => ssidList = result.value);
       }
     });
   }

@@ -93,32 +93,32 @@ class _RegisterOrEditState extends State<RegisterOrEdit> {
                   setState(() {
                     _getNUID = true;
                   });
-                  if (user['data']['network']['nuid'] == '' || user['data']['network']['nuid'] == null) {
-                    Map res = await Communication(user: widget._user).getNetworkID();
-                    if (res != null && res['status'] == 200) {
-                      String nuid = res['data']['network']['nuid'];
-                      user['data']['network']['nuid'] = nuid;
-                      storage.setItem('user', user);
-                      widget._onRegisterTap(nuid);
-                    } else {
-                      setState(() {
-                        _getNUID = false;
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: Colors.red,
-                          content: Text(
-                            res['state'],
-                            style: TextStyle(fontSize: _screenHeight * 0.02),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      );
-                    }
-                  } else {
-                    String nuid = user['data']['network']['nuid'];
+                  // if (user['data']['network']['nuid'] == '' || user['data']['network']['nuid'] == null) {
+                  Map res = await Communication(user: widget._user).getNetworkID();
+                  if (res != null && res['status'] == 200) {
+                    String nuid = res['data']['network']['nuid'];
+                    user['data']['network']['nuid'] = nuid;
+                    storage.setItem('user', user);
                     widget._onRegisterTap(nuid);
+                  } else {
+                    setState(() {
+                      _getNUID = false;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: Colors.red,
+                        content: Text(
+                          res['state'],
+                          style: TextStyle(fontSize: _screenHeight * 0.02),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
                   }
+                  // } else {
+                  //   String nuid = user['data']['network']['nuid'];
+                  //   widget._onRegisterTap(nuid);
+                  // }
                 }
               },
             ),

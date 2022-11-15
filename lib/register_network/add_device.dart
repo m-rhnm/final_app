@@ -106,6 +106,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
               splashColor: Colors.white30,
               onTap: () {
                 if (_devices.length > 0) {
+                  // newDeviceFound(DeviceInfo(type: DeviceType.sensor, uadd: 2));
                   if (!_waitForNewDevice && (_com.getConnectionType() == Connection.local)) {
                     setState(() {
                       _waitForNewDevice = true;
@@ -239,7 +240,7 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                 TextButton(
                   onPressed: () {
                     _com.resetFactory(false).then((value) {
-                      widget._onBack();
+                      if (value != null) widget._onBack();
                     });
                   },
                   child: Text(
@@ -670,10 +671,8 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                       setState(() {
                         _isSending = true;
                       });
-                      try {
-                        _com.setDevicesName(_devices).then((value) => widget._onNext(_devices));
-                        Navigator.pop(context);
-                      } on Exception catch (_) {
+                      _com.setDevicesName(_devices).then((value) => widget._onNext(_devices)).onError((error, stackTrace) {
+                        print(error);
                         if (mounted) {
                           setState(() {
                             _isSending = false;
@@ -689,7 +688,8 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                             ),
                           ),
                         );
-                      }
+                      });
+                      Navigator.pop(context);
                     },
                   ),
                 ],

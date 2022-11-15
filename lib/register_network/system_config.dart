@@ -31,7 +31,7 @@ class _SystemConfigState extends State<SystemConfig> {
   List<DeviceInfo> _sensors = [];
   List<int> _selectedSensor;
   Map<int, int> _sysCfg = {};
-  bool _isSending = false, _isTablet = false, _cityNotSelected = false;
+  bool _isSending = false, _isTablet = false, _cityNotSelected = false, _paramConfirmError = false, _returnFromParam = false;
   Map _stateCities = {};
   int _stateId, _cityId;
   List _cityList = [];
@@ -138,13 +138,17 @@ class _SystemConfigState extends State<SystemConfig> {
                             nuid: widget._nuid,
                           ),
                         ),
-                      );
+                      ).then((value) => _returnFromParam = true);
                     }
                   : null,
               child: Text(
                 'Change system parameter',
                 style: TextStyle(
-                  color: (_com.connection == Connection.local) ? AppTheme.mainColor : Colors.grey,
+                  color: (_paramConfirmError)
+                      ? Colors.red
+                      : (_com.connection != Connection.local)
+                          ? Colors.grey
+                          : AppTheme.mainColor,
                   fontSize: _screenHeight * 0.025,
                 ),
               ),
@@ -282,7 +286,7 @@ class _SystemConfigState extends State<SystemConfig> {
                 TextButton(
                   onPressed: () {
                     _com.resetFactory(false).then((value) {
-                      widget._onBack();
+                      if (value != null) widget._onBack();
                     });
                   },
                   child: Text(
@@ -336,12 +340,18 @@ class _SystemConfigState extends State<SystemConfig> {
                         _sysCfg[_units[i].uadd] = _sensors[_selectedSensor[i]].uadd;
                       }
                     }
+                    _paramConfirmError = false;
+                    if (!_returnFromParam) {
+                      setState(() {
+                        _paramConfirmError = true;
+                      });
+                    }
                     _cityNotSelected = false;
                     if (_cityId == null)
                       setState(() {
                         _cityNotSelected = true;
                       });
-                    if (_isAllMaped && _cityId != null) {
+                    if (_isAllMaped && _cityId != null && !_paramConfirmError) {
                       setState(() {
                         _validationMode = AutovalidateMode.onUserInteraction;
                       });
@@ -349,24 +359,25 @@ class _SystemConfigState extends State<SystemConfig> {
                         setState(() {
                           _isSending = true;
                         });
-                        _com
-                            .sensorMapping(_sysCfg)
-                            .then((value) => widget
-                                    ._onNext(
-                                  _sysCfg,
-                                  _adminUsernameController.text,
-                                  _cityList[_cityId]['Fa'],
-                                  _cityList[_cityId]['En'],
-                                )
-                                    .then((val) {
-                                  if (val == false)
-                                    setState(() {
-                                      _isSending = false;
-                                    });
-                                }))
-                            .onError((error, stackTrace) {
+                        _com.sensorMapping(_sysCfg).then((value) {
+                          widget
+                              ._onNext(
+                            _sysCfg,
+                            _adminUsernameController.text,
+                            _cityList[_cityId]['Fa'],
+                            _cityList[_cityId]['En'],
+                          )
+                              .then((val) {
+                            if (val == false)
+                              setState(() {
+                                _isSending = false;
+                              });
+                          });
+                        }).onError((error, stackTrace) {
                           print(error);
-                          _isSending = false;
+                          setState(() {
+                            _isSending = false;
+                          });
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               backgroundColor: Colors.red[700],

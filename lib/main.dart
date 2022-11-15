@@ -93,7 +93,7 @@ class _MyAppState extends State<MyApp> {
             }
 
             if (snapshot.data == true) {
-              startKioskMode();
+              // startKioskMode();
               try {
                 Map user = storage.getItem('user');
                 if (user != null) {

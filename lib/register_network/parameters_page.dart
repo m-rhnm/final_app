@@ -137,213 +137,200 @@ class _ParametersPageState extends State<ParametersPage> {
     _screenWidth = MediaQuery.of(context).size.width;
     _screenHeight = MediaQuery.of(context).size.height;
     _isTablet = Defines.checkisTablet(context);
-    return Scaffold(
-      backgroundColor: AppTheme.mainBackgroud,
-      body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).requestFocus(FocusNode());
-        },
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
-            vertical: _screenHeight * 0.03,
-          ),
-          child: Column(
-            children: [
-              SizedBox(
-                height: _screenHeight * 0.03,
-              ),
-              Text(
-                'System Parameters',
-                style: TextStyle(fontSize: _screenHeight * 0.035),
-              ),
-              SizedBox(
-                height: _screenHeight * 0.05,
-              ),
-              Container(
-                height: _screenHeight * 0.73,
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      ExpansionTile(
-                        initiallyExpanded: true,
-                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                        title: Text(
-                          'Unit\'s Parameters',
-                          style: TextStyle(fontSize: _screenHeight * 0.022),
-                        ),
-                        children: List.generate(
-                          widget._units.length,
-                          (index) {
-                            return ExpansionTile(
-                              title: Text(
-                                '${widget._units[index].name}',
-                                style: TextStyle(fontSize: _screenHeight * 0.02),
-                              ),
-                              childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                              children: [
-                                aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
-                                fanSpeedTable(
-                                    controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
-                                filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
-                                filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                      ExpansionTile(
-                        initiallyExpanded: true,
-                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                        title: Text(
-                          'ُSensor\'s Parameters',
-                          style: TextStyle(fontSize: _screenHeight * 0.022),
-                        ),
-                        children: [
-                          for (DeviceInfo sensor in widget._sensors)
-                            ExpansionTile(
-                              title: Text(
-                                '${sensor.name}',
-                                style: TextStyle(fontSize: _screenHeight * 0.02),
-                              ),
-                              childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'PMx Sensor Life', controller: controllers['sensors'][sensor.name]['PmxLS'])),
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'PMx Sensor Remain',
-                                            controller: controllers['sensors'][sensor.name]['PmxLSR'])),
-                                  ],
+    return WillPopScope(
+      onWillPop: () async {
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: AppTheme.mainBackgroud,
+        body: GestureDetector(
+          onTap: () {
+            FocusScope.of(context).requestFocus(FocusNode());
+          },
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: _isTablet ? _screenWidth * 0.35 : _screenWidth * 0.05,
+              vertical: _screenHeight * 0.03,
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: _screenHeight * 0.03,
+                ),
+                Text(
+                  'System Parameters',
+                  style: TextStyle(fontSize: _screenHeight * 0.035),
+                ),
+                SizedBox(
+                  height: _screenHeight * 0.05,
+                ),
+                Container(
+                  height: _screenHeight * 0.73,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        ExpansionTile(
+                          initiallyExpanded: true,
+                          childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                          title: Text(
+                            'Unit\'s Parameters',
+                            style: TextStyle(fontSize: _screenHeight * 0.022),
+                          ),
+                          children: List.generate(
+                            widget._units.length,
+                            (index) {
+                              return ExpansionTile(
+                                title: Text(
+                                  '${widget._units[index].name}',
+                                  style: TextStyle(fontSize: _screenHeight * 0.02),
                                 ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'CO2 Sensor Life', controller: controllers['sensors'][sensor.name]['Co2LS'])),
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'CO2 Sensor Remain',
-                                            controller: controllers['sensors'][sensor.name]['Co2LSR'])),
-                                  ],
+                                childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                                children: [
+                                  aqiTable(controllers['units'][widget._units[index].name]['aqi'], widget._units[index].uadd),
+                                  fanSpeedTable(
+                                      controllers['units'][widget._units[index].name]['fanspeed'], widget._units[index].uadd),
+                                  filterTable(controllers['units'][widget._units[index].name], widget._units[index].uadd),
+                                  filterLife(controllers['units'][widget._units[index].name], widget._units[index].uadd),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        ExpansionTile(
+                          initiallyExpanded: true,
+                          childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                          title: Text(
+                            'ُSensor\'s Parameters',
+                            style: TextStyle(fontSize: _screenHeight * 0.022),
+                          ),
+                          children: [
+                            for (DeviceInfo sensor in widget._sensors)
+                              ExpansionTile(
+                                title: Text(
+                                  '${sensor.name}',
+                                  style: TextStyle(fontSize: _screenHeight * 0.02),
                                 ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'VOC Sensor Life', controller: controllers['sensors'][sensor.name]['vocLS'])),
-                                    Expanded(
-                                        child: textInput(
-                                            title: 'VOC Sensor Remain',
-                                            controller: controllers['sensors'][sensor.name]['vocLSR'])),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        widget._com
-                                            .setSystemParameters(
-                                                controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
-                                            .then((value) => showConfirm());
-                                      },
-                                      child: Text(
-                                        'Apply',
-                                        style: TextStyle(color: Colors.white),
+                                childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'PMx Sensor Life',
+                                              controller: controllers['sensors'][sensor.name]['PmxLS'])),
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'PMx Sensor Remain',
+                                              controller: controllers['sensors'][sensor.name]['PmxLSR'])),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'CO2 Sensor Life',
+                                              controller: controllers['sensors'][sensor.name]['Co2LS'])),
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'CO2 Sensor Remain',
+                                              controller: controllers['sensors'][sensor.name]['Co2LSR'])),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'VOC Sensor Life',
+                                              controller: controllers['sensors'][sensor.name]['vocLS'])),
+                                      Expanded(
+                                          child: textInput(
+                                              title: 'VOC Sensor Remain',
+                                              controller: controllers['sensors'][sensor.name]['vocLSR'])),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      ElevatedButton(
+                                        onPressed: () {
+                                          widget._com
+                                              .setSystemParameters(
+                                                  controllers['sensors'][sensor.name], sensor.uadd, 'set-life-span')
+                                              .then((value) => showConfirm());
+                                        },
+                                        child: Text(
+                                          'Apply',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
-                      ExpansionTile(
-                        initiallyExpanded: true,
-                        title: Text(
-                          'AQI Table',
-                          style: TextStyle(fontSize: _screenHeight * 0.022),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                          ],
                         ),
-                        childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
-                        children: [
-                          rangeSelector('PM2.5 Ranges', controllers['sensors']['pm2.5'], 'PM2.5'),
-                          rangeSelector('PM10 Ranges', controllers['sensors']['pm10'], 'PM10'),
-                          rangeSelector('AQI Ranges', controllers['sensors']['aqi'], 'AQI'),
-                        ],
-                      ),
-                    ],
+                        ExpansionTile(
+                          initiallyExpanded: true,
+                          title: Text(
+                            'AQI Table',
+                            style: TextStyle(fontSize: _screenHeight * 0.022),
+                          ),
+                          childrenPadding: EdgeInsets.only(left: _screenHeight * 0.03),
+                          children: [
+                            rangeSelector('PM2.5 Ranges', controllers['sensors']['pm2.5'], 'PM2.5'),
+                            rangeSelector('PM10 Ranges', controllers['sensors']['pm10'], 'PM10'),
+                            rangeSelector('AQI Ranges', controllers['sensors']['aqi'], 'AQI'),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                height: _screenHeight * 0.02,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        fontSize: _screenHeight * 0.02,
-                        color: AppTheme.mainColor,
+                SizedBox(
+                  height: _screenHeight * 0.02,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // TextButton(
+                    //   onPressed: () {
+                    //     Navigator.pop(context);
+                    //   },
+                    //   child: Text(
+                    //     'Cancel',
+                    //     style: TextStyle(
+                    //       fontSize: _screenHeight * 0.02,
+                    //       color: AppTheme.mainColor,
+                    //     ),
+                    //   ),
+                    // ),
+                    // VerticalDivider(color: AppTheme.mainBackgroud),
+                    InkWell(
+                      splashColor: Colors.white.withOpacity(0.3),
+                      child: Ink(
+                        height: _screenHeight * 0.05,
+                        width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
+                        decoration: BoxDecoration(
+                          color: AppTheme.mainColor,
+                          borderRadius: BorderRadius.circular(50.0),
+                        ),
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Done',
+                            style: TextStyle(
+                              fontSize: _screenHeight * 0.025,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
+                      onTap: ask2BeSure,
                     ),
-                  ),
-                  VerticalDivider(color: AppTheme.mainBackgroud),
-                  InkWell(
-                    splashColor: Colors.white.withOpacity(0.3),
-                    child: Ink(
-                      height: _screenHeight * 0.05,
-                      width: _isTablet ? _screenWidth * 0.15 : _screenWidth * 0.25,
-                      decoration: BoxDecoration(
-                        color: AppTheme.mainColor,
-                        borderRadius: BorderRadius.circular(50.0),
-                      ),
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: (_isSending)
-                            ? Container(
-                                height: _screenHeight * 0.03,
-                                width: _screenHeight * 0.03,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3.0,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                ),
-                              )
-                            : Text(
-                                'Done',
-                                style: TextStyle(
-                                  fontSize: _screenHeight * 0.025,
-                                  color: Colors.white,
-                                ),
-                              ),
-                      ),
-                    ),
-                    onTap: () {
-                      setState(() {
-                        _isSending = true;
-                      });
-                      widget._com.sendSystemParams(controllers, widget._nuid).then((value) {
-                        if (mounted) {
-                          setState(() {
-                            _isSending = false;
-                          });
-                          if (value) Navigator.pop(context);
-                        }
-                      });
-                    },
-                  ),
-                ],
-              )
-            ],
+                  ],
+                )
+              ],
+            ),
           ),
         ),
       ),
@@ -789,6 +776,142 @@ class _ParametersPageState extends State<ParametersPage> {
           textAlign: TextAlign.center,
         ),
       ),
+    );
+  }
+
+  void ask2BeSure() {
+    showModalBottomSheet(
+      backgroundColor: AppTheme.mainBackgroud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+      ),
+      context: context,
+      builder: (BuildContext context) {
+        double _modalHeight = MediaQuery.of(context).size.height;
+        double _modalWidth = MediaQuery.of(context).size.width;
+        return Container(
+          padding: EdgeInsets.only(top: _modalHeight * 0.03),
+          alignment: Alignment.center,
+          height: _modalHeight * 0.20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: _modalHeight * 0.025,
+                    color: Colors.black,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(text: 'Are you sure about the changes?\n'),
+                    TextSpan(
+                      text: 'You can change the parameters only once!!!',
+                      style: TextStyle(
+                        color: Colors.amber,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(
+                color: AppTheme.mainBackgroud,
+                height: _modalHeight * 0.03,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.mainColor, width: 1.5),
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          'No',
+                          style: TextStyle(
+                            fontSize: _modalHeight * 0.025,
+                            color: AppTheme.mainColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  InkWell(
+                    splashColor: Colors.white.withOpacity(0.3),
+                    child: Ink(
+                      height: _modalHeight * 0.05,
+                      width: _modalWidth * 0.35,
+                      decoration: BoxDecoration(
+                        color: AppTheme.mainColor,
+                        borderRadius: BorderRadius.circular(50.0),
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: (_isSending)
+                            ? Container(
+                                height: _screenHeight * 0.03,
+                                width: _screenHeight * 0.03,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.0,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : Text(
+                                'Yes',
+                                style: TextStyle(
+                                  fontSize: _modalHeight * 0.025,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                    onTap: () {
+                      if (!_isSending) {
+                        setState(() {
+                          _isSending = true;
+                        });
+                      }
+                      widget._com.sendSystemParams(controllers, widget._nuid).then((value) {
+                        if (mounted) {
+                          setState(() {
+                            _isSending = false;
+                          });
+                          if (value) {
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: Colors.red[700],
+                                content: Text(
+                                  'Failed to send data to the server!',
+                                  style: TextStyle(fontSize: MediaQuery.of(context).size.height * 0.02),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

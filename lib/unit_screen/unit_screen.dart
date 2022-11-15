@@ -22,7 +22,7 @@ class _UnitScreenState extends State<UnitScreen> {
   List<Unit> units = [];
   bool _isTablet = false, _loading = true, _loadingFailed = false, _loadingChart = false;
 
-  List<List<ChartData>> unitsChart = [];
+  Map<String, List<ChartData>> unitsChart = {};
 
   Timer updateTimer;
   @override
@@ -74,7 +74,11 @@ class _UnitScreenState extends State<UnitScreen> {
               unit: _loading ? Unit() : units[index],
               communication: widget._com,
               update: shouldUpdate,
-              chartData: unitsChart.isEmpty | _loadingChart ? [] : unitsChart[index],
+              chartData: unitsChart.isEmpty | _loadingChart
+                  ? []
+                  : (unitsChart[units[index].getUnitTitle()] == null)
+                      ? []
+                      : unitsChart[units[index].getUnitTitle()],
               loading: _loading,
               loadingFailed: _loadingFailed,
               loadingChart: _loadingChart,
@@ -103,7 +107,7 @@ class _UnitScreenState extends State<UnitScreen> {
       });
     }
     bool _failed = true;
-    unitsChart = [];
+    unitsChart = {};
     List<Unit> uintData = await widget._com.getUnitsState();
     if (uintData.length > 0) {
       units = uintData;
@@ -112,7 +116,7 @@ class _UnitScreenState extends State<UnitScreen> {
       _loadingFailed = _failed;
       if (mounted) setState(() {});
       if (widget.isTablet) {
-        List<List<ChartData>> chart = await widget._com.getUnitsChart();
+        Map<String, List<ChartData>> chart = await widget._com.getUnitsChart();
         unitsChart = chart;
       }
     }

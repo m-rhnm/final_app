@@ -67,6 +67,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
                     ? WifiConnectionScreen(
                         next: selectWifiNext,
                         back: selectWifiBack,
+                        nuid: (widget._isNew) ? _nuid : widget._user['data']['network']['nuid'],
                         isNew: widget._isNew,
                       )
                     : (_step == 2)
@@ -148,7 +149,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
 
   void addDeviceBack() {
     setState(() {
-      _step = 1;
+      _step = 0;
     });
   }
 
@@ -181,7 +182,7 @@ class _RegisterNetworkState extends State<RegisterNetwork> {
 
   void sysConfBack() {
     setState(() {
-      _step = 1;
+      _step = 0;
     });
   }
 }

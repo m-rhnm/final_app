@@ -231,6 +231,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                   ),
                   onTap: () async {
                     if (!_loading) {
+                      // widget._onNext();
                       setState(() {
                         _loading = true;
                       });
@@ -256,7 +257,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                               SnackBar(
                                 backgroundColor: Colors.red[700],
                                 content: Text(
-                                  'Failed send packet. Try agian!',
+                                  'Failed to send packet. Try agian!',
                                   style: TextStyle(fontSize: _screenHeight * 0.02),
                                   textAlign: TextAlign.center,
                                 ),
@@ -271,7 +272,7 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                             SnackBar(
                               backgroundColor: Colors.red[700],
                               content: Text(
-                                'Connect to Wrong AP',
+                                'Connected to the Wrong AP',
                                 style: TextStyle(fontSize: _screenHeight * 0.02),
                                 textAlign: TextAlign.center,
                               ),

@@ -19,8 +19,8 @@ class Communication {
   int _cnt;
   Timer localCheckTimer;
 
-  static const server_url = 'app.icare-iaq.com'; //'icare.raiwan.ir';
-  static const server_uri = '/api/v1';
+  static const server_url = 'dev.icare-iaq.com'; //'icare.raiwan.ir';
+  static const server_uri = '/api';
 
   Communication({String nuid, String url, Map user}) {
     _nuid = nuid;
@@ -112,23 +112,25 @@ class Communication {
     _cnt++;
   }
 
-  Future<Map> getData(String uri, Map requestBody) async {
+  Future<Map> getData(String uri, Map requestBody, {String version = 'v1'}) async {
     String _bodyString = jsonEncode(requestBody);
     // print(_bodyString);
     try {
       Uri url = Uri.http((connection == Connection.local) ? '$_localUrl' : server_url,
-          (connection == Connection.local) ? '/$uri' : server_uri + '/$uri');
+          (connection == Connection.local) ? '/$uri' : server_uri + '/$version' + '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         if (connection != Connection.local) 'Authorization': 'Bearer ' + _user['token'],
       });
+      // print(response.statusCode);
       if (response.statusCode == 200) {
         if (connection == Connection.noConnection) connection = Connection.internet;
-        Map decode = jsonDecode(response.body);
-        return decode;
-      }
+      } else if (connection == Connection.local) return null;
+
+      Map decode = jsonDecode(response.body);
+      return decode;
     } catch (error) {
       if (error is SocketException) {
         if (connection == Connection.local)
@@ -140,22 +142,26 @@ class Communication {
     return null;
   }
 
-  Future<Map> getDataFromServer(String uri, Map requestBody, {bool register = false}) async {
+  Future<Map> getDataFromServer(String uri, Map requestBody, {bool register = false, String version = 'v1'}) async {
     String _bodyString = jsonEncode(requestBody);
     // print(_bodyString);
     try {
-      Uri url = Uri.http(server_url, server_uri + '/$uri');
+      Uri url = Uri.http(server_url, server_uri + '/$version' + '/$uri');
       print(url);
+      // print(_bodyString);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         if (!register) 'Authorization': 'Bearer ' + _user['token'],
       });
+      // print(response.statusCode);
+      // print(response.body);
       if (response.statusCode == 200) {
         if (connection == Connection.noConnection) connection = Connection.internet;
-        Map decode = jsonDecode(response.body);
-        return decode;
       }
+
+      Map decode = jsonDecode(response.body);
+      return decode;
     } catch (error) {
       print(error);
     }
@@ -281,7 +287,7 @@ class Communication {
       if (connection == Connection.internet && responseBody['status'] == 200)
         responseBody = responseBody['data']['home'];
       else if (connection == Connection.internet) responseBody = null;
-      print(responseBody);
+      // print(responseBody);
       HomeScreenData home = HomeScreenData(
         aqi: int.parse(responseBody['AQI']),
         hum: int.parse(responseBody['Hum']),
@@ -359,6 +365,7 @@ class Communication {
         'nuid': _nuid,
       };
       Map responseBody = await getDataFromServer('weather-data', requestBody);
+
       Map city = {'aqi': 0};
       // print(responseBody['data']['weather']);
       city['aqi'] = responseBody['data']['weather']['aqi'];
@@ -374,33 +381,40 @@ class Communication {
     try {
       Uri url = Uri.http('192.168.4.1', '/registration-process');
       var response = await http.post(url,
-          body: jsonEncode({'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri}));
-      if (response.statusCode == 200) {
-        Map res = await getDataFromServer(
-          'network/setup',
-          {'type': 'connection', 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri},
-          register: true,
-        );
-        if (res['status'] == 200) return true;
-      }
+          body: jsonEncode(
+              {'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri + '/v1'}));
+      if (response.statusCode == 200) return true;
     } catch (e) {
-      throw (e);
+      return false;
+      // throw (e);
+    }
+    return false;
+  }
+
+  Future<bool> sendSSID2Server(String ssid, String pass, String nuid) async {
+    try {
+      Map res = await getDataFromServer(
+        'network/setup',
+        {'type': 'connection', 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri + '/v1'},
+        register: true,
+        version: 'v2',
+      );
+      if (res['status'] == 200) return true;
+    } catch (e) {
+      print(e);
+      return false;
     }
     return false;
   }
 
   Future<Map> sendSignUp(String username, String password, String phoneNumber) async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/signup',
-          {'username': username, 'phone': phoneNumber, 'password': password, 'password_confirmation': password});
-      print(url);
-      var response = await http.post(url, headers: {'Accept': 'application/json'});
-      if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-
-        // print(res);
-        return res;
-      }
+      Map res = await getDataFromServer(
+        'signup',
+        {'username': username, 'phone': phoneNumber, 'password': password, 'password_confirmation': password},
+        register: true,
+      );
+      return res;
     } catch (error) {
       print(error);
     }
@@ -409,65 +423,39 @@ class Communication {
 
   Future<Map> sendSignIn(String phoneNumber, String password, String fcmToken) async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/login');
-      print(url);
-      var response = await http.post(url,
-          headers: {'Accept': 'application/json'}, body: {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken});
-      print(response.statusCode);
-      if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-        return res;
-      }
+      Map res = await getDataFromServer(
+        'login',
+        {'phone': phoneNumber, 'password': password, 'fcm_token': fcmToken},
+        register: true,
+      );
+      return res;
     } catch (error) {
-      throw (error);
+      print(error);
     }
     return null;
   }
 
   Future<Map> getNetworkID() async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/network/create');
-      print(url);
-      var response = await http.post(url, headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer ' + _user['token'],
-      });
-      if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-        // print(res);
-        return res;
-      }
+      Map res = await getDataFromServer('network/create', {});
+      return res;
     } catch (error) {
       // throw (error);
       return null;
     }
-    return null;
   }
 
   Future<bool> sendAdminUser(String phone, String city, String cityEn) async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/network/register');
-      print(url);
-      var response = await http.post(
-        url,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer ' + _user['token'],
-        },
-        body: {'phone': phone, 'city': city, 'city_en': cityEn},
-      );
-      if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-        // print(res);
-        if (res['status'] == 200)
-          return true;
-        else
-          return false;
-      }
+      Map res = await getDataFromServer('network/register', {'phone': phone, 'city': city, 'city_en': cityEn});
+      if (res['status'] == 200)
+        return true;
+      else
+        return false;
     } catch (error) {
-      throw (error);
+      print(error);
+      return null;
     }
-    return null;
   }
 
   Future<Map> addDevice() async {
@@ -488,13 +476,20 @@ class Communication {
   Future<Map> resetFactory(bool checkLifeSpan) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
+    Map serverRequest = {'nuid': _nuid, 'password': 'Raiwan@2021'};
     try {
-      Map responseBody = await getData('reset-factory', requestBody);
-      // print(responseBody);
-      return responseBody;
+      Map res;
+      if (!checkLifeSpan) res = await getDataFromServer('reset-factory', serverRequest, register: true);
+      print(res);
+      if (res['status'] == 200 || checkLifeSpan) {
+        Map responseBody = await getData('reset-factory', requestBody);
+        // print(responseBody);
+        return responseBody;
+      }
     } catch (e) {
-      throw (e);
+      return null;
     }
+    return null;
   }
 
   Future<void> setDevicesName(List<DeviceInfo> devices) async {
@@ -519,7 +514,12 @@ class Communication {
         else
           requestBody['Sensor${devices[i].uadd}'] = devices[i].name;
       }
-      Map res = await getDataFromServer('network/setup', requestBody, register: true);
+      Map res = await getDataFromServer(
+        'network/setup',
+        requestBody,
+        register: true,
+        version: 'v2',
+      );
       if (res['status'] != 200) throw Exception('server error!');
       // Map responseBody = await getData('set-device-name', requestBody);
       // print(responseBody);
@@ -542,7 +542,12 @@ class Communication {
     try {
       await getData('sensor-mapping', requestBody);
       requestBody['type'] = 'map';
-      Map res = await getDataFromServer('network/setup', requestBody, register: true);
+      Map res = await getDataFromServer(
+        'network/setup',
+        requestBody,
+        register: true,
+        version: 'v2',
+      );
       if (res['status'] != 200) throw Exception('server error!');
       // Map responseBody = await getData('sensor-mapping', requestBody);
       // print(responseBody);
@@ -554,53 +559,28 @@ class Communication {
 
   Future<Map> getRegisteredUser() async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/network/get');
-      print(url);
-      var response = await http.post(
-        url,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer ' + _user['token'],
-        },
-      );
-      if (response.statusCode == 200) {
-        Map res = jsonDecode(response.body);
-        // print(res);
-        return res;
-      }
+      Map res = await getDataFromServer('network/get', {});
+      return res;
     } catch (e) {
       print(e);
       return null;
     }
-    return null;
   }
 
   Future<bool> manageRegisteredUser(String phone, String type) async {
     try {
-      Uri url = Uri.http(server_url, server_uri + '/network/manage-users');
-      print(url);
-      var response = await http.post(
-        url,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer ' + _user['token'],
-        },
-        body: {
-          'phone': phone,
-          'type': type,
-        },
-      );
-      if (response.statusCode == 200) {
-        jsonDecode(response.body);
-        // Map res = jsonDecode(response.body);
-        // print(res);
+      Map res = await getDataFromServer('network/manage-users', {
+        'phone': phone,
+        'type': type,
+      });
+      if (res['status'] == 200)
         return true;
-      }
+      else
+        return false;
     } catch (e) {
       print(e);
       return false;
     }
-    return false;
   }
 
   Future<void> resetUnitfilter(Unit unit, String tag) async {
@@ -687,8 +667,8 @@ class Communication {
     return [];
   }
 
-  Future<List<List<ChartData>>> getUnitsChart() async {
-    List<List<ChartData>> unitsChartData = [];
+  Future<Map<String, List<ChartData>>> getUnitsChart() async {
+    Map<String, List<ChartData>> unitsChartData = {};
     try {
       int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
       Map requestBody = {
@@ -700,21 +680,20 @@ class Communication {
         responseBody = responseBody['data']['units'];
       else
         responseBody = {};
-      // print(responseBody['Unit2']);
       for (int i = 0; i < responseBody.length; i++) {
-        String key = responseBody.keys.elementAt(i);
-        Map data = responseBody[key].length == 0 ? {} : responseBody[key];
+        String name = responseBody.keys.elementAt(i);
+        Map data = responseBody[name].length == 0 ? {} : responseBody[name];
         List<ChartData> unitChartData = [];
         for (int j = 0; j < data.length; j++) {
-          key = data.keys.elementAt(j);
+          String key = data.keys.elementAt(j);
           unitChartData.add(ChartData(DateTime.parse(key), data[key]));
         }
-        unitsChartData.add(unitChartData);
+        unitsChartData.addAll({name: unitChartData});
       }
       return unitsChartData;
     } catch (e) {
       print(e);
-      unitsChartData = [];
+      unitsChartData = {};
     }
     return unitsChartData;
   }
@@ -757,10 +736,10 @@ class Communication {
       Directory tempDir = Directory('/storage/emulated/0/Download');
       var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.xlsx';
 
-      Uri url = Uri.http(server_url, server_uri + '/sensors-excel', {
+      Uri url = Uri.http(server_url, server_uri + '/v1' + '/sensors-excel', {
         'uadd': sensor.getSensorID().toString(),
       });
-      print(url);
+      // print(url);
       var response = await http.get(url, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
@@ -861,9 +840,8 @@ class Communication {
         'type': 'param',
         'nuid': nuid,
         'units': {},
-        'sensors': {
-          'general': {},
-        }
+        'sensors': {},
+        'general': {},
       };
 
       Map units = params['units'];
@@ -902,17 +880,22 @@ class Communication {
             });
           }
         } else {
-          requestBody['sensors']['general'].addAll({name: {}});
+          requestBody['general'].addAll({name: {}});
           for (int j = 0; j < sensor.length; j++) {
             String param = sensor.keys.elementAt(j);
-            requestBody['sensors']['general'][name].addAll({
+            requestBody['general'][name].addAll({
               '${param}_$name': sensor[param].text,
             });
           }
         }
       }
-      print(requestBody);
-      Map responseBody = await getDataFromServer('network/setup', requestBody);
+      Map responseBody = await getDataFromServer(
+        'network/setup',
+        requestBody,
+        register: true,
+        version: 'v2',
+      );
+      // print(responseBody);
       if (responseBody['status'] == 200) return true;
     } catch (e) {
       print(e);
@@ -928,7 +911,7 @@ class Communication {
         'Date': '${now.year}/${now.month}/${now.day} ${now.hour}:00',
         'type': '1',
       });
-      print(url);
+      // print(url);
       var response = await http.post(url);
       if (response.statusCode == 200) {
         Map decode = jsonDecode(response.body);
