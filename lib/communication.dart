@@ -19,7 +19,7 @@ class Communication {
   int _cnt;
   Timer localCheckTimer;
 
-  static const server_url = 'dev.icare-iaq.com'; //'icare.raiwan.ir';
+  static const server_url = 'app.icare-iaq.com'; //'icare.raiwan.ir';
   static const server_uri = '/api';
 
   Communication({String nuid, String url, Map user}) {
