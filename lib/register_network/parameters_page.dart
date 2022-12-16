@@ -292,19 +292,19 @@ class _ParametersPageState extends State<ParametersPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    // TextButton(
-                    //   onPressed: () {
-                    //     Navigator.pop(context);
-                    //   },
-                    //   child: Text(
-                    //     'Cancel',
-                    //     style: TextStyle(
-                    //       fontSize: _screenHeight * 0.02,
-                    //       color: AppTheme.mainColor,
-                    //     ),
-                    //   ),
-                    // ),
-                    // VerticalDivider(color: AppTheme.mainBackgroud),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: _screenHeight * 0.02,
+                          color: AppTheme.mainColor,
+                        ),
+                      ),
+                    ),
+                    VerticalDivider(color: AppTheme.mainBackgroud),
                     InkWell(
                       splashColor: Colors.white.withOpacity(0.3),
                       child: Ink(

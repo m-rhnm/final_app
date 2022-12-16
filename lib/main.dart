@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:wakelock/wakelock.dart';
-import 'package:kiosk_mode/kiosk_mode.dart';
-import 'package:auto_start_flutter/auto_start_flutter.dart';
 
 import 'main_screen.dart';
 import 'log_in/signin.dart';
@@ -47,22 +45,7 @@ class _MyAppState extends State<MyApp> {
         _isReady = true;
       });
     });
-    initAutoStart();
     super.initState();
-  }
-
-  //initializing the autoStart with the first build.
-  Future<void> initAutoStart() async {
-    try {
-      //check auto-start availability.
-      var test = await isAutoStartAvailable;
-      print(test);
-      //if available then navigate to auto-start setting page.
-      if (test) await getAutoStartPermission();
-    } on PlatformException catch (e) {
-      print(e);
-    }
-    if (!mounted) return;
   }
 
   @override
@@ -93,7 +76,6 @@ class _MyAppState extends State<MyApp> {
             }
 
             if (snapshot.data == true) {
-              // startKioskMode();
               try {
                 Map user = storage.getItem('user');
                 if (user != null) {
