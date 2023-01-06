@@ -713,13 +713,17 @@ class Communication {
         data = responseBody['data']['home'];
       else
         data = [];
+      String lastDate;
       for (int i = 0; i < data.length; i++) {
         // String key = data.keys.elementAt(i);
-        homeChartData.add(ChartData(
-          DateTime.parse(data[i]['date']),
-          data[i]['AQI'] != null ? int.parse(data[i]['AQI']) : -1,
-          secondValue: data[i]['AQI_out'] != null ? data[i]['AQI_out'] : -1,
-        ));
+        if (lastDate != data[i]['date']) {
+          homeChartData.add(ChartData(
+            DateTime.parse(data[i]['date']),
+            data[i]['AQI'] != null ? int.parse(data[i]['AQI']) : -1,
+            secondValue: data[i]['AQI_out'] != null ? data[i]['AQI_out'] : -1,
+          ));
+        }
+        lastDate = data[i]['date'];
       }
     } catch (e) {
       print(e);
