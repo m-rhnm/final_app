@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
@@ -19,7 +20,7 @@ class Communication {
   int _cnt;
   Timer localCheckTimer;
 
-  static const server_url = 'app.icare-iaq.com'; //'icare.raiwan.ir';
+  static const server_url = 'dev.icare-iaq.com'; //'icare.raiwan.ir';
   static const server_uri = '/api';
 
   Communication({String nuid, String url, Map user}) {
@@ -476,20 +477,19 @@ class Communication {
   Future<Map> resetFactory(bool checkLifeSpan) async {
     int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
     Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
-    Map serverRequest = {'nuid': _nuid, 'password': 'Raiwan@2021'};
+    // Map serverRequest = {'nuid': _nuid, 'password': 'Raiwan@2021'};
     try {
-      Map res;
-      if (!checkLifeSpan) res = await getDataFromServer('reset-factory', serverRequest, register: true);
-      print(res);
-      if (res['status'] == 200 || checkLifeSpan) {
-        Map responseBody = await getData('reset-factory', requestBody);
-        // print(responseBody);
-        return responseBody;
-      }
+      // Map res;
+      // res = await getDataFromServer('reset-factory', serverRequest, register: true);
+      // print(res);
+      // if ( checkLifeSpan) {
+      Map responseBody = await getData('reset-factory', requestBody);
+      // print(responseBody);
+      return responseBody;
+      // }
     } catch (e) {
       return null;
     }
-    return null;
   }
 
   Future<void> setDevicesName(List<DeviceInfo> devices) async {
@@ -910,15 +910,43 @@ class Communication {
   Future<Map> getCities() async {
     Map stateCity = {};
     Jalali now = Jalali.now();
-    try {
-      Uri url = Uri.https('aqms.doe.ir', '/Home/GetAQIDataByRegion/', {
-        'Date': '${now.year}/${now.month}/${now.day} ${now.hour}:00',
-        'type': '1',
-      });
-      // print(url);
-      var response = await http.post(url);
-      if (response.statusCode == 200) {
-        Map decode = jsonDecode(response.body);
+    int nbRetry = 0;
+    var response;
+    Uri url = Uri.https('aqms.doe.ir', '/Home/GetAQIDataByRegion/', {
+      'Date': '${now.year}/${now.month}/${now.day} ${now.hour}:00',
+      'type': '1',
+    });
+    print(url);
+    while (stateCity.isEmpty && nbRetry < 5) {
+      nbRetry++;
+      try {
+        response = await http.post(url);
+        if (response.statusCode == 200) {
+          Map decode = jsonDecode(response.body);
+          List data = decode['Data'];
+          List.generate(data.length, (index) {
+            stateCity.update(
+              data[index]['StateName_En'],
+              (value) {
+                value.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+                return value;
+              },
+              ifAbsent: () {
+                List _cities = List.empty(growable: true);
+                _cities.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+                return _cities;
+              },
+            );
+          });
+        }
+      } on Exception catch (e) {
+        print('Get City Error: $e');
+      }
+    }
+    if (stateCity.isEmpty) {
+      try {
+        String str = await rootBundle.loadString('assets/savedStateCity.json');
+        Map decode = jsonDecode(str);
         List data = decode['Data'];
         List.generate(data.length, (index) {
           stateCity.update(
@@ -934,13 +962,12 @@ class Communication {
             },
           );
         });
+      } catch (e) {
+        print(e);
       }
-      // print(stateCity);
-      return stateCity;
-    } catch (e) {
-      print(e);
-      return stateCity;
     }
+    // print(stateCity);
+    return stateCity;
   }
 }
 

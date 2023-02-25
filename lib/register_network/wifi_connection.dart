@@ -292,9 +292,9 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
   }
 
   void scanWiFi() async {
-    if (await WiFiScan.instance.hasCapability()) {
+    if (await WiFiScan.instance.canGetScannedResults(askPermissions: true) == CanGetScannedResults.yes) {
       if (mounted) setState(() => ssidList = []);
-      final error = await WiFiScan.instance.startScan(askPermissions: true);
+      final error = await WiFiScan.instance.startScan();
       if (error != null) {
         print(error);
       }
@@ -303,11 +303,7 @@ class _WifiConnectionScreenState extends State<WifiConnectionScreen> {
 
   void startListeningToScanResults() {
     WiFiScan.instance.onScannedResultsAvailable.listen((result) {
-      if (result.hasError) {
-        print(result.error);
-      } else {
-        if (mounted) setState(() => ssidList = result.value);
-      }
+      if (mounted) setState(() => ssidList = result);
     });
   }
 }

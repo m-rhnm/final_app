@@ -31,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _screenWidth, _screenHeight;
   List<ChartData> chartData = [];
 
-  Timer updateTimer;
+  Timer updateDataTimer, updateWeatherChartTimer;
 
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   @override
@@ -50,7 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
-    timerCallback(updateTimer);
+    dataTimerCallback(updateDataTimer);
+    weatherChartTimerCallback(updateWeatherChartTimer);
     super.initState();
   }
 
@@ -61,7 +62,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    updateTimer.cancel();
+    updateDataTimer.cancel();
+    updateWeatherChartTimer.cancel();
     _lastState.ready.then((value) async {
       await _lastState.setItem('homeScreen', _homeData.toMap());
       await _lastState.setItem('cityCondition', city);
@@ -77,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         await refreshData();
+        await refreshWeatherChart();
         return;
       },
       child: SingleChildScrollView(
@@ -230,10 +233,17 @@ class _HomeScreenState extends State<HomeScreen> {
     tags = '';
   }
 
-  void timerCallback(Timer timer) {
+  void dataTimerCallback(Timer timer) {
     if (timer != null) timer.cancel();
-    updateTimer = Timer.periodic(Duration(hours: 1), timerCallback);
+    updateDataTimer =
+        Timer.periodic(Duration(seconds: widget._com.connection == Connection.local ? 30 : 3600), dataTimerCallback);
     refreshData();
+  }
+
+  void weatherChartTimerCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    updateWeatherChartTimer = Timer.periodic(Duration(seconds: 3600), weatherChartTimerCallback);
+    refreshWeatherChart();
   }
 
   Future<void> refreshData() async {
@@ -241,34 +251,52 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _loading = true;
         _loadingFailed = false;
-        _loadingChart = true;
       });
     }
 
     bool _failed = true;
-    chartData = [];
     if (widget._com.isReady()) {
       HomeScreenData res = await widget._com.getHomePageState();
       if (res != null) {
         _homeData = res;
-        Map cityRes = await widget._com.getCityCondition();
-        if (cityRes != null) {
-          city = cityRes;
-          _failed = false;
-          _loading = false;
-          _loadingFailed = _failed;
-          if (mounted) setState(() {});
-
-          if (widget.isTablet) {
-            List<ChartData> chart = await widget._com.getHomeChart();
-            chartData = chart;
-          }
-        }
+        _failed = false;
+        _loading = false;
+        _loadingFailed = _failed;
+        if (mounted) setState(() {});
       }
     }
     _loading = false;
-    _loadingChart = false;
     _loadingFailed = _failed;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> refreshWeatherChart() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _loadingFailed = false;
+        _loadingChart = true;
+      });
+    }
+    bool _failed = false;
+    chartData = [];
+    Map cityRes = await widget._com.getCityCondition();
+    if (cityRes != null) {
+      city = cityRes;
+      _failed = false;
+      _loading = false;
+      _loadingFailed = _failed;
+      if (mounted) setState(() {});
+
+      if (widget.isTablet) {
+        List<ChartData> chart = await widget._com.getHomeChart();
+        chartData = chart;
+      }
+    }
+
+    _loading = false;
+    _loadingFailed = _failed;
+    _loadingChart = false;
     if (mounted) setState(() {});
   }
 }

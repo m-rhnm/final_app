@@ -432,7 +432,7 @@ class _UnitStatusState extends State<UnitStatus> {
             onTap: () {
               if (_isOn) {
                 if (widget._com.getConnectionType() == Connection.local) {
-                  if (!_auto && _fanSpeed < 11) {
+                  if (!_auto && _fanSpeed < 10) {
                     setState(() {
                       if (_updateTimer != null) _updateTimer.cancel();
                       tags = tags + 'manual';

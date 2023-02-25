@@ -23,7 +23,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_svg: ^1.1.1+1
+  flutter_svg: ^2.0.2
   weather_icons: ^3.0.0
   auto_size_text: ^3.0.0
   flutter_swiper: ^1.1.6
@@ -31,15 +31,15 @@ dependencies:
   syncfusion_flutter_gauges: ^20.2.39
   shamsi_date: ^1.0.1
   wifi_iot: ^0.3.16
-  wifi_scan: ^0.3.0
+  wifi_scan: ^0.4.0+1
   http: ^0.13.4
   localstorage: ^4.0.0+1
   permission_handler: ^10.0.0
   open_settings: ^2.0.2
   wakelock: ^0.6.2
-  firebase_core: ^1.20.0
-  firebase_messaging: ^12.0.1
-  flutter_local_notifications: ^9.7.0
+  firebase_core: ^2.7.0
+  firebase_messaging: ^14.2.5
+  flutter_local_notifications: ^12.0.4
   shimmer: ^2.0.0
   marquee_widget: ^1.2.0
   open_file: ^3.2.1
@@ -75,6 +75,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
+    - assets/savedStateCity.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

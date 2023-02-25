@@ -30,7 +30,7 @@ class _SensorScreenState extends State<SensorScreen> {
   LocalStorage _lastState = LocalStorage('screensLastState.json');
   List<Sensor> sensors = [];
 
-  Timer updateTimer;
+  Timer updateTimer, chartUpdateTimer;
   @override
   void initState() {
     selectedSensor = 0;
@@ -45,12 +45,16 @@ class _SensorScreenState extends State<SensorScreen> {
     _chartScale = ChartScale.hourly;
 
     timerUpdateCallback(updateTimer);
+    Future.delayed(Duration(seconds: 2)).then(
+      (value) => chartTimerUpdateCallback(chartUpdateTimer),
+    );
     super.initState();
   }
 
   @override
   void dispose() {
     updateTimer.cancel();
+    chartUpdateTimer.cancel();
     List<Map> last = [];
     for (int i = 0; i < sensors.length; i++) last.add(sensors[i].toMap());
     _lastState.ready.then((value) async {
@@ -71,6 +75,7 @@ class _SensorScreenState extends State<SensorScreen> {
         color: AppTheme.mainColor,
         onRefresh: () async {
           await refreshData();
+          updateChartData();
         },
         child: SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(),
@@ -97,8 +102,8 @@ class _SensorScreenState extends State<SensorScreen> {
                             communication: widget._com,
                             loadingFailed: _loadingFailed,
                           ),
-                          if (sensors.isNotEmpty) chartScaleSelector(_screenHeight, _loading),
-                          if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType, _loading || _chartLoading),
+                          if (sensors.isNotEmpty) chartScaleSelector(_screenHeight, _chartLoading),
+                          if (sensors.isNotEmpty) Chart(_chartScale, _chartData, sensorType, _chartLoading),
                           if (sensors.isNotEmpty)
                             SensorsData(
                               sensor: sensors[selectedSensor],
@@ -165,12 +170,12 @@ class _SensorScreenState extends State<SensorScreen> {
                                     Container(
                                       height: _screenHeight * 0.1,
                                       width: _screenWidth * 0.55,
-                                      child: chartScaleSelector(_screenHeight, _loading),
+                                      child: chartScaleSelector(_screenHeight, _chartLoading),
                                     ),
                                     Container(
                                       height: _screenHeight * 0.65,
                                       width: _screenWidth * 0.55,
-                                      child: Chart(_chartScale, _chartData, sensorType, _loading || _chartLoading),
+                                      child: Chart(_chartScale, _chartData, sensorType, _chartLoading),
                                     ),
                                   ],
                                 ),
@@ -256,6 +261,7 @@ class _SensorScreenState extends State<SensorScreen> {
         _chartLoading = true;
       });
     }
+
     if (sensors.length > 0) {
       widget._com.getChartData(sensors[selectedSensor], _chartScale, sensorType).then((value) {
         if (mounted) {
@@ -280,7 +286,6 @@ class _SensorScreenState extends State<SensorScreen> {
     if (data.length > 0) {
       sensors = data;
       _failed = false;
-      updateChartData();
     }
 
     _loading = false;
@@ -290,8 +295,14 @@ class _SensorScreenState extends State<SensorScreen> {
 
   void timerUpdateCallback(Timer timer) {
     if (timer != null) timer.cancel();
-    updateTimer = Timer.periodic(Duration(hours: 1), timerUpdateCallback);
+    updateTimer = Timer.periodic(Duration(seconds: widget._com.connection == Connection.local ? 30 : 3600), timerUpdateCallback);
     refreshData();
+  }
+
+  void chartTimerUpdateCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    chartUpdateTimer = Timer.periodic(Duration(seconds: 3600), chartTimerUpdateCallback);
+    updateChartData();
   }
 }
 

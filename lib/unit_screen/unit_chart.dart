@@ -79,7 +79,11 @@ class UnitChart extends StatelessWidget {
                 SplineSeries<ChartData, DateTime>(
                   dataSource: _data,
                   xValueMapper: (ChartData data, _) => data.time,
-                  yValueMapper: (ChartData data, _) => (data.value == 11) ? 0 : data.value + 1,
+                  yValueMapper: (ChartData data, _) => data.value != null
+                      ? (data.value == 11)
+                          ? 0
+                          : data.value + 1
+                      : 0,
                   splineType: SplineType.monotonic,
                   color: Colors.lightBlue,
                   isVisible: true,

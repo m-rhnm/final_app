@@ -24,7 +24,7 @@ class _UnitScreenState extends State<UnitScreen> {
 
   Map<String, List<ChartData>> unitsChart = {};
 
-  Timer updateTimer;
+  Timer updateTimer, chartTimer;
   @override
   void initState() {
     _lastState.ready.then((value) {
@@ -35,12 +35,14 @@ class _UnitScreenState extends State<UnitScreen> {
       }
     });
     updateTimerCallback(updateTimer);
+    Future.delayed(Duration(seconds: 2)).then((value) => updateChartTimerCallback(chartTimer));
     super.initState();
   }
 
   @override
   void dispose() {
     updateTimer.cancel();
+    chartTimer.cancel();
     List<Map> last = [];
     for (int i = 0; i < units.length; i++) last.add(units[i].toMap());
     _lastState.ready.then((value) async {
@@ -74,7 +76,7 @@ class _UnitScreenState extends State<UnitScreen> {
               unit: _loading ? Unit() : units[index],
               communication: widget._com,
               update: shouldUpdate,
-              chartData: unitsChart.isEmpty | _loadingChart
+              chartData: unitsChart.isEmpty | _loadingChart | _loading
                   ? []
                   : (unitsChart[units[index].getUnitTitle()] == null)
                       ? []
@@ -103,11 +105,9 @@ class _UnitScreenState extends State<UnitScreen> {
       setState(() {
         _loading = true;
         _loadingFailed = false;
-        _loadingChart = true;
       });
     }
     bool _failed = true;
-    unitsChart = {};
     List<Unit> uintData = await widget._com.getUnitsState();
     if (uintData.length > 0) {
       units = uintData;
@@ -115,20 +115,38 @@ class _UnitScreenState extends State<UnitScreen> {
       _loading = false;
       _loadingFailed = _failed;
       if (mounted) setState(() {});
-      if (widget.isTablet) {
-        Map<String, List<ChartData>> chart = await widget._com.getUnitsChart();
-        unitsChart = chart;
-      }
     }
     _loading = false;
     _loadingFailed = _failed;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> refreshChartData() async {
+    if (mounted) {
+      setState(() {
+        _loadingChart = true;
+      });
+    }
+
+    unitsChart = {};
+    if (units.length > 0 && widget.isTablet) {
+      Map<String, List<ChartData>> chart = await widget._com.getUnitsChart();
+      unitsChart = chart;
+    }
+
     _loadingChart = false;
     if (mounted) setState(() {});
   }
 
   void updateTimerCallback(Timer timer) {
     if (timer != null) timer.cancel();
-    updateTimer = Timer.periodic(Duration(hours: 1), updateTimerCallback);
+    updateTimer = Timer.periodic(Duration(seconds: widget._com.connection == Connection.local ? 30 : 3600), updateTimerCallback);
     refreshData();
+  }
+
+  void updateChartTimerCallback(Timer timer) {
+    if (timer != null) timer.cancel();
+    chartTimer = Timer.periodic(Duration(seconds: 3600), updateChartTimerCallback);
+    refreshChartData();
   }
 }
