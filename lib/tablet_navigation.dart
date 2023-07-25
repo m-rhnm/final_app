@@ -112,29 +112,37 @@ class _TabletNavigationState extends State<TabletNavigation> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       tabletNavigationButton(
-                          title: 'My Air',
-                          iconPath: 'assets/images/home_icon.svg',
-                          index: 0,
-                          height: _screenHeight,
-                          width: _screenWidth),
+                        title: 'My Air',
+                        iconPath: 'assets/images/home_icon.svg',
+                        index: 0,
+                        height: _screenHeight,
+                        width: _screenWidth,
+                        enable: true,
+                      ),
                       tabletNavigationButton(
-                          title: 'Sensor',
-                          iconPath: 'assets/images/sensor_icon.svg',
-                          index: 1,
-                          height: _screenHeight,
-                          width: _screenWidth),
+                        title: 'Sensor',
+                        iconPath: 'assets/images/sensor_icon.svg',
+                        index: 1,
+                        height: _screenHeight,
+                        width: _screenWidth,
+                        enable: true,
+                      ),
                       tabletNavigationButton(
-                          title: 'Unit',
-                          iconPath: 'assets/images/unit_icon.svg',
-                          index: 2,
-                          height: _screenHeight,
-                          width: _screenWidth),
+                        title: 'Unit',
+                        iconPath: 'assets/images/unit_icon.svg',
+                        index: 2,
+                        height: _screenHeight,
+                        width: _screenWidth,
+                        enable: false,
+                      ),
                       tabletNavigationButton(
-                          title: 'Profile',
-                          iconPath: 'assets/images/profile_icon.svg',
-                          index: 3,
-                          height: _screenHeight,
-                          width: _screenWidth),
+                        title: 'Profile',
+                        iconPath: 'assets/images/profile_icon.svg',
+                        index: 3,
+                        height: _screenHeight,
+                        width: _screenWidth,
+                        enable: true,
+                      ),
                     ],
                   ),
                 ),
@@ -146,7 +154,7 @@ class _TabletNavigationState extends State<TabletNavigation> {
     );
   }
 
-  Widget tabletNavigationButton({String title, String iconPath, int index, double height, double width}) {
+  Widget tabletNavigationButton({String title, String iconPath, int index, double height, double width, bool enable = true}) {
     return Padding(
       padding: EdgeInsets.only(left: width * 0.05),
       child: InkWell(
@@ -155,7 +163,18 @@ class _TabletNavigationState extends State<TabletNavigation> {
           children: [
             SvgPicture.asset(
               iconPath,
-              color: widget.currentIndex == index ? Colors.black : Colors.white,
+              // color: enable
+              // ? AppTheme.deactive
+              // : widget.currentIndex == index
+              //     ? Colors.black
+              //     : Colors.white,
+              colorFilter: ColorFilter.mode(
+                  enable
+                      ? AppTheme.deactive
+                      : widget.currentIndex == index
+                          ? Colors.black
+                          : Colors.white,
+                  BlendMode.srcIn),
               height: height * 0.045,
             ),
             Container(
@@ -167,14 +186,20 @@ class _TabletNavigationState extends State<TabletNavigation> {
                 fontSize: height * 0.02,
                 fontFamily: 'WorkSans',
                 fontWeight: FontWeight.w500,
-                color: widget.currentIndex == index ? Colors.black : Colors.white,
+                color: enable
+                    ? AppTheme.deactive
+                    : widget.currentIndex == index
+                        ? Colors.black
+                        : Colors.white,
               ),
             ),
           ],
         ),
-        onTap: () {
-          widget.onTap(index);
-        },
+        onTap: enable
+            ? () {
+                widget.onTap(index);
+              }
+            : null,
       ),
     );
   }
@@ -194,8 +219,7 @@ class CurvePainter extends CustomPainter {
     path.lineTo(size.width - size.height * 0.35, 0);
     path.quadraticBezierTo(size.width - size.height * 0.04, size.height * -0.04, size.width * 1.0, size.height * -0.35);
     path.lineTo(size.width, size.height * 1.35);
-    path.quadraticBezierTo(
-        size.width - size.height * 0.04, size.height * 1.04, size.width - size.height * 0.35, size.height);
+    path.quadraticBezierTo(size.width - size.height * 0.04, size.height * 1.04, size.width - size.height * 0.35, size.height);
     path.lineTo(size.height * 0.35, size.height);
     path.quadraticBezierTo(size.height * 0.04, size.height * 0.96, 0, size.height * 0.65);
 

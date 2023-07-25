@@ -129,7 +129,9 @@ class _ControlKeyState extends State<ControlKey> {
                     SvgPicture.asset(
                       widget.image,
                       height: widget.constraints.maxWidth * 0.35,
-                      color: _duration.inSeconds == -1 ? AppTheme.deactive : Colors.black,
+                      // color: _duration.inSeconds == -1 ? AppTheme.deactive : Colors.black,
+                      colorFilter:
+                          ColorFilter.mode(_duration.inSeconds == -1 ? AppTheme.deactive : Colors.black, BlendMode.srcIn),
                     ),
                     Container(
                       height: widget.constraints.maxHeight * 0.07,

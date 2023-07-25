@@ -22,7 +22,8 @@ class TempHumIndicator extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 'assets/images/temperature.svg',
-                color: Colors.black,
+                // color: Colors.black,
+                colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                 height: _screenHeight / 35,
               ),
               Text('$inTemp °C'),
@@ -66,6 +67,7 @@ class TempHumIndicator extends StatelessWidget {
               SvgPicture.asset(
                 'assets/images/water.svg',
                 color: Colors.black,
+                colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                 height: _screenHeight / 43,
               ),
               Text('$inHum %'),

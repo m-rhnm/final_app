@@ -166,13 +166,7 @@ class _ControlKeysState extends State<ControlKeys> {
                               ? uvTap
                               : homeTap,
                   active: (widget._com.getConnectionType() == Connection.local) & _homeData.systemOn,
-                  duration: (index == 0)
-                      ? _homeData.sleepDuration
-                      : (index == 1)
-                          ? _homeData.boostDuration
-                          : (index == 2)
-                              ? _homeData.uvDuration
-                              : _homeData.powerSaveDuration,
+                  duration: Duration(seconds: -1),
                   isCalender: (index == 0)
                       ? _homeData.sleepCalender
                       : (index == 1)

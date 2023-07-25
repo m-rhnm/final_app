@@ -11,7 +11,6 @@ import 'theme.dart';
 import 'communication.dart';
 import 'defines.dart';
 import 'tablet_navigation.dart';
-import '../communication.dart';
 import 'local_notification.dart';
 
 class MainScreen extends StatefulWidget {

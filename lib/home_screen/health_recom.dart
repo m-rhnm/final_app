@@ -103,6 +103,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                     child: SvgPicture.asset(
                       data['image'],
                       color: Colors.black,
+                      colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                     ),
                   ),
                   decoration: BoxDecoration(

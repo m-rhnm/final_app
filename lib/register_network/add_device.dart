@@ -454,7 +454,8 @@ class _AddDeviceScreenState extends State<AddDeviceScreen> {
                   SvgPicture.asset(
                     (device.type == DeviceType.sensor) ? 'assets/images/sensor_icon.svg' : 'assets/images/unit_icon.svg',
                     height: _modalHeight * 0.12,
-                    color: AppTheme.mainColor,
+                    // color: AppTheme.mainColor,
+                    colorFilter: ColorFilter.mode(AppTheme.mainColor, BlendMode.srcIn),
                   ),
                   Divider(
                     color: AppTheme.mainBackgroud,

@@ -38,14 +38,10 @@ class _BottomNavigationState extends State<BottomNavigation> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            bottomNavogationButton(
-                title: 'My Air', iconPath: 'assets/images/home_icon.svg', index: 0, height: _screenHeight),
-            bottomNavogationButton(
-                title: 'Sensor', iconPath: 'assets/images/sensor_icon.svg', index: 1, height: _screenHeight),
-            bottomNavogationButton(
-                title: 'Unit', iconPath: 'assets/images/unit_icon.svg', index: 2, height: _screenHeight),
-            bottomNavogationButton(
-                title: 'Profile', iconPath: 'assets/images/profile_icon.svg', index: 3, height: _screenHeight),
+            bottomNavogationButton(title: 'My Air', iconPath: 'assets/images/home_icon.svg', index: 0, height: _screenHeight),
+            bottomNavogationButton(title: 'Sensor', iconPath: 'assets/images/sensor_icon.svg', index: 1, height: _screenHeight),
+            bottomNavogationButton(title: 'Unit', iconPath: 'assets/images/unit_icon.svg', index: 2, height: _screenHeight),
+            bottomNavogationButton(title: 'Profile', iconPath: 'assets/images/profile_icon.svg', index: 3, height: _screenHeight),
           ],
         ),
       ),
@@ -60,7 +56,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
         children: [
           SvgPicture.asset(
             iconPath,
-            color: widget.currentIndex == index ? Colors.black : Colors.grey,
+            // color: widget.currentIndex == index ? Colors.black : Colors.grey,
+            colorFilter: ColorFilter.mode(widget.currentIndex == index ? Colors.black : Colors.grey, BlendMode.srcIn),
             fit: BoxFit.fitHeight,
           ),
           if (showTitle)

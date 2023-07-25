@@ -593,11 +593,18 @@ class _UnitStatusState extends State<UnitStatus> {
             ),
             child: SvgPicture.asset(
               'assets/images/sleep.svg',
-              color: !_isOn
-                  ? AppTheme.deactive
-                  : _sleep
-                      ? Colors.white
-                      : Colors.black,
+              // color: !_isOn
+              //     ? AppTheme.deactive
+              //     : _sleep
+              //         ? Colors.white
+              //         : Colors.black,
+              colorFilter: ColorFilter.mode(
+                  !_isOn
+                      ? AppTheme.deactive
+                      : _sleep
+                          ? Colors.white
+                          : Colors.black,
+                  BlendMode.srcIn),
             ),
           ),
         ),
@@ -650,11 +657,18 @@ class _UnitStatusState extends State<UnitStatus> {
             ),
             child: SvgPicture.asset(
               'assets/images/boost.svg',
-              color: !_isOn
-                  ? AppTheme.deactive
-                  : _boost
-                      ? Colors.white
-                      : Colors.black,
+              // color: !_isOn
+              //     ? AppTheme.deactive
+              //     : _boost
+              //         ? Colors.white
+              //         : Colors.black,
+              colorFilter: ColorFilter.mode(
+                  !_isOn
+                      ? AppTheme.deactive
+                      : _boost
+                          ? Colors.white
+                          : Colors.black,
+                  BlendMode.srcIn),
             ),
           ),
         ),
@@ -704,11 +718,18 @@ class _UnitStatusState extends State<UnitStatus> {
             ),
             child: SvgPicture.asset(
               'assets/images/uv_lamp.svg',
-              color: (!_isOn || widget._unit.uvLife == -1)
-                  ? AppTheme.deactive
-                  : _uv
-                      ? Colors.white
-                      : Colors.black,
+              // color: (!_isOn || widget._unit.uvLife == -1)
+              //     ? AppTheme.deactive
+              //     : _uv
+              //         ? Colors.white
+              //         : Colors.black,
+              colorFilter: ColorFilter.mode(
+                  (!_isOn || widget._unit.uvLife == -1)
+                      ? AppTheme.deactive
+                      : _uv
+                          ? Colors.white
+                          : Colors.black,
+                  BlendMode.srcIn),
             ),
           ),
         ),
