@@ -1,4 +1,5 @@
 import 'package:final_app/communication.dart';
+import 'package:final_app/theme.dart';
 import 'package:flutter/material.dart';
 
 class OnOffButton extends StatefulWidget {
@@ -21,7 +22,7 @@ class _OnOffButtonState extends State<OnOffButton> {
           height: double.infinity,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: widget.value ? Color(0xFF54D2C3) : Color(0xFFF73A61),
+            color: AppTheme.deactive,
             borderRadius: BorderRadius.circular(15.0),
           ),
           alignment: Alignment.center,
@@ -32,14 +33,15 @@ class _OnOffButtonState extends State<OnOffButton> {
               style: TextStyle(color: Colors.white, fontSize: _screenHeight * 0.025, fontWeight: FontWeight.w500),
             ),
           )),
-      onTap: () {
-        if (widget.isActive) {
-          widget.onTap();
-          if (widget.connection == Connection.internet) showBottomMessage('The change will be applied in 30 seconds');
-        } else {
-          showBottomMessage("Can't change system state");
-        }
-      },
+      onTap: null,
+      // onTap: () {
+      //   if (widget.isActive) {
+      //     widget.onTap();
+      //     if (widget.connection == Connection.internet) showBottomMessage('The change will be applied in 30 seconds');
+      //   } else {
+      //     showBottomMessage("Can't change system state");
+      //   }
+      // },
     );
   }
 

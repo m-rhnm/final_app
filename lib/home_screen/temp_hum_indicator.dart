@@ -66,7 +66,7 @@ class TempHumIndicator extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 'assets/images/water.svg',
-                color: Colors.black,
+                // color: Colors.black,
                 colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                 height: _screenHeight / 43,
               ),

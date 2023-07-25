@@ -80,7 +80,9 @@ class _TabletNavigationState extends State<TabletNavigation> {
             child: Stack(
               children: [
                 AnimatedPositioned(
-                  top: _screenHeight * 0.023 + widget.currentIndex * _screenHeight * 0.118,
+                  top: widget.currentIndex == 1
+                      ? _screenHeight * 0.023 + widget.currentIndex * _screenHeight * 0.177
+                      : _screenHeight * 0.023 + widget.currentIndex * _screenHeight * 0.118,
                   left: _screenWidth * 0.02,
                   child: Container(
                     height: _screenHeight * 0.1,
@@ -117,7 +119,6 @@ class _TabletNavigationState extends State<TabletNavigation> {
                         index: 0,
                         height: _screenHeight,
                         width: _screenWidth,
-                        enable: true,
                       ),
                       tabletNavigationButton(
                         title: 'Sensor',
@@ -125,23 +126,21 @@ class _TabletNavigationState extends State<TabletNavigation> {
                         index: 1,
                         height: _screenHeight,
                         width: _screenWidth,
-                        enable: true,
                       ),
-                      tabletNavigationButton(
-                        title: 'Unit',
-                        iconPath: 'assets/images/unit_icon.svg',
-                        index: 2,
-                        height: _screenHeight,
-                        width: _screenWidth,
-                        enable: false,
-                      ),
+                      // tabletNavigationButton(
+                      //   title: 'Unit',
+                      //   iconPath: 'assets/images/unit_icon.svg',
+                      //   index: 2,
+                      //   height: _screenHeight,
+                      //   width: _screenWidth,
+                      //   enable: false,
+                      // ),
                       tabletNavigationButton(
                         title: 'Profile',
                         iconPath: 'assets/images/profile_icon.svg',
                         index: 3,
                         height: _screenHeight,
                         width: _screenWidth,
-                        enable: true,
                       ),
                     ],
                   ),
@@ -154,7 +153,7 @@ class _TabletNavigationState extends State<TabletNavigation> {
     );
   }
 
-  Widget tabletNavigationButton({String title, String iconPath, int index, double height, double width, bool enable = true}) {
+  Widget tabletNavigationButton({String title, String iconPath, int index, double height, double width}) {
     return Padding(
       padding: EdgeInsets.only(left: width * 0.05),
       child: InkWell(
@@ -168,13 +167,7 @@ class _TabletNavigationState extends State<TabletNavigation> {
               // : widget.currentIndex == index
               //     ? Colors.black
               //     : Colors.white,
-              colorFilter: ColorFilter.mode(
-                  enable
-                      ? AppTheme.deactive
-                      : widget.currentIndex == index
-                          ? Colors.black
-                          : Colors.white,
-                  BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(widget.currentIndex == index ? Colors.black : Colors.white, BlendMode.srcIn),
               height: height * 0.045,
             ),
             Container(
@@ -186,20 +179,14 @@ class _TabletNavigationState extends State<TabletNavigation> {
                 fontSize: height * 0.02,
                 fontFamily: 'WorkSans',
                 fontWeight: FontWeight.w500,
-                color: enable
-                    ? AppTheme.deactive
-                    : widget.currentIndex == index
-                        ? Colors.black
-                        : Colors.white,
+                color: widget.currentIndex == index ? Colors.black : Colors.white,
               ),
             ),
           ],
         ),
-        onTap: enable
-            ? () {
-                widget.onTap(index);
-              }
-            : null,
+        onTap: () {
+          widget.onTap(index);
+        },
       ),
     );
   }

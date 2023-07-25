@@ -102,7 +102,7 @@ class _HealthRecommendationState extends State<HealthRecommendation> {
                     aspectRatio: 1,
                     child: SvgPicture.asset(
                       data['image'],
-                      color: Colors.black,
+                      // color: Colors.black,
                       colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                     ),
                   ),

@@ -311,7 +311,7 @@ class _AqiComparisonState extends State<AqiComparison> {
                         children: [
                           SvgPicture.asset(
                             'assets/images/water.svg',
-                            color: Colors.black,
+                            // color: Colors.black,
                             colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                           ),
                           Container(
