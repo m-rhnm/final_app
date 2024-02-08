@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
-import 'package:wakelock/wakelock.dart';
+// import 'package:wakelock/wakelock.dart';
 
 import 'main_screen.dart';
 import 'log_in/signin.dart';
@@ -13,12 +13,12 @@ import 'theme.dart';
 // import 'local_notification.dart';
 // import 'package:firebase_core/firebase_core.dart';
 
-Future<void> notificationBgHandler(RemoteMessage message) async {
-  if (message.notification != null) {
-    print(message.notification.title);
-    print(message.notification.body);
-  }
-}
+// Future<void> notificationBgHandler(RemoteMessage message) async {
+//   if (message.notification != null) {
+//     print(message.notification.title);
+//     print(message.notification.body);
+//   }
+// }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,7 +72,7 @@ class _MyAppState extends State<MyApp> {
             } else {
               SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
               SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-              Wakelock.enable();
+              // Wakelock.enable();
             }
 
             if (snapshot.data == true) {

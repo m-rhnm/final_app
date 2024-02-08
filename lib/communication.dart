@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:wifi_iot/wifi_iot.dart';
+// import 'package:wifi_iot/wifi_iot.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 import 'device_info.dart';
@@ -29,9 +29,9 @@ class Communication {
     _ready = false;
     _user = user;
     _cnt = 0;
-    // localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
-    //   checkLocalConnection(nuid != null);
-    // });
+    localCheckTimer = Timer.periodic(Duration(seconds: 30), (timer) {
+      checkLocalConnection(nuid != null);
+    });
   }
 
   void dispose() {
@@ -40,44 +40,44 @@ class Communication {
   }
 
   Future<void> checkLocalConnection(bool checkNUID) async {
-    // if (connection != Connection.local) {
-    //   String ip = await WiFiForIoTPlugin.getIP();
-    //   final splitIp = ip.split('.');
-    //   _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
+    if (connection != Connection.local) {
+      String ip = '192.168.1.170'; // await WiFiForIoTPlugin.getIP();
+      final splitIp = ip.split('.');
+      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
 
-    //   try {
-    //     if (splitIp[0] != '0') {
-    //       Uri url = Uri.http('$_localUrl', 'check-nuid');
-    //       print(url);
-    //       var response = await http.post(
-    //         url,
-    //         body: jsonEncode({'nuid': _nuid}),
-    //         headers: {
-    //           'Accept': 'application/json',
-    //           'Content-Type': 'application/json',
-    //         },
-    //       ).timeout(Duration(seconds: 5), onTimeout: () => http.Response('Failed', 404));
-    //       if (response.statusCode == 200) {
-    //         _ready = true;
-    //         if (checkNUID) {
-    //           Map decode = jsonDecode(response.body);
-    //           if (decode['status'] == 'true') {
-    //             connection = Connection.local;
-    //           }
-    //         } else {
-    //           connection = Connection.local;
-    //         }
-    //       } else {
-    //         _ready = true;
-    //       }
-    //     } else {
-    //       _ready = true;
-    //     }
-    //   } catch (e) {
-    //     _ready = true;
-    //     print(e);
-    //   }
-    // }
+      try {
+        if (splitIp[0] != '0') {
+          Uri url = Uri.http('$_localUrl', 'check-nuid');
+          print(url);
+          var response = await http.post(
+            url,
+            body: jsonEncode({'nuid': _nuid}),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+          ).timeout(Duration(seconds: 5), onTimeout: () => http.Response('Failed', 404));
+          if (response.statusCode == 200) {
+            _ready = true;
+            if (checkNUID) {
+              Map decode = jsonDecode(response.body);
+              if (decode['status'] == 'true') {
+                connection = Connection.local;
+              }
+            } else {
+              connection = Connection.local;
+            }
+          } else {
+            _ready = true;
+          }
+        } else {
+          _ready = true;
+        }
+      } catch (e) {
+        _ready = true;
+        print(e);
+      }
+    }
     _ready = true;
     return;
   }

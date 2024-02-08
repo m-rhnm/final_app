@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'dart:convert';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../log_in/signup.dart';
 import '../register_network/register_network.dart';
@@ -196,7 +197,7 @@ class _SignInState extends State<SignIn> {
                                       if (response['data']['network']['nuid'] != '' || response['role'] == 'setup') {
                                         var storage = LocalStorage('userAuth.json');
                                         await storage.ready;
-                                        await storage.setItem('user', response);
+                                        await storage.setItem('user', {"data": "fuuuck"});
                                       }
                                       Navigator.pushReplacement(
                                         context,

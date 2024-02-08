@@ -3,7 +3,7 @@ description: A new Flutter project.
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -30,16 +30,16 @@ dependencies:
   syncfusion_flutter_charts: ^20.2.39
   syncfusion_flutter_gauges: ^20.2.39
   shamsi_date: ^1.0.1
-  wifi_iot: ^0.3.16
-  wifi_scan: ^0.4.0+1
+  # wifi_iot: ^0.3.16
+  # wifi_scan: ^0.4.0+1
   http: ^0.13.4
-  localstorage: ^4.0.0+1
+  localstorage: ^4.0.1+4
   permission_handler: ^10.0.0
   open_settings: ^2.0.2
-  wakelock: ^0.6.2
-  firebase_core: ^2.7.0
-  firebase_messaging: ^14.2.5
-  flutter_local_notifications: ^12.0.4
+  # wakelock: ^0.6.2
+  # firebase_core: ^2.7.0
+  # firebase_messaging: ^14.2.5
+  # flutter_local_notifications: ^12.0.4
   shimmer: ^2.0.0
   marquee_widget: ^1.2.0
   open_file: ^3.2.1
@@ -66,7 +66,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -98,6 +97,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/WorkSans-Bold.ttf
           weight: 700
-  
+
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages

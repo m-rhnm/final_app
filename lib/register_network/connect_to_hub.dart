@@ -1,6 +1,6 @@
 import 'package:final_app/communication.dart';
 import 'package:flutter/material.dart';
-import 'package:wifi_iot/wifi_iot.dart';
+// import 'package:wifi_iot/wifi_iot.dart';
 import 'package:open_settings/open_settings.dart';
 
 import '../theme.dart';
@@ -235,51 +235,51 @@ class _HubConnectScreenState extends State<HubConnectScreen> {
                       setState(() {
                         _loading = true;
                       });
-                      WiFiForIoTPlugin.getSSID().then((value) {
-                        if (value.contains('iCare_AccessPoint')) {
-                          try {
-                            Communication()
-                                .registerSetSSID(widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
-                                .then((value) async {
-                              if (value) {
-                                await Future.delayed(Duration(seconds: 5));
-                                widget._onNext();
-                              } else
-                                setState(() {
-                                  _loading = false;
-                                });
-                            });
-                          } catch (e) {
-                            setState(() {
-                              _loading = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                backgroundColor: Colors.red[700],
-                                content: Text(
-                                  'Failed to send packet. Try agian!',
-                                  style: TextStyle(fontSize: _screenHeight * 0.02),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                            );
-                          }
-                        } else {
-                          setState(() {
-                            _loading = false;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              backgroundColor: Colors.red[700],
-                              content: Text(
-                                'Connected to the Wrong AP',
-                                style: TextStyle(fontSize: _screenHeight * 0.02),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          );
-                        }
-                      });
+                      // WiFiForIoTPlugin.getSSID().then((value) {
+                      //   if (value.contains('iCare_AccessPoint')) {
+                      //     try {
+                      //       Communication()
+                      //           .registerSetSSID(widget._selectedNetwork['SSID'], widget._selectedNetwork['Pass'], widget._nuid)
+                      //           .then((value) async {
+                      //         if (value) {
+                      //           await Future.delayed(Duration(seconds: 5));
+                      //           widget._onNext();
+                      //         } else
+                      //           setState(() {
+                      //             _loading = false;
+                      //           });
+                      //       });
+                      //     } catch (e) {
+                      //       setState(() {
+                      //         _loading = false;
+                      //       });
+                      //       ScaffoldMessenger.of(context).showSnackBar(
+                      //         SnackBar(
+                      //           backgroundColor: Colors.red[700],
+                      //           content: Text(
+                      //             'Failed to send packet. Try agian!',
+                      //             style: TextStyle(fontSize: _screenHeight * 0.02),
+                      //             textAlign: TextAlign.center,
+                      //           ),
+                      //         ),
+                      //       );
+                      //     }
+                      //   } else {
+                      //     setState(() {
+                      //       _loading = false;
+                      //     });
+                      //     ScaffoldMessenger.of(context).showSnackBar(
+                      //       SnackBar(
+                      //         backgroundColor: Colors.red[700],
+                      //         content: Text(
+                      //           'Connected to the Wrong AP',
+                      //           style: TextStyle(fontSize: _screenHeight * 0.02),
+                      //           textAlign: TextAlign.center,
+                      //         ),
+                      //       ),
+                      //     );
+                      //   }
+                      // });
                       // await WiFiForIoTPlugin.connect(ssid);
                       // widget._onNext(_selectedNetwork);
                     }
