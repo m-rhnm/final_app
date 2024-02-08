@@ -173,21 +173,21 @@ class _SignInState extends State<SignIn> {
                                   setState(() {
                                     _isLoadig = true;
                                   });
-                                  try {
-                                    FirebaseMessaging messaging = FirebaseMessaging.instance;
-                                    token = await messaging.getToken();
-                                  } catch (e) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        backgroundColor: Colors.red[700],
-                                        content: Text(
-                                          'Push Notification service UNAVAILABLE',
-                                          style: TextStyle(fontSize: _screenHeight * 0.02),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                    );
-                                  }
+                                  // try {
+                                  //   FirebaseMessaging messaging = FirebaseMessaging.instance;
+                                  //   token = await messaging.getToken();
+                                  // } catch (e) {
+                                  //   ScaffoldMessenger.of(context).showSnackBar(
+                                  //     SnackBar(
+                                  //       backgroundColor: Colors.red[700],
+                                  //       content: Text(
+                                  //         'Push Notification service UNAVAILABLE',
+                                  //         style: TextStyle(fontSize: _screenHeight * 0.02),
+                                  //         textAlign: TextAlign.center,
+                                  //       ),
+                                  //     ),
+                                  //   );
+                                  // }
                                   try {
                                     Map response = await Communication()
                                         .sendSignIn(_phoneNumberController.text, _passwordController.text, token);

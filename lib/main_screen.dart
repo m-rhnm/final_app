@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,8 +10,8 @@ import 'theme.dart';
 import 'communication.dart';
 import 'defines.dart';
 import 'tablet_navigation.dart';
-import '../communication.dart';
-import 'local_notification.dart';
+// import 'local_notification.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 
 class MainScreen extends StatefulWidget {
   final Map user;
@@ -28,26 +27,26 @@ class _MainScreenState extends State<MainScreen> {
   double _screenWidth, _screenHeight;
   @override
   void initState() {
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      // if (message.notification != null) {
-      //   print(message.notification.title);
-      //   print(message.notification.body);
-      // }
-    });
-    FirebaseMessaging.onMessage.listen((event) {
-      if (event.notification != null) {
-        LocalNotification.display(event);
-      }
-    });
+    // FirebaseMessaging.instance.getInitialMessage().then((message) {
+    //   // if (message.notification != null) {
+    //   //   print(message.notification.title);
+    //   //   print(message.notification.body);
+    //   // }
+    // });
+    // FirebaseMessaging.onMessage.listen((event) {
+    //   if (event.notification != null) {
+    //     LocalNotification.display(event);
+    //   }
+    // });
 
-    FirebaseMessaging.onMessageOpenedApp.listen((event) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) {
-          return MainScreen(widget.user);
-        }),
-      );
-    });
+    // FirebaseMessaging.onMessageOpenedApp.listen((event) {
+    //   Navigator.pushReplacement(
+    //     context,
+    //     MaterialPageRoute(builder: (context) {
+    //       return MainScreen(widget.user);
+    //     }),
+    //   );
+    // });
     communication = Communication(nuid: widget.user['data']['network']['nuid'], user: widget.user);
     communication.checkLocalConnection(true).then((value) => setState(() {}));
     _currentIndex = 0;
