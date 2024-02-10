@@ -197,7 +197,7 @@ class _SignInState extends State<SignIn> {
                                       if (response['data']['network']['nuid'] != '' || response['role'] == 'setup') {
                                         var storage = LocalStorage('userAuth.json');
                                         await storage.ready;
-                                        await storage.setItem('user', {"data": "fuuuck"});
+                                        await storage.setItem('user', response);
                                       }
                                       Navigator.pushReplacement(
                                         context,
