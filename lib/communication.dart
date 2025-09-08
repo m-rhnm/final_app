@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+import 'package:localstorage/localstorage.dart';
 
 import 'device_info.dart';
 import 'home_screen/home_screen.dart';
@@ -43,7 +44,17 @@ class Communication {
     if (connection != Connection.local) {
       String ip = await WiFiForIoTPlugin.getIP();
       final splitIp = ip.split('.');
-      _localUrl = splitIp[0] + '.' + splitIp[1] + '.' + splitIp[2] + '.' + '170';
+      var storage = LocalStorage('localConfigs.json');
+      await storage.ready;
+      final localIp = storage.getItem('localIp') ?? '192.168.1.170';
+
+      _localUrl = splitIp[0] +
+          '.' +
+          splitIp[1] +
+          '.' +
+          splitIp[2] +
+          '.' +
+          localIp.split('.').last;
 
       try {
         if (splitIp[0] != '0') {
@@ -56,7 +67,8 @@ class Communication {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
             },
-          ).timeout(Duration(seconds: 5), onTimeout: () => http.Response('Failed', 404));
+          ).timeout(Duration(seconds: 5),
+              onTimeout: () => http.Response('Failed', 404));
           if (response.statusCode == 200) {
             _ready = true;
             if (checkNUID) {
@@ -113,21 +125,27 @@ class Communication {
     _cnt++;
   }
 
-  Future<Map> getData(String uri, Map requestBody, {String version = 'v1'}) async {
+  Future<Map> getData(String uri, Map requestBody,
+      {String version = 'v1'}) async {
     String _bodyString = jsonEncode(requestBody);
     // print(_bodyString);
     try {
-      Uri url = Uri.http((connection == Connection.local) ? '$_localUrl' : server_url,
-          (connection == Connection.local) ? '/$uri' : server_uri + '/$version' + '/$uri');
+      Uri url = Uri.http(
+          (connection == Connection.local) ? '$_localUrl' : server_url,
+          (connection == Connection.local)
+              ? '/$uri'
+              : server_uri + '/$version' + '/$uri');
       print(url);
       var response = await http.post(url, body: _bodyString, headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        if (connection != Connection.local) 'Authorization': 'Bearer ' + _user['token'],
+        if (connection != Connection.local)
+          'Authorization': 'Bearer ' + _user['token'],
       });
       // print(response.statusCode);
       if (response.statusCode == 200) {
-        if (connection == Connection.noConnection) connection = Connection.internet;
+        if (connection == Connection.noConnection)
+          connection = Connection.internet;
       } else if (connection == Connection.local) return null;
 
       Map decode = jsonDecode(response.body);
@@ -143,7 +161,8 @@ class Communication {
     return null;
   }
 
-  Future<Map> getDataFromServer(String uri, Map requestBody, {bool register = false, String version = 'v1'}) async {
+  Future<Map> getDataFromServer(String uri, Map requestBody,
+      {bool register = false, String version = 'v1'}) async {
     String _bodyString = jsonEncode(requestBody);
     // print(_bodyString);
     try {
@@ -158,7 +177,8 @@ class Communication {
       // print(response.statusCode);
       // print(response.body);
       if (response.statusCode == 200) {
-        if (connection == Connection.noConnection) connection = Connection.internet;
+        if (connection == Connection.noConnection)
+          connection = Connection.internet;
       }
 
       Map decode = jsonDecode(response.body);
@@ -170,7 +190,10 @@ class Communication {
   }
 
   Future<List<Unit>> getUnitsState() async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -186,15 +209,29 @@ class Communication {
         String key = responseBody.keys.elementAt(i);
         if (key != 'nuid') {
           Unit unit = Unit(
-              id: (connection == Connection.local) ? int.parse(responseBody[key]['UAdd']) : responseBody[key]['UAdd'],
+              id: (connection == Connection.local)
+                  ? int.parse(responseBody[key]['UAdd'])
+                  : responseBody[key]['UAdd'],
               title: key);
           unit.setUnitStatus(
-            mode: (connection == Connection.local) ? int.parse(responseBody[key]['Md']) : responseBody[key]['Md'],
-            fanSpeed: (connection == Connection.local) ? int.parse(responseBody[key]['FS']) : responseBody[key]['FS'],
-            filter1: (connection == Connection.local) ? int.parse(responseBody[key]['dustLSR']) : responseBody[key]['dustLSR'],
-            filter2: (connection == Connection.local) ? int.parse(responseBody[key]['gasLSR']) : responseBody[key]['gasLSR'],
-            filter3: (connection == Connection.local) ? int.parse(responseBody[key]['hepaLSR']) : responseBody[key]['hepaLSR'],
-            uvLife: (connection == Connection.local) ? int.parse(responseBody[key]['uvLSR']) : responseBody[key]['uvLSR'],
+            mode: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Md'])
+                : responseBody[key]['Md'],
+            fanSpeed: (connection == Connection.local)
+                ? int.parse(responseBody[key]['FS'])
+                : responseBody[key]['FS'],
+            filter1: (connection == Connection.local)
+                ? int.parse(responseBody[key]['dustLSR'])
+                : responseBody[key]['dustLSR'],
+            filter2: (connection == Connection.local)
+                ? int.parse(responseBody[key]['gasLSR'])
+                : responseBody[key]['gasLSR'],
+            filter3: (connection == Connection.local)
+                ? int.parse(responseBody[key]['hepaLSR'])
+                : responseBody[key]['hepaLSR'],
+            uvLife: (connection == Connection.local)
+                ? int.parse(responseBody[key]['uvLSR'])
+                : responseBody[key]['uvLSR'],
             sleep: Duration(seconds: int.parse(responseBody[key]['SLT'])),
             boost: Duration(seconds: int.parse(responseBody[key]['BST'])),
             uv: Duration(seconds: int.parse(responseBody[key]['UVT'])),
@@ -210,15 +247,23 @@ class Communication {
   }
 
   Future<int> setUnitState(Unit unit, String tags) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map _requestBody = {
       'ts': now,
       'nuid': _nuid,
       'UAdd': unit.getUnitID(),
       'Md': unit.mode,
-      if (unit.sleep == Duration.zero && unit.boost == Duration.zero && unit.mode == 2) 'FS': unit.fanSpeed,
-      if (tags.contains('sleep') || tags.contains('boost')) 'SLT': unit.sleep.inSeconds.toString(),
-      if (tags.contains('sleep') || tags.contains('boost')) 'BST': unit.boost.inSeconds.toString(),
+      if (unit.sleep == Duration.zero &&
+          unit.boost == Duration.zero &&
+          unit.mode == 2)
+        'FS': unit.fanSpeed,
+      if (tags.contains('sleep') || tags.contains('boost'))
+        'SLT': unit.sleep.inSeconds.toString(),
+      if (tags.contains('sleep') || tags.contains('boost'))
+        'BST': unit.boost.inSeconds.toString(),
       if (tags.contains('uv')) 'UVT': unit.uv.inSeconds.toString(),
     };
     try {
@@ -234,7 +279,10 @@ class Communication {
   }
 
   Future<List<Sensor>> getSensorsState() async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -250,20 +298,44 @@ class Communication {
         String key = responseBody.keys.elementAt(i);
         if (key != 'nuid' && key != 'network') {
           Sensor sensor = Sensor(
-              id: (connection == Connection.local) ? int.parse(responseBody[key]['UAdd']) : responseBody[key]['UAdd'],
+              id: (connection == Connection.local)
+                  ? int.parse(responseBody[key]['UAdd'])
+                  : responseBody[key]['UAdd'],
               title: key);
           sensor.setSensorValues(
-            aq: (connection == Connection.local) ? int.parse(responseBody[key]['VOC']) : responseBody[key]['VOC'],
-            aqi: (connection == Connection.local) ? int.parse(responseBody[key]['AQI']) : responseBody[key]['AQI'],
-            co2: (connection == Connection.local) ? int.parse(responseBody[key]['Co2']) : responseBody[key]['Co2'],
-            hum: (connection == Connection.local) ? int.parse(responseBody[key]['Hum']) : responseBody[key]['Hum'],
-            pm10: (connection == Connection.local) ? int.parse(responseBody[key]['Pm10']) : responseBody[key]['Pm10'],
-            pm1: (connection == Connection.local) ? int.parse(responseBody[key]['Pm1']) : responseBody[key]['Pm1'],
-            pm25: (connection == Connection.local) ? int.parse(responseBody[key]['Pm2.5']) : responseBody[key]['Pm2.5'],
-            temp: (connection == Connection.local) ? int.parse(responseBody[key]['Temp']) : responseBody[key]['Temp'],
-            co2Life: (connection == Connection.local) ? int.parse(responseBody[key]['Co2LSR']) : responseBody[key]['Co2LSR'],
-            pmxLife: (connection == Connection.local) ? int.parse(responseBody[key]['PmxLSR']) : responseBody[key]['PmxLSR'],
-            vocLife: (connection == Connection.local) ? int.parse(responseBody[key]['vocLSR']) : responseBody[key]['vocLSR'],
+            aq: (connection == Connection.local)
+                ? int.parse(responseBody[key]['VOC'])
+                : responseBody[key]['VOC'],
+            aqi: (connection == Connection.local)
+                ? int.parse(responseBody[key]['AQI'])
+                : responseBody[key]['AQI'],
+            co2: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Co2'])
+                : responseBody[key]['Co2'],
+            hum: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Hum'])
+                : responseBody[key]['Hum'],
+            pm10: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Pm10'])
+                : responseBody[key]['Pm10'],
+            pm1: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Pm1'])
+                : responseBody[key]['Pm1'],
+            pm25: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Pm2.5'])
+                : responseBody[key]['Pm2.5'],
+            temp: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Temp'])
+                : responseBody[key]['Temp'],
+            co2Life: (connection == Connection.local)
+                ? int.parse(responseBody[key]['Co2LSR'])
+                : responseBody[key]['Co2LSR'],
+            pmxLife: (connection == Connection.local)
+                ? int.parse(responseBody[key]['PmxLSR'])
+                : responseBody[key]['PmxLSR'],
+            vocLife: (connection == Connection.local)
+                ? int.parse(responseBody[key]['vocLSR'])
+                : responseBody[key]['vocLSR'],
           );
           sensors.add(sensor);
         }
@@ -277,7 +349,10 @@ class Communication {
   }
 
   Future<HomeScreenData> getHomePageState() async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -294,7 +369,9 @@ class Communication {
         hum: int.parse(responseBody['Hum']),
         temp: int.parse(responseBody['Temp']),
         co2: int.parse(responseBody['Co2']),
-        onOff: responseBody['Md'].runtimeType == int ? (responseBody['Md'] != 0) : (int.parse(responseBody['Md']) != 0),
+        onOff: responseBody['Md'].runtimeType == int
+            ? (responseBody['Md'] != 0)
+            : (int.parse(responseBody['Md']) != 0),
         sleepDuration: Duration(seconds: int.parse(responseBody['SLT'])),
         boostDuration: Duration(seconds: int.parse(responseBody['BST'])),
         uvDuration: Duration(seconds: int.parse(responseBody['UVT'])),
@@ -304,7 +381,9 @@ class Communication {
         sleepStop: Duration(seconds: int.parse(responseBody['SStop'])),
         uvStart: Duration(seconds: int.parse(responseBody['UStart'])),
         uvStop: Duration(seconds: int.parse(responseBody['UStop'])),
-        lastUpdate: (connection == Connection.internet) ? DateTime.parse(responseBody['date']) : DateTime.now(),
+        lastUpdate: (connection == Connection.internet)
+            ? DateTime.parse(responseBody['date'])
+            : DateTime.now(),
       );
       return home;
     } catch (e) {
@@ -315,21 +394,31 @@ class Communication {
   }
 
   Future<void> setHomePageState(HomeScreenData data, String tag) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
       if (connection == Connection.local) 'UAdd': 0,
-      if (tag.contains('onOff') && connection == Connection.local) 'Md': data.systemOn ? 1 : 0,
-      if (tag.contains('onOff') && connection == Connection.internet) 'state': data.systemOn ? 1 : 0,
-      if (tag.contains('sleep') || tag.contains('boost') && connection == Connection.local)
+      if (tag.contains('onOff') && connection == Connection.local)
+        'Md': data.systemOn ? 1 : 0,
+      if (tag.contains('onOff') && connection == Connection.internet)
+        'state': data.systemOn ? 1 : 0,
+      if (tag.contains('sleep') ||
+          tag.contains('boost') && connection == Connection.local)
         'SLT': data.sleepDuration.inSeconds.toString(),
-      if (tag.contains('sleep') || tag.contains('boost') && connection == Connection.local)
+      if (tag.contains('sleep') ||
+          tag.contains('boost') && connection == Connection.local)
         'BST': data.boostDuration.inSeconds.toString(),
-      if (tag.contains('uv') && connection == Connection.local) 'UVT': data.uvDuration.inSeconds.toString(),
+      if (tag.contains('uv') && connection == Connection.local)
+        'UVT': data.uvDuration.inSeconds.toString(),
     };
     try {
-      await getData((connection == Connection.local) ? 'set-unit-data' : 'network/state', requestBody);
+      await getData(
+          (connection == Connection.local) ? 'set-unit-data' : 'network/state',
+          requestBody);
       // print(responseBody);
       return;
     } catch (e) {
@@ -338,7 +427,10 @@ class Communication {
   }
 
   Future<void> setCalender(Duration start, Duration stop, String type) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -360,7 +452,10 @@ class Communication {
 
   Future<Map> getCityCondition() async {
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
@@ -378,12 +473,20 @@ class Communication {
   }
 
   Future<bool> registerSetSSID(String ssid, String pass, String nuid) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     try {
       Uri url = Uri.http('192.168.4.1', '/registration-process');
       var response = await http.post(url,
-          body: jsonEncode(
-              {'ts': now, 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri + '/v1'}));
+          body: jsonEncode({
+            'ts': now,
+            'ssid': ssid,
+            'pass': pass,
+            'nuid': nuid,
+            'url': 'http://' + server_url + server_uri + '/v1'
+          }));
       if (response.statusCode == 200) return true;
     } catch (e) {
       return false;
@@ -396,7 +499,13 @@ class Communication {
     try {
       Map res = await getDataFromServer(
         'network/setup',
-        {'type': 'connection', 'ssid': ssid, 'pass': pass, 'nuid': nuid, 'url': 'http://' + server_url + server_uri + '/v1'},
+        {
+          'type': 'connection',
+          'ssid': ssid,
+          'pass': pass,
+          'nuid': nuid,
+          'url': 'http://' + server_url + server_uri + '/v1'
+        },
         register: true,
         version: 'v2',
       );
@@ -408,11 +517,17 @@ class Communication {
     return false;
   }
 
-  Future<Map> sendSignUp(String username, String password, String phoneNumber) async {
+  Future<Map> sendSignUp(
+      String username, String password, String phoneNumber) async {
     try {
       Map res = await getDataFromServer(
         'signup',
-        {'username': username, 'phone': phoneNumber, 'password': password, 'password_confirmation': password},
+        {
+          'username': username,
+          'phone': phoneNumber,
+          'password': password,
+          'password_confirmation': password
+        },
         register: true,
       );
       return res;
@@ -422,7 +537,8 @@ class Communication {
     return null;
   }
 
-  Future<Map> sendSignIn(String phoneNumber, String password, String fcmToken) async {
+  Future<Map> sendSignIn(
+      String phoneNumber, String password, String fcmToken) async {
     try {
       Map res = await getDataFromServer(
         'login',
@@ -448,7 +564,8 @@ class Communication {
 
   Future<bool> sendAdminUser(String phone, String city, String cityEn) async {
     try {
-      Map res = await getDataFromServer('network/register', {'phone': phone, 'city': city, 'city_en': cityEn});
+      Map res = await getDataFromServer('network/register',
+          {'phone': phone, 'city': city, 'city_en': cityEn});
       if (res['status'] == 200)
         return true;
       else
@@ -460,7 +577,10 @@ class Communication {
   }
 
   Future<Map> addDevice() async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -475,8 +595,15 @@ class Communication {
   }
 
   Future<Map> resetFactory(bool checkLifeSpan) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
-    Map requestBody = {'ts': now, 'pass': 'Raiwan@2021', 'LS': checkLifeSpan ? 1 : 0};
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
+    Map requestBody = {
+      'ts': now,
+      'pass': 'Raiwan@2021',
+      'LS': checkLifeSpan ? 1 : 0
+    };
     // Map serverRequest = {'nuid': _nuid, 'password': 'Raiwan@2021'};
     try {
       // Map res;
@@ -493,7 +620,10 @@ class Communication {
   }
 
   Future<void> setDevicesName(List<DeviceInfo> devices) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -530,7 +660,10 @@ class Communication {
   }
 
   Future<void> sensorMapping(Map<int, int> mapping) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -585,7 +718,10 @@ class Communication {
 
   Future<void> resetUnitfilter(Unit unit, String tag) async {
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
@@ -607,7 +743,10 @@ class Communication {
 
   Future<void> resetSensorLife(Sensor sensor, String tag) async {
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
@@ -626,10 +765,14 @@ class Communication {
     return;
   }
 
-  Future<List<ChartData>> getChartData(Sensor sensor, ChartScale scale, String sensorName) async {
+  Future<List<ChartData>> getChartData(
+      Sensor sensor, ChartScale scale, String sensorName) async {
     try {
       List<ChartData> data = [];
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
@@ -654,7 +797,8 @@ class Communication {
           // print(key);
           data.add(
             ChartData(
-              DateTime.fromMillisecondsSinceEpoch((int.parse(key) * 1000) - DateTime.now().timeZoneOffset.inMilliseconds),
+              DateTime.fromMillisecondsSinceEpoch((int.parse(key) * 1000) -
+                  DateTime.now().timeZoneOffset.inMilliseconds),
               responseBody[key],
             ),
           );
@@ -670,12 +814,16 @@ class Communication {
   Future<Map<String, List<ChartData>>> getUnitsChart() async {
     Map<String, List<ChartData>> unitsChartData = {};
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
       };
-      Map responseBody = await getDataFromServer('home-unit-chart', requestBody);
+      Map responseBody =
+          await getDataFromServer('home-unit-chart', requestBody);
       if (responseBody['status'] == 200)
         responseBody = responseBody['data']['units'];
       else
@@ -701,12 +849,16 @@ class Communication {
   Future<List<ChartData>> getHomeChart() async {
     List<ChartData> homeChartData = [];
     try {
-      int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+      int now = ((DateTime.now().millisecondsSinceEpoch +
+                  DateTime.now().timeZoneOffset.inMilliseconds) /
+              1000)
+          .round();
       Map requestBody = {
         'ts': now,
         'nuid': _nuid,
       };
-      Map responseBody = await getDataFromServer('home-data-chart', requestBody);
+      Map responseBody =
+          await getDataFromServer('home-data-chart', requestBody);
       // print(responseBody);
       List<dynamic> data;
       if (responseBody['status'] == 200)
@@ -734,8 +886,10 @@ class Communication {
 
   Future<String> downloadLog(Sensor sensor) async {
     try {
-      if (!await Permission.storage.status.isGranted) await Permission.storage.request();
-      if (!await Permission.manageExternalStorage.status.isGranted) await Permission.manageExternalStorage.request();
+      if (!await Permission.storage.status.isGranted)
+        await Permission.storage.request();
+      if (!await Permission.manageExternalStorage.status.isGranted)
+        await Permission.manageExternalStorage.request();
 
       Directory tempDir = Directory('/storage/emulated/0/Download');
       var filePath = tempDir.path + '/Sensor${sensor.getSensorID()}.xlsx';
@@ -765,7 +919,8 @@ class Communication {
     try {
       Map responseBody = await getDataFromServer('notification/list', {});
       List<dynamic> data;
-      if (responseBody['status'] == 200 && responseBody['data']['notifications'] != null)
+      if (responseBody['status'] == 200 &&
+          responseBody['data']['notifications'] != null)
         data = responseBody['data']['notifications'];
       else
         data = [];
@@ -798,7 +953,10 @@ class Communication {
   }
 
   Future<void> setSystemParameters(Map params, int uadd, String uri) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -819,7 +977,10 @@ class Communication {
   }
 
   Future<void> setAqiTable(Map params, String value) async {
-    int now = ((DateTime.now().millisecondsSinceEpoch + DateTime.now().timeZoneOffset.inMilliseconds) / 1000).round();
+    int now = ((DateTime.now().millisecondsSinceEpoch +
+                DateTime.now().timeZoneOffset.inMilliseconds) /
+            1000)
+        .round();
     Map requestBody = {
       'ts': now,
       'nuid': _nuid,
@@ -928,12 +1089,18 @@ class Communication {
             stateCity.update(
               data[index]['StateName_En'],
               (value) {
-                value.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+                value.add({
+                  'En': data[index]['Region_En'],
+                  'Fa': data[index]['Region_Fa']
+                });
                 return value;
               },
               ifAbsent: () {
                 List _cities = List.empty(growable: true);
-                _cities.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+                _cities.add({
+                  'En': data[index]['Region_En'],
+                  'Fa': data[index]['Region_Fa']
+                });
                 return _cities;
               },
             );
@@ -952,12 +1119,18 @@ class Communication {
           stateCity.update(
             data[index]['StateName_En'],
             (value) {
-              value.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+              value.add({
+                'En': data[index]['Region_En'],
+                'Fa': data[index]['Region_Fa']
+              });
               return value;
             },
             ifAbsent: () {
               List _cities = List.empty(growable: true);
-              _cities.add({'En': data[index]['Region_En'], 'Fa': data[index]['Region_Fa']});
+              _cities.add({
+                'En': data[index]['Region_En'],
+                'Fa': data[index]['Region_Fa']
+              });
               return _cities;
             },
           );
