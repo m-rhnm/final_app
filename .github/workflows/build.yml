@@ -1,0 +1,41 @@
+
+name: Build and SonarQube Analysis
+on:
+  push:
+    branches:
+      - main  # یا master اگر branchت master هست
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  sonarqube:
+    name: SonarQube 
+    runs-on: windows-latest  # بهتر برای Flutter؛ اگر windows می‌خوای، عوض کن
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # برای تحلیل دقیق‌تر history
+
+      # Setup Flutter (فقط برای Flutter)
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'  # نسخه Flutterت رو چک کن و عوض کن (flutter --version)
+          channel: 'stable'
+
+      # Build و dependencies (برای Flutter)
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze  # static analysis برای SonarQube
+
+      # Optional: Run tests if you have them
+      # - name: Run tests
+      #   run: flutter test
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io  # برای SonarCloud
